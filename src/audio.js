@@ -1,0 +1,327 @@
+// ✏️ All sound is generated in code (Web Audio): music, background ambience, effects and the
+// little "talking" voices in dialogue. No sound files, so nothing needs licensing.
+//
+//   music(name)      → crossfade to a track: theme, home, city, office, inside, metro
+//   ambience(name)   → background layers: city, inside, home, under, none
+//   sfx(name)        → one-shot effects (see SFX below)
+//   voice(who)       → one talking blip for a speaker (portrait key, 'player', 'narrator' or 'n:Name')
+//
+// Browsers only allow sound after the first click or key press, so everything waits for that.
+
+const KEY = 'sagen-kolde-spor-lyd';
+export const settings = { music: 0.55, sfx: 0.8, muted: false };
+try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* ignore */ }
+export function saveSettings() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* ignore */ } applySettings(); }
+
+let ctx = null, master, musicBus, sfxBus, ambBus, noiseBuf, pinkBuf;
+let wantedTrack = null, wantedAmb = 'none', cur = null, layers = {};
+
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+
+function init() {
+  if (ctx) return true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  ctx = new AC();
+  master = ctx.createGain();
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 3;
+  master.connect(comp).connect(ctx.destination);
+  musicBus = ctx.createGain(); sfxBus = ctx.createGain(); ambBus = ctx.createGain();
+  musicBus.connect(master); sfxBus.connect(master); ambBus.connect(master);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  // softer pink noise for the rain (less hiss than white noise)
+  pinkBuf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+  const pd = pinkBuf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < pd.length; i++) {
+    const w = Math.random() * 2 - 1;
+    b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+    b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+    pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+  }
+  buildAmbience();
+  applySettings();
+  setInterval(tick, 25);
+  if (wantedTrack) { const w = wantedTrack; wantedTrack = null; music(w); }
+  ambience(wantedAmb, 0.1);
+  return true;
+}
+
+// the first click / key press anywhere starts the sound
+export function unlock() { if (init() && ctx.state === 'suspended') ctx.resume(); }
+['pointerdown', 'keydown'].forEach((e) => window.addEventListener(e, unlock, true));
+// a soft click on every button
+window.addEventListener('click', (e) => { if (e.target.closest?.('button, .choice, .cal-cell')) sfx('click'); }, true);
+
+function applySettings() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  master.gain.setTargetAtTime(settings.muted ? 0 : 1.6, t, 0.05);
+  musicBus.gain.setTargetAtTime(settings.music * 0.9, t, 0.05);
+  sfxBus.gain.setTargetAtTime(settings.sfx, t, 0.05);
+  ambBus.gain.setTargetAtTime(settings.sfx * 0.9, t, 0.05);
+}
+export function toggleMute() { settings.muted = !settings.muted; saveSettings(); return settings.muted; }
+
+// ================= instruments =================
+function env(g, t, peak, a, decay, end = 0.0001) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(end, t + a + decay);
+}
+function osc(type, f, t, stop, dest) {
+  const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+  o.connect(dest); o.start(t); o.stop(stop); return o;
+}
+function lp(freq, dest, q = 0.7) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq; f.Q.value = q; f.connect(dest); return f; }
+function gainTo(dest) { const g = ctx.createGain(); g.connect(dest); return g; }
+function noise(t, dur, dest) { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.connect(dest); s.start(t, Math.random() * 1.5); s.stop(t + dur); return s; }
+
+const INST = {
+  // soft electric piano
+  keys(m, t, dur, dest, v = 1) {
+    const g = gainTo(lp(2600, dest)); env(g, t, 0.11 * v, 0.006, 1.5);
+    osc('sine', mtof(m), t, t + 1.7, g);
+    const g2 = gainTo(g); g2.gain.value = 0.22; osc('sine', mtof(m) * 2, t, t + 1.7, g2);
+  },
+  // plucked string / chiptune-ish pizzicato
+  pluck(m, t, dur, dest, v = 1) {
+    const f = lp(2400, dest, 2); f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(380, t + 0.25);
+    const g = gainTo(f); env(g, t, 0.07 * v, 0.004, 0.42);
+    osc('square', mtof(m), t, t + 0.5, g);
+  },
+  // glockenspiel / sleigh-bell sparkle
+  bell(m, t, dur, dest, v = 1) {
+    const f = mtof(m);
+    [[1, 0.075, 1.8], [2.76, 0.028, 0.7], [5.4, 0.012, 0.3]].forEach(([r, a, d]) => {
+      const g = gainTo(dest); env(g, t, a * v, 0.003, d); osc('sine', f * r, t, t + d + 0.1, g);
+    });
+  },
+  // warm bass
+  bass(m, t, dur, dest, v = 1) {
+    const g = gainTo(lp(520, dest)); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.17 * v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.08 * v, t + 0.2);
+    g.gain.setValueAtTime(0.08 * v, t + dur * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.85 + 0.08);
+    osc('triangle', mtof(m), t, t + dur + 0.1, g); osc('sine', mtof(m - 12), t, t + dur + 0.1, g);
+  },
+  // sustained pad, one chord per bar
+  pad(notes, t, dur, dest, v = 1) {
+    const f = lp(820, dest);
+    const g = gainTo(f); g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.03 * v, t + Math.min(0.9, dur / 3));
+    g.gain.setValueAtTime(0.03 * v, t + dur - 0.2); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.6);
+    for (const m of notes) for (const det of [-7, 7]) { const o = osc('sawtooth', mtof(m), t, t + dur + 0.7, g); o.detune.value = det; }
+  },
+  // melody voice with a little vibrato
+  lead(m, t, dur, dest, v = 1) {
+    const g = gainTo(lp(1800, dest)); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.06 * v, t + 0.04); g.gain.setValueAtTime(0.06 * v, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.15);
+    const o = osc('triangle', mtof(m), t, t + dur + 0.2, g);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5; lg.gain.value = 9; lfo.connect(lg).connect(o.detune); lfo.start(t); lfo.stop(t + dur + 0.2);
+  },
+  hat(t, dest, v = 1) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000; f.connect(dest); const g = gainTo(f); env(g, t, 0.022 * v, 0.002, 0.05); g.disconnect(); g.connect(f); noise(t, 0.08, g); },
+  rim(t, dest, v = 1) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 2; f.connect(dest); const g = gainTo(f); env(g, t, 0.07 * v, 0.002, 0.07); noise(t, 0.1, g); },
+  kick(t, dest, v = 1) { const g = gainTo(dest); env(g, t, 0.22 * v, 0.004, 0.28); const o = osc('sine', 110, t, t + 0.35, g); o.frequency.exponentialRampToValueAtTime(42, t + 0.16); },
+};
+
+// ================= the tracks =================
+// chords: one per bar (8 eighth-note steps). bass pattern: r root, f fifth, o octave, . rest.
+// arp: digits = index into the chord's notes. melody: per bar a list of [step, midi note, length in steps].
+const C = (root, notes) => ({ root, notes });
+const TRACKS = {
+  // main menu: Christmas noir – a bell melody over minor chords
+  theme: {
+    bpm: 70, chords: [C(45, [57, 60, 64, 69]), C(41, [57, 60, 65, 69]), C(38, [57, 62, 65, 69]), C(40, [56, 59, 64, 68])],
+    pad: 1, bass: 'r...f...', arp: '0.1.2.1.', arpInst: 'keys', arpVel: 0.6,
+    melInst: 'bell', melody: [
+      [[0, 76, 2], [2, 74, 2], [4, 72, 3], [7, 71, 1]], [[0, 69, 4], [4, 72, 2], [6, 69, 2]],
+      [[0, 77, 2], [2, 76, 2], [4, 74, 2], [6, 72, 2]], [[0, 71, 4], [4, 68, 4]],
+      [[0, 76, 2], [2, 74, 2], [4, 72, 3], [7, 71, 1]], [[0, 69, 4], [4, 72, 2], [6, 76, 2]],
+      [[0, 77, 2], [2, 81, 2], [4, 79, 2], [6, 77, 2]], [[0, 76, 6]],
+    ],
+  },
+  // her flat in the morning: warm and calm
+  home: {
+    bpm: 84, chords: [C(48, [60, 64, 67, 71]), C(45, [60, 64, 67, 69]), C(41, [60, 65, 69, 72]), C(43, [59, 62, 67, 71])],
+    pad: 0.6, bass: 'r..r.f..', arp: '0.2.1.3.', arpInst: 'keys', arpVel: 0.7, hat: '..x...x.', sparkle: 0.3,
+    melInst: 'keys', melVel: 0.8, melody: [[[0, 76, 3], [3, 79, 1], [4, 76, 4]], [[0, 72, 4], [4, 76, 4]], [[0, 77, 3], [3, 76, 1], [4, 72, 4]], [[0, 74, 8]]],
+  },
+  // the streets at night: slow lo-fi noir
+  city: {
+    bpm: 76, chords: [C(38, [62, 65, 69, 72]), C(46, [62, 65, 70, 74]), C(43, [62, 67, 70, 74]), C(45, [61, 64, 69, 73])],
+    pad: 1, bass: 'r..f.o.f', arp: '0..2.1..', arpInst: 'keys', arpVel: 0.55, kick: 'x.....x.', rim: '..x...x.', hat: 'x.xxx.x.', sparkle: 0.15,
+  },
+  // Rigspolitiet: busy pizzicato, the investigation theme
+  office: {
+    bpm: 96, chords: [C(40, [64, 67, 71]), C(48, [64, 67, 72]), C(45, [64, 69, 72]), C(47, [63, 66, 71])],
+    pad: 0.5, bass: 'r.r.f.r.', arp: '0120.210', arpInst: 'pluck', arpVel: 0.8, hat: 'x.x.x.x.', rim: '....x...',
+    melInst: 'lead', melVel: 0.7, melody: [[], [], [[0, 76, 2], [2, 79, 2], [4, 83, 4]], [[0, 81, 3], [3, 78, 1], [4, 75, 4]]],
+  },
+  // other interiors (flats, hospital, the basement): quiet and suspicious
+  inside: {
+    bpm: 68, chords: [C(45, [60, 64, 69]), C(45, [60, 63, 69]), C(41, [60, 65, 69]), C(40, [59, 64, 68])],
+    pad: 0.9, bass: 'r.......', arp: '0...2...', arpInst: 'pluck', arpVel: 0.6, sparkle: 0.12,
+    melInst: 'keys', melVel: 0.5, melody: [[[4, 76, 4]], [[4, 75, 4]], [[4, 77, 2], [6, 76, 2]], [[0, 71, 8]]],
+  },
+  // metro platforms and stations: a hum with a slow pulse
+  metro: {
+    bpm: 66, chords: [C(45, [57, 64, 69]), C(45, [57, 64, 72]), C(43, [55, 62, 67]), C(41, [57, 60, 65])],
+    pad: 1.2, bass: 'r...r...', arp: '0.1.2.1.', arpInst: 'pluck', arpVel: 0.4, kick: 'x.......',
+  },
+};
+
+export function music(name) {
+  if (!ctx) { wantedTrack = name; return; }
+  if (cur?.name === name) return;
+  const t = ctx.currentTime;
+  if (cur) { const old = cur.gain; old.gain.cancelScheduledValues(t); old.gain.setTargetAtTime(0.0001, t, 0.5); setTimeout(() => old.disconnect(), 3500); }
+  if (!TRACKS[name]) { cur = null; return; }
+  const g = ctx.createGain(); g.connect(musicBus);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 1.6);
+  cur = { name, track: TRACKS[name], gain: g, step: 0, next: t + 0.12 };
+}
+
+function tick() {
+  if (!cur || ctx.state !== 'running') return;
+  const T = cur.track, stepDur = 60 / T.bpm / 2;
+  if (cur.next < ctx.currentTime - 0.2) cur.next = ctx.currentTime + 0.05; // tab was in the background
+  while (cur.next < ctx.currentTime + 0.15) { playStep(cur, cur.step, cur.next, stepDur); cur.next += stepDur; cur.step++; }
+}
+
+function playStep(c, s, t, sd) {
+  const T = c.track, dest = c.gain, st = s % 8, bar = Math.floor(s / 8);
+  const ch = T.chords[bar % T.chords.length];
+  if (st === 0 && T.pad) INST.pad(ch.notes, t, sd * 8, dest, T.pad);
+  const b = T.bass?.[st];
+  if (b && b !== '.') {
+    let len = 1; while (T.bass[st + len] === '.' && st + len < 8) len++;
+    INST.bass(ch.root + (b === 'f' ? 7 : b === 'o' ? 12 : 0), t, sd * len, dest);
+  }
+  const a = T.arp?.[st];
+  if (a && a !== '.') { const n = ch.notes[+a % ch.notes.length]; INST[T.arpInst](n + 12 * (T.arpInst === 'pluck' ? 0 : 0), t, sd, dest, T.arpVel ?? 1); }
+  if (T.melody) for (const [ms, m, l] of T.melody[bar % T.melody.length]) if (ms === st) INST[T.melInst](m, t, sd * l, dest, T.melVel ?? 1);
+  if (T.hat?.[st] === 'x') INST.hat(t, dest);
+  if (T.rim?.[st] === 'x') INST.rim(t, dest);
+  if (T.kick?.[st] === 'x') INST.kick(t, dest);
+  if (T.sparkle && st === 4 && Math.random() < T.sparkle) {
+    const top = ch.notes.map((n) => n + 24);
+    [0, 1, 2].forEach((i) => INST.bell(top[(i * 2) % top.length], t + i * sd * 0.5, sd, dest, 0.6));
+  }
+}
+
+// ================= ambience =================
+function buildAmbience() {
+  const mk = (filters, buf = noiseBuf) => {
+    const g = ctx.createGain(); g.gain.value = 0.0001; g.connect(ambBus);
+    let node = g;
+    for (const [type, f, q] of filters.reverse()) { const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; if (q) fl.Q.value = q; fl.connect(node); node = fl; }
+    const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(node); s.start(0, Math.random() * 1.5);
+    return g;
+  };
+  layers.rain = mk([['highpass', 300], ['lowpass', 2400]], pinkBuf); // rain outside (soft, no hiss)
+  layers.rainIn = mk([['lowpass', 600]], pinkBuf); // rain against the window
+  layers.hum = mk([['lowpass', 170]]); // distant city / ventilation
+  layers.rumble = mk([['lowpass', 85, 1.5]]); // underground
+  // slow swell on the rumble
+  const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 0.05; lfo.connect(lg).connect(layers.rumble.gain); lfo.start();
+}
+const AMB = {
+  city: { rain: 0.07, hum: 0.09 },
+  inside: { rainIn: 0.04, hum: 0.04 },
+  home: { rainIn: 0.07 },
+  under: { rumble: 0.22, hum: 0.05 },
+  none: {},
+};
+export function ambience(name, fade = 1.2) {
+  wantedAmb = name;
+  if (!ctx) return;
+  const p = AMB[name] || AMB.none, t = ctx.currentTime;
+  for (const [k, g] of Object.entries(layers)) g.gain.setTargetAtTime(Math.max(0.0001, p[k] || 0), t, fade / 3);
+}
+
+// ================= effects =================
+const SFX = {
+  click(t) { const g = gainTo(sfxBus); env(g, t, 0.05, 0.002, 0.04); osc('square', 1200, t, t + 0.06, lp(2500, g)); },
+  // a little marimba ringtone
+  ring(t) {
+    [76, 83, 79, 88, 76, 83, 79, 88].forEach((m, i) => {
+      const tt = t + i * 0.11, g = gainTo(sfxBus); env(g, tt, 0.13, 0.003, 0.22);
+      osc('sine', mtof(m), tt, tt + 0.3, g); const g2 = gainTo(g); g2.gain.value = 0.3; osc('sine', mtof(m) * 4, tt, tt + 0.08, g2);
+    });
+  },
+  hangup(t) { const g = gainTo(sfxBus); env(g, t, 0.12, 0.002, 0.05); noise(t, 0.08, lp(1800, g)); },
+  // whoosh between scenes
+  door(t) { const f = lp(300, sfxBus, 1); f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2200, t + 0.25); f.frequency.exponentialRampToValueAtTime(200, t + 0.55); const g = gainTo(f); env(g, t, 0.2, 0.15, 0.4); noise(t, 0.6, g); },
+  // a soft "wuf" from the dog
+  wuf(t) {
+    const f = lp(900, sfxBus, 3); const g = gainTo(f); env(g, t, 0.3, 0.01, 0.16);
+    const o = osc('sawtooth', 260, t, t + 0.2, g); o.frequency.exponentialRampToValueAtTime(140, t + 0.15);
+    const gn = gainTo(f); env(gn, t, 0.12, 0.005, 0.1); noise(t, 0.12, gn);
+  },
+  heart(t) { [84, 88, 91].forEach((m, i) => INST.bell(m, t + 0.25 + i * 0.07, 0.2, sfxBus, 0.7)); },
+  // the day card / title card: a low boom and a bell
+  card(t) { INST.kick(t, sfxBus, 1.2); const g = gainTo(lp(400, sfxBus)); env(g, t, 0.12, 0.3, 2.5); osc('sawtooth', mtof(33), t, t + 3, g); INST.bell(81, t + 0.15, 1, sfxBus, 1); INST.bell(76, t + 0.45, 1, sfxBus, 0.8); },
+  // a new clue: rising chime
+  clue(t) { [72, 76, 79, 84].forEach((m, i) => INST.bell(m, t + i * 0.09, 0.3, sfxBus, 1.2)); },
+  // opening the evidence bag: paper rustle + sparkle
+  bag(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3000; f.Q.value = 0.8; f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.18, 0.05, 0.35); noise(t, 0.45, g); [79, 83, 86, 91, 95].forEach((m, i) => INST.bell(m, t + 0.35 + i * 0.07, 0.3, sfxBus, 1)); },
+  // a train rolling in or out (about 3 seconds)
+  train(t) {
+    const f = lp(200, sfxBus, 0.8); f.frequency.setValueAtTime(200, t); f.frequency.linearRampToValueAtTime(900, t + 1.4); f.frequency.linearRampToValueAtTime(250, t + 3);
+    const g = gainTo(f); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.28, t + 1.3); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2); noise(t, 3.3, g);
+    const g2 = gainTo(lp(500, sfxBus)); g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.04, t + 1.3); g2.gain.exponentialRampToValueAtTime(0.0001, t + 3);
+    const o = osc('sawtooth', 70, t, t + 3.2, g2); o.frequency.linearRampToValueAtTime(110, t + 1.5); o.frequency.linearRampToValueAtTime(60, t + 3);
+  },
+  // a level is solved
+  solved(t) { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].forEach((c, i) => c.forEach((m) => INST.keys(m, t + i * 0.16, 0.4, sfxBus, 0.9))); },
+};
+export function sfx(name) {
+  if (!ctx || ctx.state !== 'running' || settings.muted || !SFX[name]) return;
+  SFX[name](ctx.currentTime + 0.01);
+}
+
+// ================= talking voices =================
+// ✏️ One voice per character (portrait key). f = base pitch, w = waveform.
+const VOICES = {
+  player: { f: 420, w: 'triangle' },
+  birgitte: { f: 300, w: 'square' },
+  dorte: { f: 560, w: 'triangle' },
+  kasper: { f: 240, w: 'square' },
+  henrik: { f: 150, w: 'sawtooth' },
+  journalist: { f: 330, w: 'sawtooth' },
+  betjent: { f: 200, w: 'square' },
+  nabo: { f: 620, w: 'sine' },
+  maja: { f: 460, w: 'triangle' },
+  emil: { f: 230, w: 'triangle' },
+  sofie: { f: 500, w: 'square' },
+  lotte: { f: 440, w: 'sine' },
+  torben: { f: 170, w: 'square' },
+  hanne: { f: 600, w: 'sine' },
+  poelse: { f: 190, w: 'sawtooth' },
+  vagt: { f: 180, w: 'square' },
+};
+const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];
+function voiceFor(who) {
+  if (VOICES[who]) return VOICES[who];
+  let h = 0; for (const c of String(who)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return (VOICES[who] = { f: 180 + (h % 380), w: ['square', 'triangle', 'sawtooth'][h % 3] });
+}
+export function voice(who) {
+  if (!ctx || ctx.state !== 'running' || settings.muted) return;
+  const t = ctx.currentTime + 0.005;
+  if (who === 'narrator') { // a soft typewriter tick
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2500 + Math.random() * 800; f.Q.value = 3; f.connect(sfxBus);
+    const g = gainTo(f); env(g, t, 0.07, 0.001, 0.025); noise(t, 0.04, g);
+    return;
+  }
+  const v = voiceFor(who), fr = v.f * rnd(STEPS) * (1 + (Math.random() - 0.5) * 0.03);
+  const g = gainTo(lp(2600, sfxBus)); env(g, t, v.w === 'sine' ? 0.1 : 0.06, 0.005, 0.045);
+  const o = osc(v.w, fr, t, t + 0.06, g); o.frequency.linearRampToValueAtTime(fr * (Math.random() < 0.5 ? 0.9 : 1.06), t + 0.05);
+}
+
+// used by automated tests
+window.__audio = { voice, sfx, music, ambience, settings };

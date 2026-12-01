@@ -1,0 +1,117 @@
+// ✏️ The investigation board: who is on it, what we know about them, and which
+// finds are connected to them. Everything appears only once the player has learned it.
+//
+// show / facts[].when / items[].when are functions of the saved state (s):
+//   solved(s, 1)  → day 1 is solved      f(s, 'd2_calendar') → a flag is set
+// portrait: a key from PEOPLE in art.js, or null for someone whose identity we don't know yet.
+// items: finds from a day's script (e.g. day 2's ITEMS / PICS).
+import * as day2 from './day2.js';
+
+const solved = (s, d) => !!s.solved[d];
+const f = (s, k) => !!s.flags[k];
+const find = (day, key) => ({ day: 2, key, title: day2.ITEMS[key].title, pic: day2.PICS[key], when: (s) => f(s, `d2_${key}`) || solved(s, 2) });
+
+export const BOARD_PEOPLE = [
+  {
+    id: 'maja', name: 'Maja Lund', role: 'Savnet · vært på "Kolde Spor"', portrait: 'maja', pos: [50, 40],
+    show: () => true,
+    facts: [
+      { day: 1, when: (s) => solved(s, 1), text: 'Maja Sander Lund, 31 år. Bor på Mågevej 17, 2. tv., København NV, med kæresten Emil.' },
+      { day: 1, when: (s) => solved(s, 1), text: 'Sidst set mandag d. 30. nov kl. 23:40 på taget hos Sofie, H.C. Andersens Boulevard.' },
+      { day: 1, when: (s) => solved(s, 1), text: 'Gik efter et opkald fra et skjult nummer. Bar Sofies grønne regnfrakke.' },
+      { day: 1, when: (s) => solved(s, 1), text: 'Skulle udgive afsnit 48, "Sandheden om Sandby", d. 1. dec. Det udkom aldrig.' },
+      { day: 2, when: (s) => f(s, 'd2_calendar'), text: 'Havde skrevet "H. – ny info?" i kalenderen d. 1. dec.' },
+      { day: 2, when: (s) => f(s, 'd2_desk'), text: 'Hendes laptop er forsvundet fra lejligheden.' },
+      { day: 2, when: (s) => f(s, 'd2_coats'), text: 'Havde en gammel nøgle mærket "K" – til en lås, vi ikke kender.' },
+      { day: 2, when: (s) => f(s, 'd2_night'), text: 'Havde modtaget en håndskrevet trussel: "Stop afsnit 48."' },
+      { day: 3, when: (s) => solved(s, 3), text: 'Aftalte i telefonen kl. 23:40 at mødes med nogen: "Nørrebro St. Om et kvarter."' },
+      { day: 3, when: (s) => solved(s, 3), text: 'Gik alene ned i metroen ved Rådhuspladsen kl. 23:45 – Cityringen kører direkte til Nørrebro St.' },
+      { day: 4, when: (s) => solved(s, 4), text: 'Kl. 23:54 satte hun sig selv ind på passagersædet i en grå Volvo stationcar under banen på Nørrebrogade. Hun kendte føreren.' },
+      { day: 7, when: (s) => solved(s, 7), text: 'Havde et hemmeligt studie i en kælder på Lærkevej, lejet som "M. Sander". Hendes originaloptagelse "INTERVIEW – L." er stjålet.' },
+      { day: 7, when: (s) => f(s, 'd7_code'), text: 'Efterlod en kodet seddel på væggen: "Hvis du kan læse det her, ved du, hvor jeg gemmer det."' },
+    ],
+    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats'), find(2, 'night'), find(2, 'sofa')],
+  },
+  {
+    id: 'emil', name: 'Emil Holt', role: 'Kæreste · læge på Rigshospitalet', portrait: 'emil', pos: [16, 20],
+    show: (s) => solved(s, 1),
+    facts: [
+      { day: 1, when: (s) => solved(s, 1), text: 'Emil Holt, 33 år. Meldte Maja savnet d. 1. dec kl. 08:12.' },
+      { day: 1, when: (s) => solved(s, 1), text: 'Siger, han havde nattevagt. Fik en sms fra Maja kl. 23:12: "Tager snart hjem 💤".' },
+      { day: 5, when: (s) => solved(s, 5), text: 'Løj: gik ud ad personaleudgangen kl. 22:15 og kørte væk i sin bil (DK 33 019). Tilbage kl. 00:30.' },
+      { day: 5, when: (s) => solved(s, 5), text: 'Skrev et journalnotat bagefter for at skjule det. Vil ikke sige, hvor han var.' },
+      { day: 6, when: (s) => f(s, 'd6_ev_holm'), text: 'Sov hos sin bror tirsdag nat. Laptoppen stod i lejligheden tirsdag eftermiddag.' },
+    ],
+    items: [],
+  },
+  {
+    id: 'sofie', name: 'Sofie Dam', role: 'Majas producer', portrait: 'sofie', pos: [84, 20],
+    show: (s) => solved(s, 1),
+    facts: [
+      { day: 1, when: (s) => solved(s, 1), text: 'Sofie Dam, 29 år. Release-festen var på taget af hendes lejlighed.' },
+      { day: 1, when: (s) => solved(s, 1), text: 'Lånte Maja sin grønne regnfrakke. Så hende løbe ned ad trappen kl. 23:40.' },
+      { day: 3, when: (s) => f(s, 'd3_started'), text: 'Politiet bad gæsterne holde tæt om festen på taget. Ingen af dem har talt med pressen.' },
+      { day: 6, when: (s) => solved(s, 6), text: 'Løj om koncerten tirsdag 1/12: hentede frakken kl. 22:48 og tog S-toget til Bispebjerg (23:14) – 6 minutter fra Mågevej.' },
+      { day: 6, when: (s) => solved(s, 6), text: 'Har en reservenøgle til Majas lejlighed. Kl. 23:20 gik nogen op ad trappen. Laptoppen er væk. Vil ikke sige mere uden advokat.' },
+    ],
+    items: [],
+  },
+  {
+    id: 'henrik', name: 'Henrik Bach', role: 'Pensioneret politimand · din kontakt', portrait: 'henrik', pos: [16, 68],
+    show: (s) => f(s, 'd1_henrik'),
+    facts: [
+      { day: 1, when: (s) => f(s, 'd1_henrik'), text: 'Ledte efterforskningen af Sandby-sagen i 2006. Bor nu i Glostrup.' },
+      { day: 1, when: (s) => f(s, 'd1_henrik'), text: 'Maja interviewede ham flere gange til podcasten. Har tilbudt at hjælpe.' },
+      { day: 1, when: (s) => solved(s, 1), text: 'Kender dit mobilnummer – selvom du aldrig har givet ham det.' },
+      { day: 2, when: (s) => f(s, 'd2_sms'), text: 'Skrev til dig: "...tjek hvem der var på taget den aften."' },
+      { day: 3, when: (s) => f(s, 'd3_sms'), text: 'Peger på Torben Kjær: "Spørg, om de så en ældre mand med gråt hår. Torben Kjær har gråt hår."' },
+      { day: 4, when: (s) => f(s, 'd4_henrik'), text: 'Vidste allerede, at vi havde fundet noget på Nørrebro. "Torben Kjær kører også en stor, grå bil."' },
+      { day: 7, when: (s) => f(s, 'd7_henrik'), text: 'Frarådede Næstved-arkivet: "Spild af tid. Jeg ledede selv sagen i 2006."' },
+    ],
+    items: [],
+  },
+  {
+    id: 'lotte', name: 'Lotte Kjær', role: 'Forsvandt i Sandby, 2006', portrait: 'lotte', pos: [84, 68],
+    show: (s) => solved(s, 1),
+    facts: [
+      { day: 1, when: (s) => solved(s, 1), text: '17 år gammel. Forsvandt sporløst efter en sommerfest i Sandby i 2006. Aldrig fundet.' },
+      { day: 1, when: (s) => solved(s, 1), text: 'Det er hendes sag, Majas afsnit 48 skulle handle om.' },
+      { day: 2, when: (s) => f(s, 'd2_shelf'), text: 'Eftersøgningen blev indstillet efter kun tre døgn.' },
+      { day: 2, when: (s) => f(s, 'd2_dresser'), text: 'Kendte Maja: et foto fra 2005 viser dem sammen i Næstved.' },
+      { day: 7, when: (s) => solved(s, 7), text: 'Cyklede hjem fra sommerfesten på Sandby Strand d. 15/7-2006 ved ét-tiden (rød cykelhjelm). Forsvandt.' },
+      { day: 7, when: (s) => solved(s, 7), text: 'Eftersøgningen søgte kun langs vandet – aldrig ved den gamle lade nord for vejen. Stoppet efter tre døgn.' },
+    ],
+    items: [find(2, 'shelf'), find(2, 'dresser')],
+  },
+  {
+    id: 'torben', name: 'Torben Kjær', role: 'Kjær Ejendomme, Næstved', portrait: 'torben', pos: [68, 86],
+    show: (s) => f(s, 'd2_table'),
+    facts: [
+      { day: 2, when: (s) => f(s, 'd2_table'), text: 'Samme efternavn som Lotte. Ejendomsfirma i Næstved.' },
+      { day: 2, when: (s) => f(s, 'd2_table'), text: 'Maja havde en aftale med ham: "Sandby Strand, fre. kl. 21 – kom alene".' },
+      { day: 7, when: (s) => solved(s, 7), text: 'Mødtes med Maja på P-pladsen ved Sandby Strand fredag 27/11 kl. 21. "Han vil kun mødes i mørke."' },
+    ],
+    items: [find(2, 'table')],
+  },
+  {
+    id: 'h', name: '"H."', role: 'Ukendt', portrait: null, pos: [34, 86],
+    show: (s) => f(s, 'd2_calendar'),
+    facts: [
+      { day: 2, when: (s) => f(s, 'd2_calendar'), text: 'Maja skrev "H. – ny info?" i sin kalender d. 1. dec. Hvem er H.?' },
+    ],
+    items: [find(2, 'calendar')],
+  },
+  {
+    id: 'greycar', name: 'Manden i den grå bil', role: 'Ukendt', portrait: null, pos: [50, 88],
+    show: (s) => f(s, 'd2_greycar') || f(s, 'd3_greycar'),
+    facts: [
+      { day: 2, when: (s) => f(s, 'd2_greycar'), text: 'Naboen, fru Holm, så en ældre mand sidde i en grå bil og kigge op mod Majas vinduer flere aftener i ugen før.' },
+      { day: 3, when: (s) => f(s, 'd3_greycar'), text: 'Pølsemanden Bent: en grå stationcar holdt i busbanen under festen. En ældre mand med telefonen for øret. Kørte kl. 23:41 – lige efter opkaldet.' },
+      { day: 4, when: (s) => solved(s, 4), text: 'Grå Volvo stationcar, nummerplade C? 4? ?18. Hentede Maja under banen ved Nørrebro St. kl. 23:54. Ældre mand med gråt hår bag rattet.' },
+    ],
+    items: [],
+  },
+];
+
+// Extra strings between people (besides everyone → Maja), once both are on the board
+export const BOARD_LINKS = [['lotte', 'torben']];

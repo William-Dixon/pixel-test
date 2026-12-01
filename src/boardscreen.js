@@ -1,0 +1,75 @@
+// The investigation board: people pinned to a cork board with red string.
+// Click a person to see what we know and the finds connected to them.
+// The old clue notes live on a second tab.
+import { ui } from './ui.js';
+import { state } from './state.js';
+import { portraitDataURL } from './art.js';
+import { BOARD_PEOPLE, BOARD_LINKS } from './content/board.js';
+
+const tilt = (id) => ((id.charCodeAt(0) * 7 + id.length * 13) % 9) - 4; // a stable little tilt per card
+
+export function openBoard() {
+  const people = BOARD_PEOPLE.filter((p) => p.show(state));
+  const byId = Object.fromEntries(people.map((p) => [p.id, p]));
+  const lines = [
+    ...people.filter((p) => p.id !== 'maja').map((p) => ['maja', p.id]),
+    ...BOARD_LINKS.filter(([a, b]) => byId[a] && byId[b]),
+  ].filter(([a, b]) => byId[a] && byId[b]);
+
+  const card = (p) => `
+    <div class="b2-card" data-id="${p.id}" style="left:${p.pos[0]}%;top:${p.pos[1]}%;--r:${tilt(p.id)}deg" tabindex="0">
+      <div class="pin"></div>
+      ${p.portrait ? `<img src="${portraitDataURL(p.portrait)}" alt="">` : '<div class="b2-sil">?</div>'}
+      <div class="b2-name">${p.name}</div><div class="b2-role">${p.role}</div>
+    </div>`;
+  const notes = state.clues.length
+    ? state.clues.map((c, i) => `<div class="note" style="--r:${((i * 37) % 9) - 4}deg"><div class="pin"></div><div class="note-day">Dag ${c.day}</div><b>${c.title}</b><p>${c.text}</p></div>`).join('')
+    : '<p class="empty">Ingen noter endnu.</p>';
+
+  const m = ui.modal(`
+    <h2>Efterforskningstavle</h2>
+    <div class="sub">Sag: Forsvindingen af Maja Lund · Efterforsker: ${state.name || '–'}</div>
+    <div class="b2-tabs"><button class="cf-tab on" data-tab="people">Personer</button><button class="cf-tab" data-tab="notes">Noter (${state.clues.length})</button></div>
+    <div class="b2" data-pane="people">
+      <div class="b2-cork">
+        <svg class="b2-strings" viewBox="0 0 100 100" preserveAspectRatio="none">
+          ${lines.map(([a, b]) => `<line x1="${byId[a].pos[0]}" y1="${byId[a].pos[1]}" x2="${byId[b].pos[0]}" y2="${byId[b].pos[1]}"/>`).join('')}
+        </svg>
+        ${people.map(card).join('')}
+      </div>
+      <div class="b2-detail"><p class="b2-hint">Klik på en person for at se, hvad vi ved – og hvilke beviser der hører til.</p></div>
+    </div>
+    <div class="cork" data-pane="notes" style="display:none">${notes}</div>
+    <div class="row"><button class="btn close">Luk [T]</button></div>`, 'board2');
+
+  const box = m.box, detail = box.querySelector('.b2-detail');
+  const show = (id) => {
+    const p = byId[id];
+    box.querySelectorAll('.b2-card').forEach((c) => c.classList.toggle('sel', c.dataset.id === id));
+    const facts = p.facts.filter((x) => x.when(state));
+    const items = p.items.filter((x) => x.when(state));
+    detail.innerHTML = `
+      <div class="b2-head">
+        ${p.portrait ? `<img src="${portraitDataURL(p.portrait)}" alt="">` : '<div class="b2-sil">?</div>'}
+        <div><div class="b2-dname">${p.name}</div><div class="b2-drole">${p.role}</div></div>
+      </div>
+      <h4>Det ved vi</h4>
+      ${facts.length ? `<ul class="b2-facts">${facts.map((x) => `<li><span class="b2-day">Dag ${x.day}</span>${x.text}</li>`).join('')}</ul>` : '<p class="b2-hint">Ingenting endnu.</p>'}
+      <h4>Beviser</h4>
+      ${items.length ? `<div class="b2-items">${items.map((x) => `<div class="b2-item">${x.pic || ''}<div>${x.title}</div></div>`).join('')}</div>` : '<p class="b2-hint">Ingen beviser knyttet til personen endnu.</p>'}`;
+  };
+  box.querySelectorAll('.b2-card').forEach((c) => {
+    c.onclick = () => show(c.dataset.id);
+    c.onkeydown = (e) => { if (['Enter', 'Space'].includes(e.code)) { e.preventDefault(); show(c.dataset.id); } };
+  });
+  box.querySelectorAll('.b2-tabs .cf-tab').forEach((t) => t.onclick = () => {
+    box.querySelectorAll('.b2-tabs .cf-tab').forEach((x) => x.classList.toggle('on', x === t));
+    box.querySelectorAll('[data-pane]').forEach((pane) => { pane.style.display = pane.dataset.pane === t.dataset.tab ? '' : 'none'; });
+  });
+  show('maja');
+
+  const close = () => { window.removeEventListener('keydown', key); m.close(); };
+  const key = (e) => { if (['KeyT', 'Escape'].includes(e.code)) close(); };
+  box.querySelector('.close').onclick = close;
+  setTimeout(() => window.addEventListener('keydown', key), 100);
+}

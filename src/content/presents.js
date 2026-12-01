@@ -1,0 +1,29 @@
+// ✏️ EDIT THIS FILE: what each day's evidence bag reveals.
+// "title" is the big heading and "text" is the message she sees.
+// Tip: write a hint or a riddle about the real present instead of naming it outright.
+export const PRESENTS = {
+  1: { title: 'Din første gave', text: 'Godt arbejde, kriminalassistent. Din første gave venter på dig i den virkelige verden. Spørg din partner. 💝' },
+  2: { title: 'Gave #2', text: 'Skriv hint til gave 2 her.' },
+  3: { title: 'Gave #3', text: 'Skriv hint til gave 3 her.' },
+  4: { title: 'Gave #4', text: 'Skriv hint til gave 4 her.' },
+  5: { title: 'Gave #5', text: 'Skriv hint til gave 5 her.' },
+  6: { title: 'Gave #6', text: 'Skriv hint til gave 6 her.' },
+  7: { title: 'Gave #7', text: 'Skriv hint til gave 7 her.' },
+  8: { title: 'Gave #8', text: 'Skriv hint til gave 8 her.' },
+  9: { title: 'Gave #9', text: 'Skriv hint til gave 9 her.' },
+  10: { title: 'Gave #10', text: 'Skriv hint til gave 10 her.' },
+  11: { title: 'Gave #11', text: 'Skriv hint til gave 11 her.' },
+  12: { title: 'Gave #12', text: 'Skriv hint til gave 12 her.' },
+  13: { title: 'Gave #13', text: 'Skriv hint til gave 13 her.' },
+  14: { title: 'Gave #14', text: 'Skriv hint til gave 14 her.' },
+  15: { title: 'Gave #15', text: 'Skriv hint til gave 15 her.' },
+  16: { title: 'Gave #16', text: 'Skriv hint til gave 16 her.' },
+  17: { title: 'Gave #17', text: 'Skriv hint til gave 17 her.' },
+  18: { title: 'Gave #18', text: 'Skriv hint til gave 18 her.' },
+  19: { title: 'Gave #19', text: 'Skriv hint til gave 19 her.' },
+  20: { title: 'Gave #20', text: 'Skriv hint til gave 20 her.' },
+  21: { title: 'Gave #21', text: 'Skriv hint til gave 21 her.' },
+  22: { title: 'Gave #22', text: 'Skriv hint til gave 22 her.' },
+  23: { title: 'Gave #23', text: 'Skriv hint til gave 23 her.' },
+  24: { title: 'Den sidste gave', text: 'Skriv hint til den sidste gave her.' },
+};

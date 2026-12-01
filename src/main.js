@@ -1,0 +1,135 @@
+import Phaser from 'phaser';
+import { buildTextures, trainTextures, applyPlayerLook, refreshPlayer, DEFAULT_LOOK, applyDog, refreshDog, DEFAULT_DOG } from './art.js';
+import { characterCreator } from './creator.js';
+import { titleCard, interstitial } from './prolog.js';
+import { ui } from './ui.js';
+import { music } from './audio.js';
+import { Place, CONTENT } from './scenes/Place.js';
+import { openBoard } from './boardscreen.js';
+import { openMenu } from './menu.js';
+import { PLACES } from './content/places.js';
+import { state, save, saveLocal, currentDay } from './state.js';
+import { cloudInit } from './cloud.js';
+import { DAYS, ACTS, BUILT } from './content/days.js';
+import { unlockedDays, nextUnlock, formatCountdown, PREVIEW, PRESET } from './time.js';
+
+// fetch + merge the cloud save before anything reads the progress
+await cloudInit(state, saveLocal);
+
+class Boot extends Phaser.Scene {
+  constructor() { super('Boot'); }
+  create() {
+    buildTextures(this);
+    trainTextures(this);
+    this.scene.start('Place', { place: 'rigspolitiet', area: 'outside', title: true }); // backdrop behind the menu
+    document.fonts.ready.then(() => showMenu());
+  }
+}
+
+// 'All solved' test build: every time it's opened, every built day is solved (finds, talks and clues included)
+if (PREVIEW && PRESET === 'solved') {
+  if (!state.name) state.name = 'Tester';
+  if (!state.look) state.look = { ...DEFAULT_LOOK }; // the original character
+  if (!state.dog) state.dog = { ...DEFAULT_DOG };
+  state.flags.prolog = true;
+  delete state.testDay;
+  for (const d of [...BUILT].sort((a, b) => a - b)) {
+    const c = CONTENT[d]; if (!c) continue;
+    state.solved[d] = true; state.seenIntro[d] = true;
+    (c.ALL_FLAGS || []).forEach((k) => { state.flags[k] = true; });
+    if (c.CLUE && !state.clues.some((x) => x.day === d)) state.clues.push(c.CLUE);
+  }
+  save();
+}
+
+// the player's chosen look (or the original character until one is chosen) and her dog
+applyPlayerLook(state.look);
+applyDog(state.dog);
+
+ui.init();
+
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  backgroundColor: '#05070b',
+  pixelArt: true,
+  roundPixels: true,
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: 960, height: 540 },
+  physics: { default: 'arcade', arcade: { debug: false } },
+  audio: { noAudio: true }, // all sound is our own (audio.js)
+  scene: [Boot, Place],
+});
+const placeScene = () => game.scene.getScene('Place');
+const onLook = () => { refreshPlayer(placeScene()); refreshDog(placeScene()); };
+
+// ---------- the main menu (front page) ----------
+async function showMenu() {
+  ui.setHudVisible(false);
+  music('theme');
+  const r = await openMenu({ onLook });
+  if (r.action === 'reload') return location.reload();
+  beginPlay(r.action === 'test' ? r.day : null);
+}
+
+// Esc in the game opens the menu on top
+async function menuInGame() {
+  if (ui.busy || document.querySelector('.menu')) return;
+  ui.busy = true; ui.showPrompt(null); ui.setHudVisible(false);
+  const r = await openMenu({ inGame: true, onLook });
+  ui.busy = false;
+  if (r.action === 'reload') return location.reload();
+  if (r.action === 'test') return beginPlay(r.day);
+  if (r.action === 'play') return state.flags.prolog ? startAt({ place: 'rigspolitiet', area: 'inside', at: 'hq' }) : beginPlay();
+  ui.setHudVisible(true);
+}
+window.addEventListener('open-menu', menuInGame);
+
+function startAt(data) {
+  ui.setHudVisible(true);
+  const scene = placeScene();
+  if (!scene.scene.isActive()) game.scene.start('Place', data); else scene.scene.restart(data);
+}
+
+// Start an evening: always at Rigspolitiet (your desk) – or, on day 1, coming up from the metro.
+// The very first time: create your investigator (name, looks, dog), then the prologue in your flat.
+// The test build can jump straight to a day's place.
+async function beginPlay(testDay = null) {
+  ui.boardBtn.onclick = () => { if (!ui.busy) openBoard(); };
+  ui.menuBtn.onclick = menuInGame;
+  if (!state.name || !state.look || !state.dog) { await characterCreator(); onLook(); }
+  if (!state.flags.prolog && !testDay) {
+    await titleCard();
+    startAt({ place: 'hjem', area: 'inside', at: 'start' }); // content/intro.js takes it from here
+    return;
+  }
+  await enterEvening(testDay);
+}
+
+// the phone call in the flat is over → the scene changes to Polititorvet
+window.addEventListener('prolog-done', async () => {
+  ui.setHudVisible(false);
+  await interstitial('Kl. 07:20 · Polititorvet');
+  await enterEvening(null);
+});
+
+async function enterEvening(testDay) {
+  const d = currentDay(), n = unlockedDays();
+  if (d <= n && d <= 24 && BUILT.has(d) && !state.seenIntro[d]) {
+    await ui.dayCard(d, ACTS[DAYS[d].act], DAYS[d].title, DAYS[d].sub);
+    state.seenIntro[d] = true; save();
+  }
+
+  if (testDay && PLACES[DAYS[testDay].loc]) startAt({ place: DAYS[testDay].loc, area: 'outside', at: 'start' });
+  else if (!state.solved[1]) startAt({ place: 'rigspolitiet', area: 'outside', at: 'start' });
+  else startAt({ place: 'rigspolitiet', area: 'inside', at: 'hq' });
+
+  if (d === 1 && !state.flags.d1_dorte) setTimeout(() => ui.toast(`Velkommen, ${state.name}. Gå ind på Rigspolitiet – følg det gule udråbstegn.`, 6000), 600);
+  else if (d > n) { const nx = nextUnlock(); if (nx) setTimeout(() => ui.toast(`Næste kapitel åbner om ${formatCountdown(nx.at - Date.now())}`, 5000), 600); }
+}
+
+// Re-check every minute so a new day appears at 19:00 without a reload
+setInterval(() => {
+  const s = placeScene();
+  if (s && s.scene.isActive() && s.refreshMarkers) s.refreshMarkers();
+}, 60000);
+window.__game = game; window.__ui = ui; // used by automated tests

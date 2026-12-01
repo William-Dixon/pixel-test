@@ -1,0 +1,646 @@
+// Destinations. Each place is a small closed-off map: you arrive outside and can
+// walk into the building. There is no open world – you travel between places
+// from the map screen.
+//
+// Each area is drawn with one character per tile (see the legends below).
+// - spawn: where the player appears. 'start' = arriving at the place, 'door' = coming through a door.
+// - doors: walking onto these tiles takes you to another area.
+// - objects: things you can inspect with [E]. Give either `char` (every tile with that
+//   character) or `tiles` ([[x, y], ...]). `say` is the default text; the day's script
+//   (e.g. day1.js) can override it.
+import { TILE } from '../art.js';
+import { STATION_PLACES } from './stations.js';
+
+const lit = (k) => (x, y) => TILE[`${((x * 7 + y * 13) % 5) < 3 ? 'WINL' : 'WIND'}_${k}`];
+
+// ---------- legend for outdoor areas ----------
+const OUT = {
+  r: 'ROOF', R: 'ROOF_FLAT', b: 'WALL_brick', n: lit('brick'), d: 'DOOR_brick',
+  S: 'WALL_stone', L: lit('stone'), '[': 'ENTRANCE_L', ']': 'ENTRANCE_R', P: 'SIGN_L', Q: 'SIGN_R',
+  _: 'STEPS', '.': 'COBBLE', ',': 'SIDEWALK', j: 'LAMP', i: 'LAMP_C', '=': 'RAIL', '~': 'ROAD', '-': 'ROAD_H',
+  o: 'BOLLARD', C: 'CAR_L', c: 'CAR_R', X: 'TAXI_L', x: 'TAXI_R', k: 'BIKERACK', h: 'BENCH',
+  T: 'TREE_C', t: 'TREE', g: 'GRASS', H: 'HEDGE',
+  D: 'DOORWAY_brick', Z: 'TAPE', z: 'TAPE_S', m: 'BIN',
+  U: 'PCAR_L', u: 'PCAR_R', V: 'RCAR_L', v: 'RCAR_R', W: 'BCAR_L', w: 'BCAR_R', Y: 'GCAR_L', y: 'GCAR_R',
+  M: 'METRO', '+': 'MDOWN', F: 'XTREE_T', J: 'XTREE_B', '<': 'SIGNPOST_L',
+};
+
+// ---------- legend for indoor areas ----------
+const IN = {
+  '#': 'IWALL_TOP', W: 'IWALL', w: 'IWINDOW', B: 'BOARD', '.': 'FLOOR', ',': 'WOOD', c: 'CARPET',
+  D: 'DESK', P: 'DESK_PC', K: 'CABINET', p: 'PLANT', M: 'COFFEE', E: 'EXIT',
+  I: 'CASEBOARD', L: 'ADVENT', T: 'XTREE_IN',
+};
+
+// ---------- legend for a home (wooden floors, furniture) ----------
+const HOME = {
+  '#': 'IWALL_TOP', W: 'IWALL', w: 'IWINDOW', ',': 'WOOD', '.': 'FLOOR', E: 'EXIT_W',
+  O: 'F_SHELF', V: 'F_TV', R: 'F_RUG', S: 'F_SOFA', D: 'F_DESK', p: 'F_PLANT', K: 'F_DRESSER',
+  F: 'F_FRIDGE', G: 'F_STOVE', g: 'F_COUNTER', t: 'F_TABLE', h: 'F_CHAIR', L: 'F_CAL',
+  A: 'F_WARDROBE', N: 'F_NIGHT', Y: 'F_BED_T', y: 'F_BED_B', Q: 'F_COATS',
+};
+
+// ---------- the player's own flat (the prologue) ----------
+const HJEM = { ...HOME, k: 'F_POSTER', P: 'F_TABLE_PHONE', b: 'F_BASKET', '.': 'FLOOR' };
+
+// ---------- legend for H.C. Andersens Boulevard (day 3) ----------
+const POL = { ...OUT, '+': 'MDOWN_C' };
+const BLVD = { ...OUT, '+': 'MDOWN', D: 'DOORWAY_stone', '%': 'BUSLANE', '&': 'BUSLANE_TXT', p: 'PV_L', q: 'PV_R', M: 'METRO' };
+
+// ---------- legend for a rooftop terrace ----------
+const ROOFTOP = {
+  '.': 'DECK', ',': 'PUDDLE', '=': 'PARAPET', '|': 'PARAPET_V', k: 'SKYLINE', K: 'SKYLINE_T', T: 'TOWER_T', U: 'TOWER_B',
+  b: 'BAR_L', B: 'BAR_R', d: 'DJ_L', D: 'DJ_R', h: 'HEATER', t: 'BISTRO', c: 'BISTRO_CAKE', s: 'RCHAIR', p: 'PLANTER',
+  W: 'SHOUSE', N: 'SHOUSE_BANNER', E: 'SDOOR',
+};
+
+// ---------- legends for days 4–7 ----------
+const NBRO = { ...OUT, '+': 'MDOWN', B: 'BRIDGE', P: 'PILLAR', s: 'STOG', K: 'KIOSK_L', J: 'KIOSK_R', G: lit('grey'), E: 'WALL_grey', D: 'GLASSDOOR', M: 'METRO', u: 'BUSSTOP' };
+const CTRL = { ...IN, m: 'MONWALL' };
+const RIG = { ...OUT, '+': 'MDOWN', G: lit('grey'), E: 'WALL_grey', X: 'HSIGN_L', Y: 'HSIGN_R', D: 'GLASSDOOR', a: 'AMB_L', A: 'AMB_R' };
+const HOSP = {
+  '#': 'IWALL_TOP', W: 'HWALL', w: 'HWINDOW', r: 'CARDREADER', '.': 'HFLOOR', Y: 'HBED_T', y: 'HBED_B', C: 'CURTAIN',
+  V: 'VEND', D: 'HDESK', K: 'CABINET', p: 'PLANT', E: 'EXIT', M: 'COFFEE',
+};
+const ARENA = { ...OUT, '+': 'MDOWN', A: 'ARENA', l: 'ARENA_LIT', d: 'ARENA_DOOR', p: 'POSTER', M: 'METRO' };
+const FOYER = {
+  '#': 'IWALL_TOP', W: 'FOYERWALL', ',': 'FLOOR', c: 'CARPET', G: 'GARDEROBE', M: 'MERCH', b: 'BAR_L', B: 'BAR_R', p: 'PLANT', E: 'EXIT',
+};
+const LV = { ...OUT, _: 'KSTEPS' };
+const KAELDER = {
+  '#': 'IWALL_TOP', W: 'CWALL', F: 'FOAM', R: 'RWALL', X: 'RWALL_X', '.': 'CONC', ',': 'CONC', c: 'CARPET',
+  D: 'KDESK', S: 'KSOFA', B: 'BOXES', E: 'KEXIT',
+};
+
+export const PLACES = {
+  // ✏️ The player's flat: the prologue starts here. The phone call and the dialogue are in content/intro.js.
+  hjem: {
+    name: 'Din lejlighed',
+    areas: {
+      inside: {
+        name: 'Din lejlighed · tirsdag d. 1. december · kl. 06:45',
+        legend: HJEM,
+        rows: [
+          '##################',
+          '#WwWkWOOWwWLWwWWW#',
+          '#YN,,,,V,,p,.FGgg#',
+          '#y,,,,RR,,,,.....#',
+          '#,,,,,RR,,,,.hPth#',
+          '#A,,,SSSS,,,.....#',
+          '#A,,,,,,,,,,.....#',
+          '#pb,,,,,,,,,....p#',
+          '#Q,,,,,,,,,,,,,,,#',
+          '#######EE#########',
+        ],
+        spawn: { start: { x: 2, y: 3, dir: 'down' } },
+        doors: [], // the front door is an object: you leave when the call is over
+        objects: [
+          { id: 'phone', tiles: [[14, 4]], label: 'Din telefon' },
+          { id: 'letter', tiles: [[15, 2], [16, 2]], label: 'Brev fra Rigspolitiet' },
+          { id: 'frontdoor', tiles: [[7, 9], [8, 9]], label: 'Hoveddør' },
+          { id: 'basket', tiles: [[2, 7]], label: 'Hundekurv' },
+          { id: 'fridge', tiles: [[13, 2]], label: 'Køleskab' },
+          { id: 'coats', tiles: [[1, 8]], label: 'Knagerække' },
+          { id: 'poster', tiles: [[4, 1]], label: 'Plakat', say: 'En plakat fra "Kolde Spor Live" i Vega. Du stod på første række. Maja Lund har signeret den: "Bliv ved med at grave! – Maja".' },
+          { id: 'bed', tiles: [[1, 2], [1, 3]], label: 'Seng', say: 'Din seng. Stadig varm. Den kalder på dig.' },
+          { id: 'night', tiles: [[2, 2]], label: 'Natbord', say: 'Vækkeuret viser 06:45. Det skulle først have ringet kl. 06:50.' },
+          { id: 'tv', tiles: [[7, 2]], label: 'Fjernsyn', say: 'Fjernsynet er slukket. Nyhederne kan vente til efter kaffen.' },
+          { id: 'shelf', tiles: [[6, 1], [7, 1]], label: 'Bogreol', say: 'Din bogreol: "Politiets håndbog", en stak krimier og en kop med teksten "Verdens bedste betjent".' },
+          { id: 'sofa', tiles: [[5, 5], [6, 5], [7, 5], [8, 5]], label: 'Sofa', say: 'Sofaen. Her har du hørt hvert eneste afsnit af "Kolde Spor". Nogle af dem to gange.' },
+          { id: 'window', tiles: [[2, 1], [9, 1], [13, 1]], label: 'Vindue', say: 'Det er stadig mørkt. Regnen trommer på ruden.' },
+          { id: 'calendar', tiles: [[11, 1]], label: 'Kalender', say: 'I dag, tirsdag d. 1. december, er cirklet ind med rødt: "1. ARBEJDSDAG!!! kl. 08:30".' },
+          { id: 'stove', tiles: [[14, 2]], label: 'Komfur', say: 'Kaffen er ikke engang sat over endnu.' },
+          { id: 'wardrobe', tiles: [[1, 5], [1, 6]], label: 'Klædeskab', say: 'Dit pæneste tøj hænger klar til første arbejdsdag.' },
+          { id: 'table', tiles: [[15, 4]], label: 'Spisebord', say: 'Spisebordet. En halvspist rugbrødsmad fra i går.' },
+          { id: 'chair', tiles: [[13, 4], [16, 4]], label: 'Stol', say: 'En køkkenstol.' },
+          { id: 'plant', tiles: [[10, 2], [1, 7], [16, 7]], label: 'Plante', say: 'En potteplante. Den overlever mod alle odds.' },
+        ],
+      },
+    },
+  },
+  rigspolitiet: {
+    name: 'Rigspolitiet',
+    areas: {
+      outside: {
+        name: 'Politigården · Polititorvet',
+        outdoor: true,
+        legend: POL,
+        rows: [
+          'rrrrrRRRRRRRRRRRRRRRRRRRRrrrrr',
+          'bnbnbRRRRRRRRRRRRRRRRRRRRbnbnb',
+          'bnbnbSLSLSLSLSLLSLSLSLSLSbnbnb',
+          'bnbnbSLSLSLSLSPQSLSLSLSLSbnbnb',
+          'bnbnbSLSLSLSLS[]SLSLSLSLSbnbnb',
+          'bnbnbkkkk..i..__..i..kkkkbnbnb',
+          'bnbnb....................bnbnb',
+          'bndnb.Cc..............Cc.bndnb',
+          'tgtgH....................Hgtgt',
+          'gtggH...F..h......h......Hggtg',
+          'tggtH...J..........M++...Htggt',
+          'tgtgHi..................iHgtgt',
+          'gtggHo.o.o.o.o..o.o.o.o.oHggtg',
+          ',,,,j,,,,,,,,,,,,,,,,,,,,j,,,,',
+          '==============================',
+          '~~~~~~~~~~~Xx~~~~~~~~~~~~~~~~~',
+          '------------------------------',
+          '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        ],
+        // 'start' = coming up the stairs from Polititorvet metro
+        spawn: { start: { x: 20, y: 11, dir: 'down' }, door: { x: 14, y: 5, dir: 'down' } },
+        doors: [
+          { x: 14, y: 4, w: 2, h: 1, to: 'inside', at: 'door' },
+          { x: 20, y: 10, w: 2, h: 1, place: 'm_polititorvet', area: 'platform', at: 'stairs' },
+        ],
+        marker: { x: 15, y: 3 }, // the "!" above the entrance sign (between the two door tiles)
+        glows: ['i', 'j'],
+        objects: [
+          { id: 'sign', char: 'P', label: 'Skilt', say: 'POLITI. Politigården fra 1924 – Rigspolitiets hovedkvarter. Bygningen er formet som en firkant med en rund gård i midten.' },
+          { id: 'sign', char: 'Q', label: 'Skilt' },
+          { id: 'policecar', char: 'C', label: 'Politibil', say: 'En politibil. Den er låst – og det er nok meget godt.' },
+          { id: 'policecar', char: 'c', label: 'Politibil' },
+          { id: 'bikes', char: 'k', label: 'Cykelstativ', say: 'Et cykelstativ. Halvdelen af cyklerne mangler et hjul. Selv her.' },
+          { id: 'bench', char: 'h', label: 'Bænk', say: 'En gennemvåd bænk. Ikke i aften.' },
+          { id: 'metro', char: 'M', label: 'Metro', say: 'M – Polititorvet. Trappen ned til metroen. Herfra kommer du ud i hele byen – og til Hovedbanegården, hvor togene går.' },
+          { id: 'xmastree', char: 'F', label: 'Juletræ', say: 'Et juletræ på Polititorvet. Nogen fra færdselsafdelingen har hængt en lille politihue i toppen.' },
+          { id: 'xmastree', char: 'J', label: 'Juletræ' },
+        ],
+      },
+
+      inside: {
+        name: 'Rigspolitiet',
+        legend: IN,
+        rows: [
+          '####################',
+          '#WWwLWBWWwW#WwWWwWW#',
+          '#..........#,,,,,,,#',
+          '#.PP..PP...#,,DDD,,#',
+          '#..........,,,,,,,,#',
+          '#.PP..PP...#,,,,,,p#',
+          '#..........#########',
+          '#..........WWIIWwWW#',
+          '#p.................#',
+          '#K....cccccc....M.K#',
+          '#K....cccccc......p#',
+          '#.................T#',
+          '#########EE#########',
+        ],
+        // 'hq' = where you start an evening at work (by your desk)
+        spawn: { door: { x: 9, y: 11, dir: 'up' }, hq: { x: 6, y: 6, dir: 'up' } },
+        doors: [{ x: 9, y: 12, w: 2, h: 1, to: 'outside', at: 'door' }],
+        objects: [
+          { id: 'desk', tiles: [[6, 5], [7, 5]], label: 'Dit skrivebord', say: 'Dit skrivebord. En lille kaktus holder vagt.' },
+          { id: 'caseboard', char: 'I', label: 'Efterforskningstavlen' },
+          { id: 'calendar', char: 'L', label: 'Kalender' },
+          { id: 'xmastree', char: 'T', label: 'Juletræ', say: 'Afdelingens juletræ. Pynten er gamle politiskilte og én enkelt nisse i håndjern.' },
+          { id: 'coffee', char: 'M', label: 'Kaffeautomat', say: 'Kaffeautomaten brummer truende.' },
+          { id: 'board', char: 'B', label: 'Opslagstavle', say: 'Opslagstavlen: "Julefrokost 12/12 – tilmelding hos Dorte."' },
+          { id: 'window', char: 'w', label: 'Vindue', say: 'Regnen siler ned over København.' },
+          { id: 'cabinet', char: 'K', label: 'Arkivskab', say: 'Arkivskabe fulde af gamle sager.' },
+        ],
+      },
+    },
+  },
+  maagevej: {
+    name: 'Mågevej',
+    areas: {
+      outside: {
+        name: 'Mågevej · København NV',
+        outdoor: true,
+        legend: OUT,
+        rows: [
+          'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr',
+          'bnbnbnbnbnbnbnbnbnbnbnbnbnbnbn',
+          'nbnbnbnbnbnbnbnbnbnbnbnbnbnbnb',
+          'bnbnbdbnbnbnbnbDbnbnbnbnbdbnbn',
+          'HHHHH,HHHHHHHHH,HHHHHHHHH,HHHH',
+          'z,j,,,,,,,j,kk,,,m,,j,,,,,,j,z',
+          'Z~~~Vv~~~~~~~Uu~~~~~~~Yy~~~~~Z',
+          'Z----------------------------Z',
+          'Z~~~~~~~Ww~~~~~~~~~Vv~~~~~~~~Z',
+          ',,,,,,j,,,,,,,,,j,,,,,,,,,j,,z',
+          'HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH',
+          'gttgttgttgttgttgttgttgttgttgtt',
+          'tggtggtggtggtggtggtggtggtggtgg',
+        ],
+        spawn: { start: { x: 2, y: 9, dir: 'right' }, door: { x: 15, y: 4, dir: 'down' } },
+        doors: [
+          { x: 15, y: 3, w: 1, h: 1, to: 'inside', at: 'door' },
+          { x: 0, y: 9, w: 1, h: 1, place: 'norrebro', area: 'outside', at: 'from_mv' }, // ← back to Nørrebro St.
+        ],
+        marker: { x: 15.5, y: 3 },
+        glows: ['j'],
+        objects: [
+          { id: 'doorbell', tiles: [[16, 3]], label: 'Dørtelefon', say: 'Dørtelefonen, Mågevej 17: "2. tv. – M. Lund / E. Holt". Nogen har sat et lille klistermærke ved siden af: en mikrofon.' },
+          { id: 'policecar', char: 'U', label: 'Politibil', say: 'Patruljevognen fra Station Nørrebro. Motoren er stadig varm.' },
+          { id: 'policecar', char: 'u', label: 'Politibil' },
+          { id: 'tape', char: 'Z', label: 'Afspærring', say: 'POLITI – AFSPÆRRET OMRÅDE. Vejen er lukket, mens lejligheden bliver undersøgt.' },
+          { id: 'tape', char: 'z', label: 'Afspærring' },
+          { id: 'bin', char: 'm', label: 'Skraldespand', say: 'En skraldespand. Nogen har smidt en halvspist shawarma. Ikke et spor. Bare trist.' },
+          { id: 'bikes', char: 'k', label: 'Cykelstativ', say: 'Et cykelstativ. En grøn damecykel med en podcast-sticker på skærmen: "KOLDE SPOR".' },
+        ],
+      },
+
+      inside: {
+        name: 'Majas lejlighed · 2. tv.',
+        legend: HOME,
+        rows: [
+          '####################',
+          '#WwWOOWwWWW#WWWWwLW#',
+          '#,,,V,,,,,p#FGgg..p#',
+          '#,,,RR,,,,,#.......#',
+          '#,,,RR,,,,,,..htth.#',
+          '#,,SSSS,DD,#.......#',
+          '#p,,,,,,,,K#WWWWWWW#',
+          '#WWW,,WWWWW#A,,Y,,N#',
+          '#Q,,,,,,,,,#A,,y,,,#',
+          '#,,,,,,,,,,,,,,,,,,#',
+          '#p,,,,,,,,,#,,,RR,p#',
+          '#,,,,,,,,,,#K,,,,,,#',
+          '#####EE#############',
+        ],
+        spawn: { door: { x: 5, y: 11, dir: 'up' } },
+        doors: [{ x: 5, y: 12, w: 2, h: 1, to: 'outside', at: 'door' }],
+        // Everything here can be inspected. Day 2 hides its 8 clues in some of these (see day2.js).
+        objects: [
+          { id: 'shelf', tiles: [[4, 1], [5, 1]], label: 'Bogreol', say: 'Bøger om true crime, en hel hylde om Sandby-sagen og en signeret plakat fra "Kolde Spor Live".' },
+          { id: 'tv', tiles: [[4, 2]], label: 'Fjernsyn', say: 'Et fladskærms-tv. Støvet, bortset fra en ren firkant hvor en spillekonsol plejer at stå.' },
+          { id: 'sofa', tiles: [[3, 5], [4, 5], [5, 5], [6, 5]], label: 'Sofa', say: 'En blå sofa med et tæppe, der lugter af lavendel.' },
+          { id: 'desk', tiles: [[8, 5], [9, 5]], label: 'Skrivebord', say: 'Majas skrivebord. En mikrofon på en arm, en stak noter.' },
+          { id: 'dresser_lr', tiles: [[10, 6]], label: 'Kommode', say: 'En kommode med vinylplader. Mest dansk 90\'er-pop. Ingen dom.' },
+          { id: 'plant', tiles: [[10, 2], [1, 6], [1, 10], [18, 2], [18, 10]], label: 'Plante', say: 'En potteplante. Den trænger til vand.' },
+          { id: 'calendar', tiles: [[17, 1]], label: 'Kalender', say: 'En vægkalender med katte.' },
+          { id: 'window', tiles: [[2, 1], [7, 1], [16, 1]], label: 'Vindue', say: 'Udsigt over Mågevej. En patruljevogn holder nede på gaden.' },
+          { id: 'fridge', tiles: [[12, 2]], label: 'Køleskab', say: 'Køleskabet: havremælk, oliven og en halv lagkage med "Afsnit 48 🎉" skrevet i glasur.' },
+          { id: 'stove', tiles: [[13, 2]], label: 'Komfur', say: 'Komfuret er slukket. En gryde med kold pasta.' },
+          { id: 'counter', tiles: [[14, 2], [15, 2]], label: 'Køkkenbord', say: 'Køkkenbordet. En kaffemaskine og to kopper, den ene med læbestift.' },
+          { id: 'table', tiles: [[15, 4], [16, 4]], label: 'Spisebord', say: 'Spisebordet. Post og reklamer.' },
+          { id: 'chair', tiles: [[14, 4], [17, 4]], label: 'Stol', say: 'En spisestol.' },
+          { id: 'wardrobe', tiles: [[12, 7], [12, 8]], label: 'Klædeskab', say: 'Klædeskabet. Kjoler, sweatre, en sort frakke mangler – nej vent, den hænger hos Sofie.' },
+          { id: 'bed', tiles: [[15, 7], [15, 8]], label: 'Seng', say: 'Sengen er redt. Ingen har sovet i den i nat.' },
+          { id: 'night', tiles: [[18, 7]], label: 'Natbord', say: 'Et natbord med en lampe og en stak bøger.' },
+          { id: 'coats', tiles: [[1, 8]], label: 'Knagerække', say: 'Knagerækken i entréen. Jakker, tørklæder, en paraply.' },
+          { id: 'dresser', tiles: [[12, 11]], label: 'Kommode', say: 'En kommode med tøj og et smykkeskrin.' },
+        ],
+      },
+    },
+  },
+  taget: {
+    name: 'H.C. Andersens Boulevard',
+    areas: {
+      outside: {
+        name: 'H.C. Andersens Boulevard',
+        outdoor: true,
+        legend: BLVD,
+        rows: [
+          'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr',
+          'SLSLSLSLSLSLSLSLSLSLSLSLSLSLSL',
+          'LSLSLSLSLSLSLSLSLSLSLSLSLSLSLS',
+          'SLSLSLSLSLSLSDSLSLSLSLSLSLSLSL',
+          'H,,,j,,,,,,,,,,,,,j,,,,,,,,j,H',
+          'H,,,,,,,,,,,,,,,,,,,pq,,,++M,H',
+          '==============================',
+          '%%%%%%%&%%%%%%%%%%%%%%%&%%%%%%',
+          '~~~~Xx~~~~~~~~~~~~~~~~Ww~~~~~~',
+          '------------------------------',
+          '~~~~~~~~~~~Vv~~~~~~~~~~~~~~~~~',
+          ',,,,j,,,,,,,,,j,,,,,,,,,,j,,,,',
+          'tgtgtgtgtgtgtgtgtgtgtgtgtgtgtg',
+        ],
+        spawn: { start: { x: 24, y: 5, dir: 'left' }, door: { x: 13, y: 4, dir: 'down' } },
+        doors: [
+          { x: 13, y: 3, w: 1, h: 1, to: 'inside', at: 'door' },
+          { x: 25, y: 5, w: 2, h: 1, place: 'm_raadhus', area: 'platform', at: 'stairs' },
+        ],
+        marker: { x: 13.5, y: 3 },
+        glows: ['j'],
+        objects: [
+          { id: 'doorbell', tiles: [[14, 3]], label: 'Dørtelefon', say: 'Dørtelefonen: "5. sal – S. Dam". Under navnet sidder en lille seddel: "Taget – kun for beboere".' },
+          { id: 'poelsevogn', char: 'p', label: 'Pølsevogn', say: 'En pølsevogn. Det dufter af ristede løg og sennep.' },
+          { id: 'poelsevogn', char: 'q', label: 'Pølsevogn' },
+          { id: 'metro', char: 'M', label: 'Metro', say: 'M – Rådhuspladsen. Cityringen: Hovedbanegården, Frederiksberg, Nørrebro, Østerport. Toget kører hvert 4. minut, også om natten.' },
+          { id: 'buslane', char: '&', label: 'Busbane', say: 'Busbanen. Kun for busser og taxaer. Det ser ikke ud til at stoppe nogen.' },
+          { id: 'rail', char: '=', label: 'Rækværk', say: 'Et rækværk mellem fortovet og boulevarden. Seks vognbaner trafik, selv nu. På den anden side lyser Tivolis træer.' },
+        ],
+      },
+
+      inside: {
+        name: 'Taget · Sofies lejlighed',
+        outdoor: true,
+        legend: ROOFTOP,
+        rows: [
+          'kkkkkkkkkkkkkkkTkkkk',
+          'kkkkKKKKKKKKkkkUkkkk',
+          '|==================|',
+          '|p.......,,.......p|',
+          '|..................|',
+          '|.bB.......,....dD.|',
+          '|..................|',
+          '|..t.....h.....c...|',
+          '|.s.s..........s.s.|',
+          '|..................|',
+          '|p....WWNEEWWW....p|',
+          '|=====WWWWWWWW=====|',
+        ],
+        spawn: { door: { x: 9, y: 9, dir: 'up' } },
+        doors: [{ x: 9, y: 10, w: 2, h: 1, to: 'outside', at: 'door' }],
+        glows: ['h', 'b', 'B', 'd'],
+        // Day 3's four spots (the bar, the DJ booth, the heater, the railing) are all here.
+        objects: [
+          { id: 'railing', char: '=', label: 'Rækværket', say: 'Rækværket ud mod boulevarden. Herfra kan man se lige ned på fortovet, busbanen og pølsevognen – og over til Tivoli og Rådhuspladsen.' },
+          { id: 'bar', char: 'b', label: 'Baren', say: 'Baren. Halvtomme flasker, en spand med smeltet is og en tavle: "Afsnit 48-drinken: gin, hyldeblomst, kolde spor af lime".' },
+          { id: 'bar', char: 'B', label: 'Baren' },
+          { id: 'dj', char: 'd', label: 'DJ-pulten', say: 'DJ-pulten. En laptop under en plastikpose mod regnen og en playliste med navnet "MAJA 48 🎉".' },
+          { id: 'dj', char: 'D', label: 'DJ-pulten' },
+          { id: 'heater', char: 'h', label: 'Varmelampen', say: 'En terrassevarmer. Den gløder stadig svagt. Det eneste varme sted heroppe i regnvejr.' },
+          { id: 'cake', char: 'c', label: 'Kage', say: 'Resterne af en kage med "KOLDE SPOR" i marcipan. Nogen har spist "SPOR".' },
+          { id: 'table', char: 't', label: 'Højbord', say: 'Et højbord med plastikglas. Et af dem har læbestift i samme farve som koppen i Majas køkken.' },
+          { id: 'chair', char: 's', label: 'Stol', say: 'En våd havestol.' },
+          { id: 'planter', char: 'p', label: 'Plantekasse', say: 'En plantekasse med et lille juletræ i. Nogen har hængt en mikrofon-pynt på det.' },
+          { id: 'banner', char: 'N', label: 'Banner', say: 'Et hjemmelavet banner på trappehuset: "TILLYKKE MED 48, MAJA!"' },
+          { id: 'tower', char: 'T', label: 'Rådhustårnet', say: 'Rådhustårnet lyser over tagene. Klokken slår.' },
+          { id: 'tower', char: 'U', label: 'Rådhustårnet' },
+          { id: 'tivoli', char: 'K', label: 'Tivoli', say: 'Tivolis julelys glimter på den anden side af boulevarden.' },
+          { id: 'puddle', char: ',', label: 'Vandpyt', say: 'En vandpyt. Taget er gennemblødt efter mandagens regn.' },
+        ],
+      },
+    },
+  },
+
+  norrebro: {
+    name: 'Nørrebro St.',
+    areas: {
+      outside: {
+        name: 'Nørrebro St. · under banen',
+        outdoor: true,
+        legend: NBRO,
+        rows: [
+          'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+          'bnbnbnbnbEGEGEGEGEbnbnKJbnbnbn',
+          'bnbnbnbnbEGEGDGEGEbnbnKJbnbnbn',
+          ',,,,,,,,,,,s,,,,,,,,,,,,,m,,,H',
+          'H<j,P,kk,,,,,,,,,M++,,,,j,,u,H',
+          '==============================',
+          '~~~~~~Ww~~~~~~~~~~~~~~~~~~~~~~',
+          '------------------------------',
+          '~~~~~~~~~~~~~~~~~Vv~~~~~~~~~~~',
+          ',,,,j,,,,,,,,,,,,,,,,,,j,,,,,,',
+          'bnbnbnbnbnbnbnbnbnbnbnbnbnbnbn',
+        ],
+        spawn: {
+          start: { x: 20, y: 4, dir: 'left' }, door: { x: 13, y: 3, dir: 'down' },
+          from_mv: { x: 1, y: 3, dir: 'right' }, from_lv: { x: 1, y: 9, dir: 'right' },
+        },
+        doors: [
+          { x: 13, y: 2, w: 1, h: 1, to: 'inside', at: 'door' },
+          { x: 18, y: 4, w: 2, h: 1, place: 'm_norrebro', area: 'platform', at: 'stairs' },
+          { x: 0, y: 3, w: 1, h: 1, place: 'maagevej', area: 'outside', at: 'start' }, // walk west along the top pavement
+          { x: 0, y: 9, w: 1, h: 1, place: 'laerkevej', area: 'outside', at: 'start' }, // or along the bottom one
+        ],
+        marker: { x: 13.5, y: 2 },
+        glows: ['j'],
+        objects: [
+          { id: 'bridge', char: 'B', label: 'Banen', say: 'S-togsbanen buldrer hen over hovedet. Hvert femte minut ryster gaden.' },
+          { id: 'pillar', char: 'P', label: 'Søjle', say: 'En betonsøjle under banen. Nogen har tegnet et hjerte og skrevet "M + E".' },
+          { id: 'stog', char: 's', label: 'S-tog', say: 'S – Nørrebro St. Linje F mod Hellerup og Ny Ellebjerg. Herfra er der to stop til Bispebjerg.' },
+          { id: 'metro', char: 'M', label: 'Metro', say: 'M – Nørrebro. Cityringen. Rådhuspladsen er syv minutter herfra.' },
+          { id: 'kiosk', char: 'K', label: 'Kiosk', say: 'Kiosken under banen. Åben døgnet rundt. Der står en skraldespand fuld af kaffebægre udenfor.' },
+          { id: 'kiosk', char: 'J', label: 'Kiosk' },
+          { id: 'busstop', char: 'u', label: 'Busstoppested', say: '5C mod Lufthavnen. Næste bus: 4 min.' },
+          { id: 'bikes', char: 'k', label: 'Cykelstativ', say: 'Hundredvis af cykler. Mindst én af dem står her stadig fra 2019.' },
+          { id: 'bin', char: 'm', label: 'Skraldespand', say: 'En skraldespand. Ikke et spor. Bare en meget mæt skraldespand.' },
+          { id: 'signpost', char: '<', label: 'Vejviser', say: '← Mågevej (øverste fortov, 5 min) · ← Lærkevej (nederste fortov, 8 min). Begge i Nordvest.' },
+        ],
+      },
+      inside: {
+        name: 'Kontrolrummet · Nørrebro St.',
+        legend: CTRL,
+        rows: [
+          '####################',
+          '#WmmmmmmWWw#WWwWWKK#',
+          '#..........#.......#',
+          '#..PPP.....#..D....#',
+          '#..........#..D..M.#',
+          '#K.........,.......#',
+          '#K....p....#......p#',
+          '#########EE#########',
+        ],
+        spawn: { door: { x: 9, y: 6, dir: 'up' } },
+        doors: [{ x: 9, y: 7, w: 2, h: 1, to: 'outside', at: 'door' }],
+        objects: [
+          { id: 'monitors', char: 'm', label: 'Overvågningsskærme', say: 'Fire dusin små billeder fra perroner, rulletrapper og gaden. Alle i grå nattefarver.' },
+          { id: 'pcs', char: 'P', label: 'Computer', say: 'Videoarkivet. 30 dages optagelser fra hvert kamera.' },
+          { id: 'cabinet', char: 'K', label: 'Arkivskab', say: 'Mapper med "Hændelser 2026". Mest cykeltyveri og en mand, der ville kæmpe med en rulletrappe.' },
+          { id: 'coffee', char: 'M', label: 'Kaffeautomat', say: 'En kaffeautomat med et skilt: "Virker kun hvis du er sød ved den."' },
+          { id: 'window', char: 'w', label: 'Vindue', say: 'Gennem vinduet kan man se perronen. Et tog suser forbi.' },
+          { id: 'desk', char: 'D', label: 'Skrivebord', say: 'Vagtens skrivebord. En madpakke og et krydsord, halvt løst.' },
+        ],
+      },
+    },
+  },
+
+  riget: {
+    name: 'Rigshospitalet',
+    areas: {
+      outside: {
+        name: 'Rigshospitalet · Blegdamsvej',
+        outdoor: true,
+        legend: RIG,
+        rows: [
+          'RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR',
+          'GEGEGEGEGEGEGEGEGEGEGEGEGEGEGE',
+          'EGEGEGEGEGEXYGEGEGEGEGEGEGEGEG',
+          'GEGEGEGEGEGEDEGEGEGEGEGEGEGEGE',
+          'H,,,,j,,,,,,,,,,,,,j,,,,,,,,,H',
+          'H~~~~~~~~~~~~~~~~~~~~~~aA~~~~H',
+          'H~~~~Vv~~~~~~~~~~~~~~~~~~~~~~H',
+          'HM++,,,,,,h,,,,,,,,,,,h,,,,,,H',
+          'HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH',
+          'gtgtgtgtgtgtgtgtgtgtgtgtgtgtgt',
+        ],
+        spawn: { start: { x: 4, y: 7, dir: 'right' }, door: { x: 12, y: 4, dir: 'down' } },
+        doors: [
+          { x: 12, y: 3, w: 1, h: 1, to: 'inside', at: 'door' },
+          { x: 2, y: 7, w: 2, h: 1, place: 'm_trianglen', area: 'platform', at: 'stairs' },
+        ],
+        marker: { x: 12.5, y: 3 },
+        glows: ['j'],
+        objects: [
+          { id: 'sign', char: 'X', label: 'Skilt', say: 'RIGSHOSPITALET. Danmarks største hospital. Det summer af liv, selv kl. 19 en torsdag.' },
+          { id: 'sign', char: 'Y', label: 'Skilt' },
+          { id: 'ambulance', char: 'a', label: 'Ambulance', say: 'En ambulance holder klar med motoren i tomgang. Redderen drikker kaffe og ser træt ud.' },
+          { id: 'ambulance', char: 'A', label: 'Ambulance' },
+          { id: 'bench', char: 'h', label: 'Bænk', say: 'En bænk. Her sidder sygeplejersker og ryger, selvom de godt ved bedre.' },
+          { id: 'metro', char: 'M', label: 'Metro', say: 'M – Trianglen. Ti minutters gang ned ad Blegdamsvej, men i aften føles det som én.' },
+        ],
+      },
+      inside: {
+        name: 'Afsnit 4131 · Akutmodtagelsen',
+        legend: HOSP,
+        rows: [
+          '####################',
+          '#WwWWwWW#WwWWwWWwWW#',
+          '#.......#..Y..Y..Y.#',
+          '#.M..V..#..y..y..y.#',
+          '#.......#..........#',
+          '#..DD...#C..C..C...#',
+          '#.......r..........#',
+          '#..................#',
+          '#..............DD..#',
+          '#p...............p.#',
+          '#########EE#########',
+        ],
+        spawn: { door: { x: 9, y: 9, dir: 'up' } },
+        doors: [{ x: 9, y: 10, w: 2, h: 1, to: 'outside', at: 'door' }],
+        objects: [
+          { id: 'reader', char: 'r', label: 'Kortlæser', say: 'En kortlæser. Hver dør på afsnittet registrerer, hvem der går ind og ud – og hvornår.' },
+          { id: 'bed', char: 'Y', label: 'Seng', say: 'En hospitalsseng. Tom, nyredt, klar til den næste.' },
+          { id: 'bed', char: 'y', label: 'Seng' },
+          { id: 'curtain', char: 'C', label: 'Forhæng', say: 'Et grønt forhæng mellem sengene.' },
+          { id: 'vend', char: 'V', label: 'Automat', say: 'En snackautomat. Den har spist en tikrone og nægter at give den tilbage.' },
+          { id: 'coffee', char: 'M', label: 'Kaffemaskine', say: 'Personalets kaffemaskine. Kaffen her kunne genoplive en patient.' },
+          { id: 'desk', char: 'D', label: 'Skrivebord', say: 'Et skrivebord med en computer. En post-it: "HUSK at logge ud!!"' },
+          { id: 'plant', char: 'p', label: 'Plante', say: 'En plastikplante. Den eneste patient, der aldrig klager.' },
+          { id: 'window', char: 'w', label: 'Vindue', say: 'Udsigt over Fælledparken i mørke.' },
+        ],
+      },
+    },
+  },
+
+  arena: {
+    name: 'Royal Arena',
+    areas: {
+      outside: {
+        name: 'Royal Arena · Ørestad',
+        outdoor: true,
+        legend: ARENA,
+        rows: [
+          'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+          'AAAAlllllAAAAAAAAAAAAlllllAAAA',
+          'AAAAAAAAAAAAddAAAAAAAAAAAAAAAA',
+          'H.........i.__..i............H',
+          'H..p.....................p...H',
+          'H...T.....h........h....T....H',
+          'oooooooooo..oooooooooooooooooo',
+          '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+          ',,,,,j,,,,++M,,,,,,,,,,,,j,,,,',
+        ],
+        spawn: { start: { x: 10, y: 7, dir: 'up' }, door: { x: 12, y: 3, dir: 'down' } },
+        doors: [
+          { x: 12, y: 2, w: 2, h: 1, to: 'inside', at: 'door' },
+          { x: 10, y: 8, w: 2, h: 1, place: 'm_oerestad', area: 'platform', at: 'stairs' },
+        ],
+        marker: { x: 13, y: 2 },
+        glows: ['i'],
+        objects: [
+          { id: 'arena', char: 'A', label: 'Royal Arena', say: 'Royal Arena. Træribberne på facaden ligner en kæmpe harmonika i mørket.' },
+          { id: 'poster', char: 'p', label: 'Plakat', say: 'Plakat: "BLÅ TIME · Vintertour 2026 · Royal Arena · tirsdag 1. december". Hen over står der med rødt: UDSOLGT.' },
+          { id: 'bench', char: 'h', label: 'Bænk', say: 'En bænk. Kold. Selv for en bænk.' },
+          { id: 'metro', char: 'M', label: 'Metro', say: 'M – Ørestad. Metroen og S-toget mødes her.' },
+        ],
+      },
+      inside: {
+        name: 'Royal Arena · Foyeren',
+        legend: FOYER,
+        rows: [
+          '####################',
+          '#WWWWWWWWWWWWWWWWWW#',
+          '#GGG,,,,,,,,,,,MM,p#',
+          '#,,,,,,,,,,,,,,,,,,#',
+          '#,,,cccccccccc,,,,,#',
+          '#,,,cccccccccc,,,bB#',
+          '#p,,,,,,,,,,,,,,,,,#',
+          '#,,,,,,,,,,,,,,,,,,#',
+          '#########EE#########',
+        ],
+        spawn: { door: { x: 9, y: 7, dir: 'up' } },
+        doors: [{ x: 9, y: 8, w: 2, h: 1, to: 'outside', at: 'door' }],
+        objects: [
+          { id: 'garderobe', char: 'G', label: 'Garderobe', say: 'Garderoben. Hundredvis af tomme bøjler og en enkelt glemt hue.' },
+          { id: 'merch', char: 'M', label: 'Merch-bod', say: 'Merch-boden: T-shirts med "BLÅ TIME", plakater, kaffekrus.' },
+          { id: 'bar', char: 'b', label: 'Bar', say: 'Baren er lukket. En tavle: "Øl 85 kr." Av.' },
+          { id: 'bar', char: 'B', label: 'Bar' },
+          { id: 'plant', char: 'p', label: 'Plante', say: 'En stor plante i en betonkrukke.' },
+        ],
+      },
+    },
+  },
+
+  laerkevej: {
+    name: 'Lærkevej',
+    areas: {
+      outside: {
+        name: 'Lærkevej · København NV',
+        outdoor: true,
+        legend: LV,
+        rows: [
+          'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr',
+          'bnbnbnbnbnbnbnbnbnbnbnbnbnbnbn',
+          'nbnbnbnbnbnbnbnbnbnbnbnbnbnbnb',
+          'bnbnbdbnbnbnbnbnbnbnbnbnbdbnbn',
+          'HHHHH,HHHHHHHHHHHHHH_HHHHHHHHH',
+          ',,j,,,,,,,,,j,,,,,,,,m,,,,j,,H',
+          '==============================',
+          '~~~~~~~Ww~~~~~~~~~~~~~~Uu~~~~~',
+          '------------------------------',
+          '~~~~~~~~~~~~~Vv~~~~~~~~~~~~~~~',
+          ',,,,,j,,,,,,,,,,,j,,,,,,,,,j,,',
+          'gttgttgttgttgttgttgttgttgttgtt',
+        ],
+        spawn: { start: { x: 2, y: 5, dir: 'right' }, door: { x: 20, y: 5, dir: 'down' } },
+        doors: [
+          { x: 20, y: 4, w: 1, h: 1, to: 'inside', at: 'door' },
+          { x: 0, y: 5, w: 1, h: 1, place: 'norrebro', area: 'outside', at: 'from_lv' }, // ← back to Nørrebro St.
+        ],
+        marker: { x: 20.5, y: 4 },
+        glows: ['j'],
+        objects: [
+          { id: 'steps', char: '_', label: 'Kældertrappe', say: 'En smal trappe ned til kælderen. Det lugter af fugt og gammelt papir.' },
+          { id: 'policecar', char: 'U', label: 'Politibil', say: 'Hassans patruljevogn. Han er allerede her.' },
+          { id: 'policecar', char: 'u', label: 'Politibil' },
+          { id: 'bin', char: 'm', label: 'Skraldespand', say: 'En skraldespand. Nogen har smidt en hel bunke gamle aviser fra 2006 ud. Interessant – men gennemblødte.' },
+          { id: 'doors', char: 'd', label: 'Opgang', say: 'En opgang. Navneskiltet er så slidt, at man ikke kan læse det.' },
+        ],
+      },
+      inside: {
+        name: 'Kælderen · Lærkevej 9',
+        legend: KAELDER,
+        rows: [
+          '####################',
+          '#WWRRRRXRRWW#FFFFFF#',
+          '#...........#......#',
+          '#B..........#..DD..#',
+          '#B...cccc...,..cc..#',
+          '#....cccc...#......#',
+          '#BB.........#.SS..B#',
+          '#B..........#......#',
+          '######EE############',
+        ],
+        spawn: { door: { x: 6, y: 7, dir: 'up' } },
+        doors: [{ x: 6, y: 8, w: 2, h: 1, to: 'outside', at: 'door' }],
+        objects: [
+          { id: 'wall', char: 'R', label: 'Researchvæg', say: 'Majas researchvæg. Billeder, udklip og noter – og røde snore, der er revet ned.' },
+          { id: 'code', char: 'X', label: 'En seddel', say: 'En seddel med tal og streger, sat fast med fire nåle. Den eneste, der ikke er revet ned.' },
+          { id: 'desk', char: 'D', label: 'Skrivebord', say: 'Et skrivebord med en mikrofon og en tom holder til en harddisk.' },
+          { id: 'booth', char: 'F', label: 'Lydisolering', say: 'Optagerummet. Skumplader på alle vægge. Her er helt stille.' },
+          { id: 'sofa', char: 'S', label: 'Sofa', say: 'En gammel sofa med et tæppe. Maja har sovet her mere end én gang.' },
+          { id: 'boxes', char: 'B', label: 'Flyttekasser', say: 'Flyttekasser mærket "SANDBY 1", "SANDBY 2" og "SANDBY – IKKE ÅBN". De er alle åbnet.' },
+        ],
+      },
+    },
+  },
+};
+
+Object.assign(PLACES, STATION_PLACES);
+
+export function tileFor(legend, ch, x, y) {
+  const t = legend[ch];
+  if (typeof t === 'function') return t(x, y);
+  return TILE[t] ?? TILE[legend['.']];
+}
+
+export function tilesOf(area, o) {
+  if (o.tiles) return o.tiles;
+  const out = [];
+  area.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === o.char) out.push([x, y]); }));
+  return out;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "sagen-kolde-spor",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:test": "VITE_PREVIEW=1 vite build --outDir dist-test-unsolved && VITE_PREVIEW=1 VITE_PRESET=solved vite build --outDir dist-test-solved"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/vt323": "^5.3.0",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "type": "module"
+}

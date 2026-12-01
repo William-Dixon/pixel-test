@@ -1,0 +1,68 @@
+# Publishes the game to GitHub Pages.
+#   main branch → https://<you>.github.io/sagen/            (her real site, saves to the cloud)
+#   dev branch  → https://<you>.github.io/sagen/test/        (every built day open, own save, never touches hers)
+#                 https://<you>.github.io/sagen/test-solved/ (every built day already solved)
+# Push to dev to try new levels; merge dev into main when a day is ready.
+name: Deploy
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main (her site)
+        uses: actions/checkout@v4
+        with: { ref: main, path: main }
+
+      - name: Check out dev (test site), or main if there is no dev branch yet
+        run: |
+          if git ls-remote --exit-code --heads "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dev >/dev/null; then
+            git clone --depth 1 --branch dev "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dev
+          else
+            cp -r main dev
+          fi
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Build her site from main
+        working-directory: main
+        run: npm ci && npm run build
+
+      - name: Build test sites from dev
+        working-directory: dev
+        run: npm ci && npm run build:test
+
+      - name: Combine
+        run: |
+          mkdir -p site/test site/test-solved
+          cp main/dist/index.html site/index.html
+          cp dev/dist-test-unsolved/index.html site/test/index.html
+          cp dev/dist-test-solved/index.html site/test-solved/index.html
+          touch site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

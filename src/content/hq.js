@@ -1,0 +1,71 @@
+// ✏️ Rigspolitiet as the home base: the investigation board, the advent calendar,
+// your desk (tonight's briefing) and Krogh, who sends you out each evening.
+// Days that happen at Rigspolitiet (1, 18, 22, 23) handle these themselves while they're open.
+import { ui } from '../ui.js';
+import { state, currentDay } from '../state.js';
+import { DAYS, LOC_NAMES } from './days.js';
+import { ROUTE } from './transit.js';
+import { unlockedDays, nextUnlock, formatCountdown } from '../time.js';
+import { openBoard } from '../boardscreen.js';
+import { openOverview } from '../menu.js';
+
+const BOSS = 'Vicepolitiinspektør Krogh';
+const N = () => state.name || 'kriminalassistent';
+
+// a line from Krogh per destination (falls back to a general one)
+const ORDERS = {
+  maagevej: 'Tag ud i Majas lejlighed på Mågevej. Folk efterlader altid spor derhjemme.',
+  taget: 'Festen på taget. Sofie har samlet gæsterne. Find ud af, hvem der stod hvor.',
+  norrebro: 'Kasper venter i kontrolrummet på Nørrebro St. Overvågningen lyver ikke – men den kan være svær at læse.',
+  riget: 'Kæresten, Emil, siger, han var på arbejde. Tjek det på Rigshospitalet.',
+  arena: 'Sofie var til koncert i Royal Arena dagen efter. Jeg vil vide, hvorfor hun gik tidligt.',
+  laerkevej: 'Hassan har fundet et kælderrum på Lærkevej. Tag derud.',
+  naestved: 'Næstved. Arkivet fra 2006. Bach siger, det er spild af tid. Jeg siger, du tager derned.',
+  sandby: 'Sandby. Der hvor det hele begyndte i 2006.',
+};
+
+function tonightDay() {
+  const d = currentDay(), n = unlockedDays();
+  return d <= n && d <= 24 && !state.solved[d] ? d : null;
+}
+
+export async function interact(id, { day }) {
+  const t = tonightDay();
+  const todayHere = t && DAYS[t].loc === 'rigspolitiet';
+
+  if (id === 'caseboard') { openBoard(); return true; }
+  if (id === 'calendar') { await openOverview(); return true; }
+
+  // after day 1, your desk and Krogh give tonight's assignment (unless tonight's chapter is here)
+  if (!state.solved[1] || todayHere) return false;
+
+  if (id === 'desk') {
+    if (t) {
+      const loc = DAYS[t].loc;
+      await ui.message(`Dagens opgave · Dag ${t}`,
+        `<p><b>${DAYS[t].title}</b> · ${DAYS[t].sub}</p>
+         <p><span style="color:var(--muted)">Rute:</span> ${ROUTE[loc] || '–'}</p>
+         <p style="color:var(--muted)">Metroen er på Polititorvet lige udenfor. Tavlen [T] har alt, hvad du har fundet indtil nu (${state.clues.length} spor).</p>`, 'Afsted');
+    } else {
+      const nx = nextUnlock();
+      await ui.say(null, nx
+        ? `Skrivebordet er ryddet. Næste kapitel åbner om ${formatCountdown(nx.at - Date.now())}. Kaktussen klarer nattevagten.`
+        : 'Skrivebordet er ryddet. Kaktussen klarer nattevagten.');
+    }
+    return true;
+  }
+
+  if (id === 'birgitte') {
+    if (t) {
+      const loc = DAYS[t].loc;
+      await ui.talk([
+        [BOSS, `${N()}. ${ORDERS[loc] || `I aften skal du til ${LOC_NAMES[loc]}.`}`, 'birgitte'],
+        [BOSS, `${ROUTE[loc] || ''} Metroen går fra Polititorvet.`, 'birgitte'],
+      ]);
+    } else {
+      await ui.say(BOSS, 'Godt arbejde i dag. Gå hjem og sov. Vi ses i morgen kl. 19 – præcis.', 'birgitte');
+    }
+    return true;
+  }
+  return false;
+}
