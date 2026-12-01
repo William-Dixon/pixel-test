@@ -65,10 +65,11 @@ const onLook = () => { refreshPlayer(placeScene()); refreshDog(placeScene()); };
 
 // ---------- opening the site ----------
 // Every visit: the intro screen (cold open + title). The very first time it goes on to the creator
-// and the prologue in her flat; after that, to the main menu. Test builds skip the intro.
+// and the prologue in her flat; after that, to the main menu. Same in the test builds (where every
+// built day is open, so there's never a countdown – on the real site, ?dag=1 skips it too).
 async function startSite() {
-  if (!PREVIEW) await coldOpen();
-  if (!PREVIEW && (!state.name || !state.look || !state.dog || !state.flags.prolog) && unlockedDays() > 0) return beginPlay();
+  await coldOpen();
+  if ((!state.name || !state.look || !state.dog || !state.flags.prolog) && unlockedDays() > 0) return beginPlay();
   showMenu();
 }
 
