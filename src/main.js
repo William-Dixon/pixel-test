@@ -14,6 +14,21 @@ import { cloudInit } from './cloud.js';
 import { DAYS, ACTS, BUILT } from './content/days.js';
 import { unlockedDays, nextUnlock, formatCountdown, PREVIEW, PRESET } from './time.js';
 
+// ✏️ Test versions (test sites + running locally) show which version this is in the bottom-right corner.
+// Never shown on her real site.
+function showBuildInfo() {
+  if (!PREVIEW && !import.meta.env.DEV) return;
+  const b = __BUILD__;
+  const when = new Date(b.time).toLocaleString('da-DK', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const kind = import.meta.env.DEV ? 'LOKAL' : 'TEST';
+  const preset = PRESET === 'solved' ? ' · alt løst' : PREVIEW ? ' · alle dage åbne' : '';
+  const el = document.createElement('div');
+  el.className = 'build-info';
+  el.title = b.subject;
+  el.innerHTML = `${kind}${preset} · ${b.branch}@${b.commit}${b.dirty ? ' + ændringer' : ''}<br>"${b.subject.slice(0, 48)}" · ${when}`;
+  document.body.append(el);
+}
+
 // fetch + merge the cloud save before anything reads the progress
 await cloudInit(state, saveLocal);
 
@@ -48,6 +63,7 @@ applyPlayerLook(state.look);
 applyDog(state.dog);
 
 ui.init();
+showBuildInfo();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -79,6 +95,7 @@ async function showMenu() {
   music('theme');
   const r = await openMenu({ onLook });
   if (r.action === 'reload') return location.reload();
+  if (r.action === 'home') return goHome();
   beginPlay(r.action === 'test' ? r.day : null);
 }
 
@@ -90,10 +107,18 @@ async function menuInGame() {
   ui.busy = false;
   if (r.action === 'reload') return location.reload();
   if (r.action === 'test') return beginPlay(r.day);
+  if (r.action === 'home') return goHome();
   if (r.action === 'play') return state.flags.prolog ? startAt({ place: 'rigspolitiet', area: 'inside', at: 'hq' }) : beginPlay();
   ui.setHudVisible(true);
 }
 window.addEventListener('open-menu', menuInGame);
+
+// "🏠 Gå hjem" in the menu: straight into her flat (Lærkevej 10), as if coming in the front door
+function goHome() {
+  ui.boardBtn.onclick = () => { if (!ui.busy) openBoard(); };
+  ui.menuBtn.onclick = menuInGame;
+  startAt({ place: 'hjem', area: 'inside', at: 'door' });
+}
 
 function startAt(data) {
   ui.setHudVisible(true);

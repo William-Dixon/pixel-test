@@ -96,6 +96,14 @@ function car(c, ox, police, color = null, onRoad = !police) {
 
 // ---------- transit + Christmas helpers ----------
 // Outdoor Christmas tree, 16x32 drawn over two tiles (oy = 0 top, -16 bottom)
+// ✏️ the flat's tree: bare (the ornaments are added one per solved day in content/intro.js)
+function xtreeBare(c, oy) {
+  const P = (x, y, w, h, col) => R(c, x, y + oy, w, h, col);
+  P(3, 30, 10, 2, '#00000055');
+  P(7, 26, 2, 5, '#3b2a1e'); P(5, 28, 6, 3, '#8a3340'); P(5, 28, 6, 1, '#a8424f');
+  for (let i = 0; i < 6; i++) { const w = 4 + i * 2; P(8 - w / 2, 3 + i * 4, w, 4, i % 2 ? '#1d4a35' : '#16352a'); P(8 - w / 2, 3 + i * 4, w, 1, '#24573f'); }
+  P(7, 1, 2, 2, '#16352a');
+}
 function xtree(c, oy) {
   const P = (x, y, w, h, col) => R(c, x, y + oy, w, h, col);
   P(3, 30, 10, 2, '#00000055');
@@ -501,6 +509,46 @@ const TILE_DEFS = [
     R(c, 5, 4, 5, 7, '#111216'); R(c, 6, 5, 3, 5, '#9fd0ff'); R(c, 6, 5, 3, 1, '#d8f0ff'); R(c, 11, 6, 3, 1, '#e9e3d0'); R(c, 11, 8, 2, 1, '#e9e3d0'); }],
   ['F_BASKET', (c) => { woodBg(c); R(c, 2, 13, 12, 2, '#00000044'); R(c, 1, 5, 14, 9, '#7a4e2a'); R(c, 2, 4, 12, 1, '#8a5a32'); R(c, 2, 6, 12, 7, '#a8763e');
     R(c, 3, 7, 10, 5, '#c94a4a'); R(c, 3, 7, 10, 1, '#d96a6a'); R(c, 10, 9, 2, 2, '#c8d94a'); R(c, 10, 9, 1, 1, '#e9f07a'); }],
+  ['F_XTREE_T', (c) => { woodBg(c); xtreeBare(c, 0); }],
+  ['F_XTREE_B', (c) => { woodBg(c); xtreeBare(c, -16); }],
+  // ✏️ Lærkevej 10: green bed lying sideways (pillow left), closet on the right wall, wide TV, green sofa,
+  //    round dining table with four chairs, kitchen counter with an espresso machine
+  ['F_BEDH_L', (c) => { woodBg(c); R(c, 1, 2, 15, 13, '#4f3622'); R(c, 2, 3, 14, 11, '#e9e3d0'); R(c, 3, 4, 6, 9, '#ffffff'); R(c, 3, 4, 6, 1, '#d9d4c4'); R(c, 11, 3, 5, 11, '#3f6b45'); R(c, 11, 3, 1, 11, '#4f7f55'); R(c, 1, 14, 15, 2, '#00000044'); }],
+  ['F_BEDH_R', (c) => { woodBg(c); R(c, 0, 2, 15, 13, '#4f3622'); R(c, 0, 3, 14, 11, '#3f6b45'); R(c, 0, 3, 14, 2, '#4f7f55'); R(c, 6, 5, 1, 9, '#36603c'); R(c, 0, 14, 15, 2, '#00000044'); }],
+  ['F_CLOSET_R', (c) => { woodBg(c); R(c, 5, 0, 11, 16, '#6a4a33'); R(c, 5, 0, 11, 1, '#7a5536'); R(c, 5, 0, 1, 16, '#7a5536'); R(c, 6, 7, 1, 2, '#d9c27a'); R(c, 4, 15, 12, 1, '#00000044'); }],
+  ['F_TV_L', (c) => { woodBg(c); R(c, 1, 10, 15, 5, '#3a2a1e'); R(c, 1, 10, 15, 1, '#4f3a29'); R(c, 2, 1, 14, 9, '#111216'); R(c, 3, 2, 13, 7, '#1d2a3a'); R(c, 4, 3, 4, 1, '#3a4f6a'); }],
+  ['F_TV_R', (c) => { woodBg(c); R(c, 0, 10, 15, 5, '#3a2a1e'); R(c, 0, 10, 15, 1, '#4f3a29'); R(c, 0, 1, 14, 9, '#111216'); R(c, 0, 2, 13, 7, '#1d2a3a'); R(c, 12, 8, 1, 1, '#c0453f'); }],
+  ['F_SOFA_G', (c) => { woodBg(c); R(c, 0, 13, 16, 2, '#00000044'); R(c, 0, 3, 16, 5, '#1f3a28'); R(c, 0, 7, 16, 6, '#284a33'); R(c, 0, 7, 16, 1, '#335c40'); R(c, 7, 8, 1, 4, '#1f3a28'); }],
+  ['F_RTABLE', (c) => { woodBg(c); R(c, 4, 14, 8, 1, '#00000044'); R(c, 5, 2, 6, 12, '#8d6542'); R(c, 3, 4, 10, 8, '#8d6542'); R(c, 4, 3, 8, 10, '#8d6542'); R(c, 5, 3, 6, 1, '#a07650'); R(c, 4, 4, 2, 1, '#a07650'); }],
+  ['F_RTABLE_PHONE', (c) => { woodBg(c); R(c, 4, 14, 8, 1, '#00000044'); R(c, 5, 2, 6, 12, '#8d6542'); R(c, 3, 4, 10, 8, '#8d6542'); R(c, 4, 3, 8, 10, '#8d6542'); R(c, 5, 3, 6, 1, '#a07650');
+    R(c, 6, 5, 4, 6, '#111216'); R(c, 7, 6, 2, 4, '#9fd0ff'); R(c, 7, 6, 2, 1, '#d8f0ff'); }],
+  ['F_CHAIR_N', (c) => { woodBg(c); R(c, 4, 4, 8, 3, '#5a3e2a'); R(c, 4, 7, 8, 6, '#7a5536'); R(c, 4, 13, 8, 1, '#00000044'); }],
+  ['F_CHAIR_S', (c) => { woodBg(c); R(c, 4, 3, 8, 6, '#7a5536'); R(c, 4, 9, 8, 4, '#5a3e2a'); R(c, 4, 13, 8, 1, '#00000044'); }],
+  ['F_CHAIR_W', (c) => { woodBg(c); R(c, 4, 4, 3, 9, '#5a3e2a'); R(c, 7, 6, 6, 6, '#7a5536'); R(c, 4, 13, 9, 1, '#00000044'); }],
+  ['F_CHAIR_E', (c) => { woodBg(c); R(c, 9, 4, 3, 9, '#5a3e2a'); R(c, 3, 6, 6, 6, '#7a5536'); R(c, 3, 13, 9, 1, '#00000044'); }],
+  ['F_COUNTER_ESP', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 0, 0, 16, 15, '#9a7a56'); R(c, 0, 0, 16, 2, '#b08f68'); R(c, 1, 8, 6, 6, '#7d6244'); R(c, 9, 8, 6, 6, '#7d6244');
+    R(c, 4, 0, 9, 7, '#2b2d33'); R(c, 4, 0, 9, 1, '#4a4e57'); R(c, 6, 2, 5, 2, '#c9cdd3'); R(c, 11, 1, 1, 1, '#e0403a'); R(c, 7, 5, 3, 2, '#e9e3d0'); R(c, 8, 4, 1, 1, '#6a4a33'); }],
+  ['F_BEDD_TL', (c) => { woodBg(c); R(c, 1, 1, 15, 15, '#4f3622'); R(c, 2, 2, 14, 14, '#e9e3d0'); R(c, 3, 3, 6, 11, '#ffffff'); R(c, 3, 3, 6, 1, '#d9d4c4'); R(c, 11, 2, 5, 14, '#3f6b45'); R(c, 11, 2, 1, 14, '#4f7f55'); }],
+  ['F_BEDD_BL', (c) => { woodBg(c); R(c, 1, 0, 15, 15, '#4f3622'); R(c, 2, 0, 14, 14, '#e9e3d0'); R(c, 3, 2, 6, 10, '#ffffff'); R(c, 3, 2, 6, 1, '#d9d4c4'); R(c, 11, 0, 5, 14, '#3f6b45'); R(c, 11, 0, 1, 14, '#4f7f55'); R(c, 1, 15, 15, 1, '#00000044'); }],
+  ['F_BEDD_TR', (c) => { woodBg(c); R(c, 0, 1, 15, 15, '#4f3622'); R(c, 0, 2, 14, 14, '#3f6b45'); R(c, 0, 2, 14, 2, '#4f7f55'); R(c, 7, 5, 1, 11, '#36603c'); }],
+  ['F_BEDD_BR', (c) => { woodBg(c); R(c, 0, 0, 15, 15, '#4f3622'); R(c, 0, 0, 14, 14, '#3f6b45'); R(c, 7, 0, 1, 12, '#36603c'); R(c, 0, 12, 14, 2, '#36603c'); R(c, 0, 15, 15, 1, '#00000044'); }],
+  ['F_COUNTER_SINK', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 0, 0, 16, 15, '#9a7a56'); R(c, 0, 0, 16, 2, '#b08f68'); R(c, 1, 8, 6, 6, '#7d6244'); R(c, 9, 8, 6, 6, '#7d6244');
+    R(c, 3, 2, 10, 5, '#c9cdd3'); R(c, 4, 3, 8, 3, '#8f98a3'); R(c, 7, 0, 2, 3, '#a0a6b0'); R(c, 6, 0, 4, 1, '#c9cdd3'); }],
+  ['F_TOILET_R', (c) => { R(c, 0, 0, 16, 16, '#8a9099'); R(c, 0, 0, 8, 8, '#959ba4'); R(c, 8, 8, 8, 8, '#959ba4');
+    R(c, 1, 3, 4, 10, '#e9ecef'); R(c, 1, 3, 1, 10, '#ffffff'); R(c, 5, 4, 8, 8, '#e9ecef'); R(c, 6, 5, 6, 6, '#b8c4cc'); R(c, 5, 12, 8, 1, '#00000033'); }],
+  ['IWIN_SIDE', (c) => { R(c, 0, 0, 16, 16, '#1f2128'); R(c, 5, 1, 6, 14, '#5c606a'); R(c, 6, 2, 4, 12, '#2a3a52'); R(c, 7, 3, 1, 4, '#5a7aa0'); R(c, 6, 8, 4, 1, '#5c606a'); }],
+  // sofa facing up (back against the bottom wall), with a chaise longue on the right
+  ['F_SOFA_U', (c) => { woodBg(c); R(c, 0, 3, 16, 7, '#335c40'); R(c, 0, 3, 16, 1, '#3f6d4c'); R(c, 7, 4, 1, 5, '#284a33'); R(c, 0, 10, 16, 5, '#1f3a28'); R(c, 0, 10, 16, 1, '#284a33'); }],
+  ['F_CHAISE_T', (c) => { woodBg(c); R(c, 0, 2, 12, 14, '#335c40'); R(c, 0, 2, 12, 1, '#3f6d4c'); R(c, 12, 1, 4, 15, '#1f3a28'); R(c, 12, 1, 4, 1, '#284a33'); R(c, 0, 12, 12, 1, '#284a33'); }],
+  ['F_CHAISE_B', (c) => { woodBg(c); R(c, 0, 0, 12, 10, '#335c40'); R(c, 12, 0, 4, 15, '#1f3a28'); R(c, 0, 10, 16, 5, '#1f3a28'); R(c, 0, 10, 12, 1, '#284a33'); }],
+  // a 3-wide double closet against the top wall
+  ['F_CLOSET3_L', (c) => { woodBg(c); R(c, 1, 0, 15, 15, '#6a4a33'); R(c, 1, 0, 15, 1, '#7a5536'); R(c, 1, 0, 1, 15, '#7a5536'); R(c, 13, 6, 1, 3, '#d9c27a'); R(c, 1, 15, 15, 1, '#00000044'); }],
+  ['F_CLOSET3_M', (c) => { woodBg(c); R(c, 0, 0, 16, 15, '#6a4a33'); R(c, 0, 0, 16, 1, '#7a5536'); R(c, 0, 1, 1, 14, '#4f3622'); R(c, 2, 6, 1, 3, '#d9c27a'); R(c, 13, 6, 1, 3, '#d9c27a'); R(c, 8, 1, 1, 14, '#4f3622'); R(c, 0, 15, 16, 1, '#00000044'); }],
+  ['F_CLOSET3_R', (c) => { woodBg(c); R(c, 0, 0, 15, 15, '#6a4a33'); R(c, 0, 0, 15, 1, '#7a5536'); R(c, 0, 1, 1, 14, '#4f3622'); R(c, 2, 6, 1, 3, '#d9c27a'); R(c, 14, 0, 1, 15, '#4f3622'); R(c, 0, 15, 15, 1, '#00000044'); }],
+  ['F_TOILET', (c) => { R(c, 0, 0, 16, 16, '#8a9099'); R(c, 0, 0, 8, 8, '#959ba4'); R(c, 8, 8, 8, 8, '#959ba4');
+    R(c, 4, 1, 8, 4, '#e9ecef'); R(c, 4, 1, 8, 1, '#ffffff'); R(c, 5, 5, 6, 8, '#e9ecef'); R(c, 6, 6, 4, 5, '#b8c4cc'); R(c, 5, 13, 6, 1, '#00000033'); }],
+  ['F_SINK', (c) => { R(c, 0, 0, 16, 16, '#8a9099'); R(c, 0, 0, 8, 8, '#959ba4'); R(c, 8, 8, 8, 8, '#959ba4');
+    R(c, 2, 3, 12, 7, '#e9ecef'); R(c, 3, 4, 10, 5, '#b8c4cc'); R(c, 7, 1, 2, 3, '#a0a6b0'); R(c, 6, 10, 4, 4, '#d0d4da'); R(c, 4, 0, 8, 1, '#5fa3c9'); }],
   ['F_POSTER', (c) => { R(c, 0, 0, 16, 16, '#8b8f99'); R(c, 0, 0, 16, 2, '#9ea2ad'); R(c, 0, 13, 16, 3, '#5c606a');
     R(c, 2, 1, 12, 12, '#111216'); R(c, 3, 2, 10, 10, '#1d2a3a'); R(c, 6, 3, 4, 5, '#c9cdd3'); R(c, 7, 4, 2, 3, '#2a2d36'); R(c, 7, 8, 2, 1, '#c9cdd3');
     R(c, 4, 9, 8, 1, '#5fa3c9'); R(c, 4, 10, 6, 1, '#e9e3d0'); R(c, 11, 3, 1, 1, '#f2c76b'); }],
@@ -540,7 +588,7 @@ export const SOLID = [
   'HSIGN_L', 'HSIGN_R', 'AMB_L', 'AMB_R', 'HWALL', 'HWINDOW', 'CARDREADER', 'HBED_T', 'HBED_B', 'CURTAIN', 'VEND', 'HDESK',
   'ARENA', 'ARENA_LIT', 'POSTER', 'GARDEROBE', 'MERCH', 'FOYERWALL',
   'CWALL', 'FOAM', 'RWALL', 'RWALL_X', 'BOXES', 'KDESK', 'KSOFA',
-  'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER',
+  'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
   ...TRANSIT_SOLID,
 ].map((n) => TILE[n]);
 
@@ -607,6 +655,8 @@ export const PEOPLE = {
   laura: { skin: '#f2cfae', hair: '#8a5a32', top: '#3f6b45', topDark: '#30553a', bottom: '#3a4f7a', long: true },
   lea: { skin: '#f6d2b4', hair: '#e0c070', top: '#c99a3a', topDark: '#a57e2e', bottom: '#2a2a35', long: true, accent: '#c0302a' },
   william: { skin: '#f0c6a0', hair: '#5a3a22', top: '#2b3d5c', topDark: '#22314a', bottom: '#16171c' },
+  // ✏️ William at home on Lærkevej 10 (the cameo in content/intro.js) – tweak to look like you
+  william_home: { skin: '#f0c6a0', hair: '#5a3a22', top: '#3f6b45', topDark: '#30553a', bottom: '#2c3e5c' },
   vagt: { skin: '#c99872', hair: '#141414', top: '#2c2c33', topDark: '#1b1d24', bottom: '#1b1d24', accent: '#f2d13a' },
   hanne: { skin: '#f0d0b4', hair: '#b8b8c0', top: '#e9ecef', topDark: '#c9cdd3', bottom: '#e9ecef', accent: '#5fa3c9', glasses: true },
   billet: { skin: '#e3b48f', hair: '#a8462a', top: '#8a3340', topDark: '#6d2832', bottom: '#2a2a35', long: true },

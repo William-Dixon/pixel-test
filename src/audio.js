@@ -233,6 +233,10 @@ const AMB = {
   city: { rain: 0.07, hum: 0.09 },
   inside: { rainIn: 0.04, hum: 0.04 },
   home: { rainIn: 0.07 },
+  // when it snows (weather.js): no rain sound
+  citySnow: { hum: 0.08 },
+  insideSnow: { hum: 0.04 },
+  homeSnow: { hum: 0.015 },
   under: { rumble: 0.22, hum: 0.05 },
   none: {},
 };
@@ -288,6 +292,7 @@ export function sfx(name) {
 // ✏️ One voice per character (portrait key). f = base pitch, w = waveform.
 const VOICES = {
   player: { f: 420, w: 'triangle' },
+  william_home: { f: 210, w: 'triangle' },
   birgitte: { f: 300, w: 'square' },
   dorte: { f: 560, w: 'triangle' },
   kasper: { f: 240, w: 'square' },

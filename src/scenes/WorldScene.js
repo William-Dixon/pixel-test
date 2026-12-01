@@ -7,6 +7,7 @@ import { openBoard } from '../boardscreen.js';
 import { state, currentDay } from '../state.js';
 import { DAYS } from '../content/days.js';
 import { unlockedDays, nextUnlock, formatCountdown } from '../time.js';
+import { happy } from '../dog.js';
 
 const DIRV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 
@@ -63,8 +64,18 @@ export class WorldScene extends Phaser.Scene {
     this.interactables.push(this.dogIt);
   }
 
+  // send the dog somewhere on its own (e.g. its basket at home): a list of [tileX, tileY] waypoints.
+  // When it arrives it stays there (still pettable) until the scene changes.
+  dogGoTo(tiles, onArrive) {
+    if (!this.dog) return;
+    this.dogRoute = tiles.map(([x, y]) => ({ x: x * TS + 8, y: y * TS + 8 }));
+    this.dogArrive = onArrive;
+    this.dogParked = false;
+  }
+
   updateDog() {
     const d = this.dog; if (!d) return;
+    if (this.dogRoute || this.dogParked) return this.updateDogOwn(d);
     const p = this.player, tr = this.trail;
     const last = tr[tr.length - 1];
     if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= 2) tr.push({ x: p.x, y: p.y });
@@ -88,6 +99,39 @@ export class WorldScene extends Phaser.Scene {
     }
     if (moved) d.anims.play(`dog-${d.dir}`, true);
     else if (d.anims.isPlaying) { d.anims.stop(); d.setFrame(['down', 'left', 'right', 'up'].indexOf(d.dir) * 3); }
+    // got a treat this evening: wiggles with joy, and a little heart now and then (dog.js)
+    if (!this.dogBusy) {
+      if (happy()) {
+        const t = this.time.now;
+        d.angle = moved ? Math.sin(t / 55) * 9 : Math.sin(t / 110) * 5;
+        if (!this._heartT || t - this._heartT > 5000) {
+          this._heartT = t;
+          const h = this.add.image(d.x, d.y - 10, 'heart').setDepth(40);
+          this.tweens.add({ targets: h, y: h.y - 10, alpha: 0, duration: 1100, onComplete: () => h.destroy() });
+        }
+      } else if (d.angle) d.angle = 0;
+    }
+    d.setDepth(10 + d.y / 1000 - 0.0001);
+    this.dogIt.x = d.x; this.dogIt.y = d.y;
+  }
+
+  updateDogOwn(d) {
+    const frame = () => d.setFrame(['down', 'left', 'right', 'up'].indexOf(d.dir) * 3);
+    if (this.dogRoute?.length) {
+      let budget = 70 * Math.min(50, this.game.loop.delta) / 1000;
+      while (budget > 0 && this.dogRoute.length) {
+        const q = this.dogRoute[0], dx = q.x - d.x, dy = q.y - d.y, dist = Math.hypot(dx, dy);
+        if (dist > 0.01) d.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+        if (dist <= budget) { d.setPosition(q.x, q.y); budget -= dist; this.dogRoute.shift(); }
+        else { d.setPosition(d.x + (dx / dist) * budget, d.y + (dy / dist) * budget); budget = 0; }
+      }
+      d.anims.play(`dog-${d.dir}`, true);
+      if (!this.dogRoute.length) {
+        this.dogRoute = null; this.dogParked = true;
+        d.anims.stop(); d.dir = 'down'; frame();
+        const cb = this.dogArrive; this.dogArrive = null; cb?.();
+      }
+    } else if (d.anims.isPlaying) { d.anims.stop(); frame(); }
     d.setDepth(10 + d.y / 1000 - 0.0001);
     this.dogIt.x = d.x; this.dogIt.y = d.y;
   }

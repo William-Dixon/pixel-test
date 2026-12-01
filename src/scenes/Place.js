@@ -21,6 +21,8 @@ import * as day5 from '../content/day5.js';
 import * as day6 from '../content/day6.js';
 import * as day7 from '../content/day7.js';
 import * as intro from '../content/intro.js';
+import { addWeather, addLights, snowing } from '../weather.js';
+import { dogMenu, announceTrick } from '../dog.js';
 
 // Scripts for places that aren't a day's place (the prologue in the player's flat)
 const SCRIPTS = { hjem: intro };
@@ -69,7 +71,8 @@ export class Place extends WorldScene {
       this.addNightOverlay(0.42);
       for (const ch of area.glows || []) for (const [x, y] of tilesOf(area, { char: ch })) this.addGlow(x * TS + 8, y * TS + 2, 1.1, 0.55);
       for (const d of area.doors) if (d.to) this.addGlow((d.x + d.w / 2) * TS, d.y * TS + 10, 0.6, 0.4);
-      this.addRain();
+      addWeather(this); // rain → sleet → snow as December goes on (weather.js)
+      if (this.placeId === 'laerkevej') addLights(this, 1); // Christmas lights on her street, more every evening
     } else if (area.underground) {
       this.addNightOverlay(0.16, 0x0a1426);
       for (let x = 2; x < this.mapW; x += 4) this.addGlow(x * TS, 2.2 * TS, 1.3, 0.22, 0xe8f0ff);
@@ -97,7 +100,8 @@ export class Place extends WorldScene {
     else {
       const underground = area.underground;
       music(this.content?.music || (this.placeId === 'hjem' ? 'home' : underground ? 'metro' : area.outdoor ? 'city' : this.placeId === 'rigspolitiet' ? 'office' : this.stopId ? 'metro' : 'inside'));
-      ambience(this.placeId === 'hjem' ? 'home' : underground ? 'under' : area.outdoor ? 'city' : 'inside');
+      const amb = this.placeId === 'hjem' ? 'home' : underground ? 'under' : area.outdoor ? 'city' : 'inside';
+      ambience(amb !== 'under' && snowing() ? `${amb}Snow` : amb);
     }
 
     if (data.title) { // backdrop behind the main menu
@@ -108,6 +112,7 @@ export class Place extends WorldScene {
     ui.toast(this.content?.areaName?.(this.areaId) || area.name);
     this.content?.onEnter?.(this.areaId, this);
     this.time.delayedCall(1600, () => this.hint(data.at));
+    if (state.flags.prolog) announceTrick(this); // "Fluffy has learned a new trick!" (once per evening)
 
     // coming back to a solved chapter: a short recap of what was found here
     if ((data.at || 'start') === 'start' && this.placeId !== 'rigspolitiet' && this.day && state.solved[this.day] && this.day !== tonight()) {
@@ -177,8 +182,11 @@ export class Place extends WorldScene {
     if (this.leaving) return;
     const p = this.player;
     const tx = Math.floor(p.x / TS), ty = Math.floor((p.y + 5) / TS);
-    const door = this.area.doors.find((d) => tx >= d.x && tx < d.x + d.w && ty >= d.y && ty < d.y + d.h);
+    // beforeProlog / afterProlog: doors that only count before / after the prologue (her flat)
+    const active = (d) => (d.beforeProlog ? !state.flags.prolog : d.afterProlog ? !!state.flags.prolog : true);
+    const door = this.area.doors.find((d) => active(d) && tx >= d.x && tx < d.x + d.w && ty >= d.y && ty < d.y + d.h);
     if (!door) { this.lastSafe = { x: p.x, y: p.y }; return; }
+    if (door.block) return this.blocked(door.block); // a shut door: just a message
     let target = door.to ? { place: this.placeId, area: door.to, at: door.at } : door.place ? { place: door.place, area: door.area, at: door.at } : null;
     if (door.exitOf) {
       const s = STOPS[door.exitOf];
@@ -213,7 +221,7 @@ export class Place extends WorldScene {
   }
 
   async use(it) {
-    if (it.dog) { await this.petDog(); return; }
+    if (it.dog) { await dogMenu(this); return; } // pet, trick or treat (dog.js)
     if (it.npc) this.faceNpc(it.npc);
     const obj = this.area.objects.find((o) => o.id === it.id);
     if (obj?.travel) { await this.travel(); return; }

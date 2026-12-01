@@ -10,23 +10,102 @@ import { ui } from '../ui.js';
 import { state, save } from '../state.js';
 import { TS } from '../art.js';
 import { sfx } from '../audio.js';
+import { weather } from '../weather.js';
+import { takeTreat, giveTreat, today } from '../dog.js';
 
 const N = () => state.name || 'kriminalassistent';
 const D = () => state.dog?.name || 'hunden';
 const Ds = () => { const n = D(); return /[sxz]$/i.test(n) ? `${n}'` : `${n}s`; }; // Danish genitive: Bonnies / Max'
 const BOSS = 'Birgitte Krogh';
 
-let ringing = false, answered = false, fx = [];
+let ringing = false, answered = false, fx = [], sleepyPet = -1;
 
 const home = () => !!state.flags.prolog; // the prologue is over: she's just coming home
 const solvedCount = () => Object.values(state.solved || {}).filter(Boolean).length;
+const ME = 'William';
+
+// ✏️ WILLIAM AT HOME: one line per December evening (1–24). Write your own – they're shown in this order.
+const HOME_LINES = [
+  () => `Velkommen hjem, betjent! Første arbejdsdag – og allerede en forsvundet podcaster? Fortæl mig ALT.`,
+  () => `Jeg har sat tevand over. Du ligner en, der har talt med mange mistænkelige naboer i dag.`,
+  () => `Du ved godt, at du er den klogeste person, jeg kender, ikke? Det er bare et faktum.`,
+  () => `Jeg prøvede at løse din sag i hovedet i dag. Jeg kom frem til, at det var butleren. Der er ingen butler.`,
+  () => `Kom her og få et kram. Det er en officiel ordre fra Lærkevej 10.`,
+  () => `${D()} og jeg har savnet dig. Mest mig. Men ${D()} har også.`,
+  () => `Jeg har varmet tæppet på sofaen. Det er det mindste, jeg kan gøre for Rigspolitiet.`,
+  () => `Uanset hvor kold en sag er, så er der altid varmt herhjemme.`,
+  () => `Jeg har købt de gode småkager. Dem, du altid siger, vi ikke skal købe.`,
+  () => `Du er ret sej, når du har din efterforsker-mine på. Bare så du ved det.`,
+  () => `Jeg har skrevet "verdens bedste efterforsker" på en post-it og hængt den på køleskabet.`,
+  () => `Halvvejs til jul. Og halvvejs gennem sagen. Jeg er så stolt af dig.`,
+  () => `Hvis du bliver træt af at fange skurke, kan du altid fange mig. Jeg er let at finde. Jeg er her.`,
+  () => `Jeg har lavet aftensmad. Den er ... spiselig. Det er det vigtigste.`,
+  () => `Sæt dig. Jeg tager opvasken i aften. Og i morgen. Måske.`,
+  () => `Ved du, hvad det bedste ved december er? At du kommer hjem hver aften.`,
+  () => `Jeg har fundet julefilmen frem. Den med det dårlige skuespil, som vi elsker.`,
+  () => `Krogh smiler måske ikke før frokost. Men jeg gør, når du kommer hjem.`,
+  () => `Der er færre dage tilbage, end der er fingre på to hænder. Og så lidt.`,
+  () => `Jeg har pakket noget ind. Nej, du må ikke ryste det. Okay, én gang.`,
+  () => `Tre dage til jul. Jeg tror, du snart knækker sagen. Jeg har aldrig været i tvivl.`,
+  () => `Du har været fantastisk hele december. Det ved du godt, ikke?`,
+  () => `I morgen er det juleaften. Uanset hvordan sagen ender, er du min yndlingsdetektiv.`,
+  () => `Glædelig jul, ${N()}. Velkommen hjem. Jeg elsker dig.`,
+];
+// ✏️ what William says when you talk to him again the same evening
+const HOME_EXTRA = [
+  () => `Skal vi se et afsnit af noget og falde i søvn efter ti minutter?`,
+  () => `Der er te i kanden, hvis du vil have.`,
+  () => `${D()} har spist en sok. Igen.`,
+  () => `Jeg er her, hvis du vil snakke om sagen. Eller om noget helt andet.`,
+  () => `Husk at spise noget, der ikke er en kanelsnegl.`,
+];
+let talkedTonight = false, extraI = -1;
+
+// William is home in the evenings (not in the prologue: that's the morning he'd already left)
+export const NPCS = {
+  get inside() { return home() ? [{ id: 'william_home', name: ME, x: 1, y: 6, dir: 'right' }] : []; },
+};
+
+// ✏️ THE CHRISTMAS TREE: one ornament per solved day, the star on top when all 24 are solved
+const TREE = { x: 18, y: 2 }; // top tile (the tree is 2 tiles tall) – same as F_XTREE_T in places.js
+const SLOTS = [ // [x, y] inside the tree, in the order they're hung up (spread out over the tree)
+  [7, 9], [4, 21], [11, 17], [6, 13], [9, 25], [3, 25], [10, 13], [7, 19], [12, 22], [5, 17], [8, 15], [1, 25],
+  [10, 9], [6, 23], [12, 25], [3, 21], [8, 21], [5, 9], [11, 21], [7, 5], [9, 17], [5, 25], [7, 25], [10, 24],
+];
+const BALL = [0xc0453f, 0xf2c76b, 0x5fa3c9, 0xe9e3d0];
+function decorateTree(scene) {
+  const n = Math.min(24, solvedCount()), x0 = TREE.x * TS, y0 = TREE.y * TS;
+  for (let i = 0; i < n; i++) {
+    const [x, y] = SLOTS[i];
+    scene.add.rectangle(x0 + x + 1, y0 + y + 1, 2, 2, BALL[i % BALL.length]).setDepth(3);
+    scene.add.rectangle(x0 + x + 0.5, y0 + y + 0.5, 1, 1, 0xffffff, 0.55).setDepth(3); // a little shine
+  }
+  if (n > 0) scene.addGlow(x0 + 8, y0 + 16, 0.7, Math.min(0.32, 0.06 + n * 0.012), 0xffd27a); // warmer with every ornament
+  if (n >= 24) { // the star
+    scene.add.rectangle(x0 + 8, y0 + 1.5, 2, 3, 0xffd84a).setDepth(3);
+    scene.add.rectangle(x0 + 8, y0 + 1.5, 4, 1, 0xffd84a).setDepth(3);
+    const g = scene.addGlow(x0 + 8, y0 + 2, 0.5, 0.6, 0xffe9a0);
+    scene.tweens.add({ targets: g, alpha: 0.3, yoyo: true, repeat: -1, duration: 900 });
+  }
+}
+function treeText() {
+  const n = Math.min(24, solvedCount());
+  if (!home() || n === 0) return 'Et helt nøgent juletræ. Planen er at pynte det lidt efter lidt i løbet af december.';
+  if (n >= 24) return 'Juletræet er færdigpyntet: 24 stykker pynt – én for hver opklaret sag. Og stjernen lyser i toppen.';
+  return `Juletræet. ${n} ${n === 1 ? 'stykke' : 'stykker'} pynt – én for hver sag, du har opklaret. ${24 - n} tilbage, så kommer stjernen på.`;
+}
 
 // ✏️ Evening texts when she comes home (they replace the morning texts in places.js)
 const HOME_SAY = {
   bed: () => 'Din seng. Den har ventet på dig hele dagen.',
   night: () => 'Vækkeuret er stillet til 06:45. For en sikkerheds skyld.',
   tv: () => `Fjernsynet er slukket. På nyhederne handler det sikkert om Maja Lund – du ved mere end dem.`,
-  window: () => 'Gadelygterne på Lærkevej spejler sig i de våde brosten. Det regner stadig.',
+  window: () => ({
+    rain: 'Gadelygterne på Lærkevej spejler sig i de våde brosten. Det regner stadig.',
+    sleet: 'Slud. Halvt regn, halvt sne, helt dansk. Julelyset på Lærkevej blinker trodsigt.',
+    snow: 'Sneen falder stille ned over Lærkevej. Julelyset på husene får det hele til at glitre.',
+    heavy: 'Det sner tæt. Lærkevej er helt hvid, og nogen har bygget en lille snemand ved hækken.',
+  })[weather()],
   stove: () => 'Komfuret. Aftensmaden blev – igen – en kanelsnegl fra 7-Eleven.',
   wardrobe: () => 'Klædeskabet. Dit arbejdstøj lugter svagt af regn og metro.',
   table: () => 'Spisebordet. Den halvspiste rugbrødsmad fra i går er her stadig. Den er blevet til et spor i sig selv.',
@@ -42,14 +121,24 @@ export function areaName() {
 }
 
 export function hudText() {
-  if (home()) return `<span class="tag">Hjemme</span> · Lærkevej 10 · gå ud ad hoveddøren for at tage af sted`;
+  if (home()) return `<span class="tag">Hjemme</span> · Lærkevej 10 · trappen i opgangen (eller bagtrappen) fører ud på gaden`;
   return '<span class="tag">Prolog</span> · Tirsdag d. 1. december · kl. 06:45';
 }
 
 export function onEnter(_area, scene) {
-  ringing = false; answered = false; fx = [];
+  ringing = false; answered = false; fx = []; talkedTonight = false;
+  decorateTree(scene);
   if (home()) {
     scene.time.delayedCall(500, () => { sfx('wuf'); ui.toast(`Hjemme igen. ${D()} logrer og løber hen til sin kurv.`, 4000); });
+    // ✏️ the dog trots in through the front door, up the hall, into the living room and curls up in its basket by the sofa
+    scene.time.delayedCall(700, () => scene.dogGoTo([[15, 10], [8, 10], [8, 5], [13, 5], [13, 6]], () => {
+      const z = () => {
+        if (!scene.dogParked || !scene.dog) return;
+        const t = scene.add.text(scene.dog.x + 4, scene.dog.y - 8, 'z', { fontFamily: 'VT323', fontSize: '10px', color: '#cfe3ff' }).setOrigin(0.5).setDepth(40).setResolution(3);
+        scene.tweens.add({ targets: t, y: t.y - 12, x: t.x + 5, alpha: 0, duration: 1600, onComplete: () => t.destroy() });
+      };
+      scene.time.addEvent({ delay: 2200, loop: true, startAt: 1600, callback: z });
+    }));
     return;
   }
   scene.time.delayedCall(900, async () => {
@@ -63,7 +152,7 @@ export function onEnter(_area, scene) {
 function startRinging(scene) {
   if (ringing || answered) return;
   ringing = true;
-  const x = 14 * TS + 8, y = 4 * TS + 6;
+  const x = 11 * TS + 8, y = 3 * TS + 6; // the phone on the round dining table
   const glow = scene.addGlow(x, y, 0.55, 0.0, 0x9fd0ff);
   const pulse = scene.tweens.add({ targets: glow, alpha: 0.75, yoyo: true, repeat: -1, duration: 350 });
   const note = (dx) => {
@@ -74,7 +163,7 @@ function startRinging(scene) {
   const buzz = scene.time.addEvent({ delay: 1400, loop: true, callback: () => { sfx('ring'); note(-4); scene.time.delayedCall(250, () => note(5)); scene.cameras.main.shake(120, 0.0015); } });
   fx = [() => pulse.stop(), () => buzz.remove(), () => glow.destroy()];
   sfx('ring');
-  ui.toast('📞 Din telefon ringer! Den ligger på køkkenbordet.', 5000);
+  ui.toast('📞 Din telefon ringer! Den ligger på spisebordet i stuen.', 5000);
 }
 
 function stopRinging() {
@@ -107,8 +196,23 @@ async function interactMorning(id, scene) {
         <p>Krogh. Hende med flest opklarede sager i landet. Rygtet siger, at hun aldrig smiler før frokost.</p>`, 'Læg brevet');
       return true;
 
+    case 'xtree':
+      await ui.say(null, treeText());
+      return true;
+
     case 'basket':
-      await ui.say(null, `${Ds()} kurv. Fuld af hundehår og en halvt tygget tennisbold.`);
+      if (home() && scene?.dogParked) { // the dog is asleep in it: a sleepy pet
+        sfx('heart');
+        const h = scene.add.image(scene.dog.x, scene.dog.y - 10, 'heart').setDepth(40);
+        scene.tweens.add({ targets: h, y: h.y - 10, alpha: 0, duration: 1100, ease: 'Sine.out', onComplete: () => h.destroy() });
+        const lines = [
+          `${D()} ligger rullet sammen i kurven med tennisbolden mellem poterne. Du klapper forsigtigt. Halen dunker to gange.`,
+          `${D()} åbner ét øje, ser at det er dig, og lukker det igen. Snorker lidt.`,
+          `Du kradser ${D()} bag øret. ${D()} sukker dybt og strækker alle fire ben ud.`,
+        ];
+        sleepyPet = (sleepyPet + 1) % lines.length;
+        await ui.say(null, lines[sleepyPet]);
+      } else await ui.say(null, `${Ds()} kurv. Fuld af hundehår og en halvt tygget tennisbold.`);
       return true;
 
     case 'fridge':
@@ -124,25 +228,30 @@ async function interactMorning(id, scene) {
 
 // ---------- coming home later ----------
 async function interactHome(id, scene) {
-  if (id === 'frontdoor') { // out to Lærkevej
-    scene.go({ place: 'laerkevej', area: 'outside', at: 'home' });
+  if (id === 'william_home') {
+    const line = talkedTonight ? HOME_EXTRA[(extraI = (extraI + 1) % HOME_EXTRA.length)] : HOME_LINES[today() - 1];
+    talkedTonight = true;
+    await ui.say(ME, line(), 'william_home');
     return true;
   }
+  if (id === 'xtree') { await ui.say(null, treeText()); return true; }
+  if (id === 'fridge') { await takeTreat(scene); return true; } // a treat for the dog (dog.js)
+  if (id === 'basket' && scene.dogParked && scene.registry.get('treat')) { await giveTreat(scene); return true; } // wakes it up
   if (id === 'phone') {
     await ui.say(null, `Din telefon. Ingen ubesvarede opkald fra Krogh. Endnu.`);
     return true;
   }
   if (HOME_SAY[id]) { await ui.say(null, HOME_SAY[id]()); return true; }
-  return interactShared(id); // letter, basket, fridge, coats: same texts as in the morning
+  return interactShared(id, scene); // letter, basket, fridge, coats: same texts as in the morning
 }
 
-async function interactShared(id) {
+async function interactShared(id, scene) {
   switch (id) {
     case 'letter':
     case 'basket':
     case 'fridge':
     case 'coats':
-      return interactMorning(id);
+      return interactMorning(id, scene);
   }
   return false; // the default text from places.js (poster, shelf, plant, chair, …)
 }

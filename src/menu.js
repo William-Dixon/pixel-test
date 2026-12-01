@@ -126,7 +126,7 @@ function soundSettings() {
 }
 
 // ---------- the menu ----------
-// resolves with { action: 'play' | 'resume' | 'test', day? }
+// resolves with { action: 'play' | 'resume' | 'test' | 'home', day? }
 export function openMenu({ inGame = false, onLook } = {}) {
   return new Promise((resolve) => {
     const n = unlockedDays(), d = currentDay(), nx = nextUnlock();
@@ -168,6 +168,7 @@ export function openMenu({ inGame = false, onLook } = {}) {
         </main>
         <footer class="mn-foot">
           ${btn ? `<button class="btn mn-go" id="go">${btn}</button>` : ''}
+          ${state.flags.prolog && n > 0 ? '<button class="btn ghost" id="home">🏠 Gå hjem</button>' : ''}
           ${inGame ? '<button class="btn ghost" id="resume">Tilbage til spillet [Esc]</button>' : ''}
           <button class="btn ghost" id="snd">🔊 Lyd</button>
           <div class="mn-progress"><div class="mn-bar"><i style="width:${(solvedCount / 24) * 100}%"></i></div><span>${solvedCount} af 24 kapitler løst · nyt kapitel hver aften kl. 19:00</span></div>
@@ -205,6 +206,7 @@ export function openMenu({ inGame = false, onLook } = {}) {
     const rst = o.querySelector('#rst'); if (rst) rst.onclick = (e) => { e.preventDefault(); resetAll(); };
     const resume = o.querySelector('#resume'); if (resume) resume.onclick = () => finish({ action: 'resume' });
     o.querySelector('#snd').onclick = soundSettings;
+    const home = o.querySelector('#home'); if (home) home.onclick = () => finish({ action: 'home' }); // straight to her flat on Lærkevej
 
     const go = o.querySelector('#go');
     if (go) { go.onclick = () => finish({ action: 'play' }); go.focus({ preventScroll: true }); }

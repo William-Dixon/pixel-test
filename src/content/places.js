@@ -41,7 +41,15 @@ const HOME = {
 };
 
 // ---------- the player's own flat (the prologue) ----------
-const HJEM = { ...HOME, k: 'F_POSTER', P: 'F_TABLE_PHONE', b: 'F_BASKET', '.': 'FLOOR' };
+const HJEM = {
+  ...HOME, k: 'F_POSTER', b: 'F_BASKET', '.': 'FLOOR', X: 'F_XTREE_T', x: 'F_XTREE_B', _: 'STEPS',
+  '1': 'F_BEDD_TL', '2': 'F_BEDD_TR', '3': 'F_BEDD_BL', '4': 'F_BEDD_BR', // green double bed
+  '5': 'F_CLOSET3_L', '6': 'F_CLOSET3_M', '7': 'F_CLOSET3_R',             // 3-wide closet
+  e: 'F_COUNTER_ESP', '~': 'F_COUNTER_SINK',                              // espresso machine, kitchen sink
+  o: 'F_RTABLE_PHONE', '^': 'F_CHAIR_N', v: 'F_CHAIR_S', '<': 'F_CHAIR_W', '>': 'F_CHAIR_E', // round table + chairs
+  '{': 'F_TV_L', '}': 'F_TV_R', s: 'F_SOFA_U', '(': 'F_CHAISE_T', ')': 'F_CHAISE_B',       // wide TV, green sofa + chaise longue
+  T: 'F_TOILET', '%': 'F_TOILET_R', U: 'F_SINK', '|': 'IWIN_SIDE',                         // toilet, sink, side windows
+};
 
 // ---------- legend for H.C. Andersens Boulevard (day 3) ----------
 const POL = { ...OUT, '+': 'MDOWN_C' };
@@ -80,40 +88,59 @@ export const PLACES = {
       inside: {
         name: 'Din lejlighed · tirsdag d. 1. december · kl. 06:45',
         legend: HJEM,
+        // ✏️ Lærkevej 10, drawn from the real floor plan: bedroom + kitchen on the left, living room on the right,
+        // the hall (L) down the middle and along the bottom, toilet, back stairs (left) and the stairwell (right).
         rows: [
-          '##################',
-          '#WwWkWOOWwWLWwWWW#',
-          '#YN,,,,V,,p,.FGgg#',
-          '#y,,,,RR,,,,.....#',
-          '#,,,,,RR,,,,.hPth#',
-          '#A,,,SSSS,,,.....#',
-          '#A,,,,,,,,,,.....#',
-          '#pb,,,,,,,,,....p#',
-          '#Q,,,,,,,,,,,,,,,#',
-          '#######EE#########',
+          '####################',
+          '#WWWWWWWW#WWWLkWWWW#',
+          '|12N,,567#,^,,,{},X#',
+          '|34,,,,,,#<o>,,RR,x#',
+          '#######,##,v,,,,,,,|',
+          '|e~gGF#,,,,,,,,,,(,|',
+          '|,,,,,,,,#p,,bsss),#',
+          '##,####,,###########',
+          '#WE#WW#,,#WW#WWWWWW#',
+          '#__#.U#,,,,Q#....__#',
+          '#__#%..,,,,,E....__#',
+          '####################',
         ],
-        spawn: { start: { x: 2, y: 3, dir: 'down' }, door: { x: 7, y: 8, dir: 'up' } }, // door = coming home from Lærkevej
-        doors: [], // the front door is an object: in the prologue you leave when the call is over; later it takes you out to Lærkevej
+        spawn: {
+          start: { x: 4, y: 3, dir: 'left' }, // the prologue: just got out of bed
+          door: { x: 16, y: 10, dir: 'left' }, // coming home: up the stairs in the stairwell
+        },
+        doors: [
+          // in the prologue both doors stay shut until the phone call is over (then the scene changes by itself)
+          { x: 12, y: 10, w: 1, h: 1, beforeProlog: true, block: 'Du kan da ikke gå endnu – du er stadig i nattøj.' },
+          { x: 2, y: 7, w: 1, h: 1, beforeProlog: true, block: 'Bagtrappen kan vente. Du er stadig i nattøj.' },
+          // ✏️ out to the street: down the stairs in the stairwell (fordør) or down the back stairs (bagdør)
+          { x: 17, y: 9, w: 2, h: 2, afterProlog: true, place: 'laerkevej', area: 'outside', at: 'home' },
+          { x: 1, y: 9, w: 2, h: 2, afterProlog: true, place: 'laerkevej', area: 'outside', at: 'home' },
+        ],
         objects: [
-          { id: 'phone', tiles: [[14, 4]], label: 'Din telefon' },
-          { id: 'letter', tiles: [[15, 2], [16, 2]], label: 'Brev fra Rigspolitiet' },
-          { id: 'frontdoor', tiles: [[7, 9], [8, 9]], label: 'Hoveddør' },
-          { id: 'basket', tiles: [[2, 7]], label: 'Hundekurv' },
-          { id: 'fridge', tiles: [[13, 2]], label: 'Køleskab' },
-          { id: 'coats', tiles: [[1, 8]], label: 'Knagerække' },
-          { id: 'poster', tiles: [[4, 1]], label: 'Plakat', say: 'En plakat fra "Kolde Spor Live" i Vega. Du stod på første række. Maja Lund har signeret den: "Bliv ved med at grave! – Maja".' },
-          { id: 'bed', tiles: [[1, 2], [1, 3]], label: 'Seng', say: 'Din seng. Stadig varm. Den kalder på dig.' },
-          { id: 'night', tiles: [[2, 2]], label: 'Natbord', say: 'Vækkeuret viser 06:45. Det skulle først have ringet kl. 06:50.' },
-          { id: 'tv', tiles: [[7, 2]], label: 'Fjernsyn', say: 'Fjernsynet er slukket. Nyhederne kan vente til efter kaffen.' },
-          { id: 'shelf', tiles: [[6, 1], [7, 1]], label: 'Bogreol', say: 'Din bogreol: "Politiets håndbog", en stak krimier og en kop med teksten "Verdens bedste betjent".' },
-          { id: 'sofa', tiles: [[5, 5], [6, 5], [7, 5], [8, 5]], label: 'Sofa', say: 'Sofaen. Her har du hørt hvert eneste afsnit af "Kolde Spor". Nogle af dem to gange.' },
-          { id: 'window', tiles: [[2, 1], [9, 1], [13, 1]], label: 'Vindue', say: 'Det er stadig mørkt. Regnen trommer på ruden.' },
-          { id: 'calendar', tiles: [[11, 1]], label: 'Kalender', say: 'I dag, tirsdag d. 1. december, er cirklet ind med rødt: "1. ARBEJDSDAG!!! kl. 08:30".' },
-          { id: 'stove', tiles: [[14, 2]], label: 'Komfur', say: 'Kaffen er ikke engang sat over endnu.' },
-          { id: 'wardrobe', tiles: [[1, 5], [1, 6]], label: 'Klædeskab', say: 'Dit pæneste tøj hænger klar til første arbejdsdag.' },
-          { id: 'table', tiles: [[15, 4]], label: 'Spisebord', say: 'Spisebordet. En halvspist rugbrødsmad fra i går.' },
-          { id: 'chair', tiles: [[13, 4], [16, 4]], label: 'Stol', say: 'En køkkenstol.' },
-          { id: 'plant', tiles: [[10, 2], [1, 7], [16, 7]], label: 'Plante', say: 'En potteplante. Den overlever mod alle odds.' },
+          { id: 'phone', tiles: [[11, 3]], label: 'Din telefon' },
+          { id: 'letter', tiles: [[3, 5]], label: 'Brev fra Rigspolitiet' },
+          { id: 'espresso', tiles: [[1, 5]], label: 'Espressomaskine', say: 'Espressomaskinen. Husets vigtigste efterforskningsredskab.' },
+          { id: 'kitchensink', tiles: [[2, 5]], label: 'Køkkenvask', say: 'Køkkenvasken. En enkelt kop med kaffegrums venter tålmodigt på opvasken.' },
+          { id: 'stove', tiles: [[4, 5]], label: 'Komfur', say: 'Kaffen er ikke engang sat over endnu.' },
+          { id: 'fridge', tiles: [[5, 5]], label: 'Køleskab' },
+          { id: 'xtree', tiles: [[18, 2], [18, 3]], label: 'Juletræ' }, // ✏️ one ornament per solved day: content/intro.js
+          { id: 'basket', tiles: [[13, 6]], label: 'Hundekurv' },
+          { id: 'coats', tiles: [[11, 9]], label: 'Knagerække' },
+          { id: 'fordor', tiles: [[12, 10]], label: 'Fordør', say: 'Fordøren ud til opgangen. Trappen ned fører ud på Lærkevej.' },
+          { id: 'bagdor', tiles: [[2, 8]], label: 'Bagdør', say: 'Bagdøren. Bagtrappen fører ned i gården og ud på Lærkevej.' },
+          { id: 'poster', tiles: [[14, 1]], label: 'Plakat', say: 'En plakat fra "Kolde Spor Live" i Vega. Du stod på første række. Maja Lund har signeret den: "Bliv ved med at grave! – Maja".' },
+          { id: 'bed', tiles: [[1, 2], [2, 2], [1, 3], [2, 3]], label: 'Seng', say: 'Din seng. Stadig varm. Den kalder på dig.' },
+          { id: 'night', tiles: [[3, 2]], label: 'Natbord', say: 'Vækkeuret viser 06:45. Det skulle først have ringet kl. 06:50.' },
+          { id: 'wardrobe', tiles: [[6, 2], [7, 2], [8, 2]], label: 'Klædeskab', say: 'Dit pæneste tøj hænger klar til første arbejdsdag.' },
+          { id: 'tv', tiles: [[15, 2], [16, 2]], label: 'Fjernsyn', say: 'Fjernsynet er slukket. Nyhederne kan vente til efter kaffen.' },
+          { id: 'sofa', tiles: [[14, 6], [15, 6], [16, 6]], label: 'Sofa', say: 'Sofaen. Her har du hørt hvert eneste afsnit af "Kolde Spor". Nogle af dem to gange.' },
+          { id: 'chaise', tiles: [[17, 5], [17, 6]], label: 'Chaiselong', say: 'Chaiselongen. Lejlighedens bedste plads – når hunden ikke har taget den.' },
+          { id: 'window', tiles: [[0, 2], [0, 3], [0, 5], [0, 6], [19, 4], [19, 5]], label: 'Vindue', say: 'Det er stadig mørkt. Regnen trommer på ruden.' },
+          { id: 'calendar', tiles: [[13, 1]], label: 'Kalender', say: 'I dag, tirsdag d. 1. december, er cirklet ind med rødt: "1. ARBEJDSDAG!!! kl. 08:30".' },
+          { id: 'chair', tiles: [[11, 2], [11, 4], [10, 3], [12, 3]], label: 'Stol', say: 'En stol ved det runde spisebord.' },
+          { id: 'plant', tiles: [[10, 6]], label: 'Plante', say: 'En potteplante. Den overlever mod alle odds.' },
+          { id: 'toilet', tiles: [[4, 10]], label: 'Toilet', say: 'Toilettet. Nogen (ikke dig) har igen glemt at slå brættet ned.' },
+          { id: 'bathsink', tiles: [[5, 9]], label: 'Håndvask', say: 'Håndvasken. På spejlet hænger en post-it: "Du kan godt!"' },
         ],
       },
     },
