@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { buildTextures, trainTextures, applyPlayerLook, refreshPlayer, DEFAULT_LOOK, applyDog, refreshDog, DEFAULT_DOG } from './art.js';
 import { characterCreator } from './creator.js';
-import { titleCard, interstitial } from './prolog.js';
+import { interstitial } from './prolog.js';
+import { coldOpen } from './coldopen.js';
 import { ui } from './ui.js';
 import { music } from './audio.js';
 import { Place, CONTENT } from './scenes/Place.js';
@@ -22,7 +23,7 @@ class Boot extends Phaser.Scene {
     buildTextures(this);
     trainTextures(this);
     this.scene.start('Place', { place: 'rigspolitiet', area: 'outside', title: true }); // backdrop behind the menu
-    document.fonts.ready.then(() => showMenu());
+    document.fonts.ready.then(() => startSite());
   }
 }
 
@@ -62,6 +63,15 @@ const game = new Phaser.Game({
 const placeScene = () => game.scene.getScene('Place');
 const onLook = () => { refreshPlayer(placeScene()); refreshDog(placeScene()); };
 
+// ---------- opening the site ----------
+// Every visit: the intro screen (cold open + title). The very first time it goes on to the creator
+// and the prologue in her flat; after that, to the main menu. Test builds skip the intro.
+async function startSite() {
+  if (!PREVIEW) await coldOpen();
+  if (!PREVIEW && (!state.name || !state.look || !state.dog || !state.flags.prolog) && unlockedDays() > 0) return beginPlay();
+  showMenu();
+}
+
 // ---------- the main menu (front page) ----------
 async function showMenu() {
   ui.setHudVisible(false);
@@ -98,7 +108,6 @@ async function beginPlay(testDay = null) {
   ui.menuBtn.onclick = menuInGame;
   if (!state.name || !state.look || !state.dog) { await characterCreator(); onLook(); }
   if (!state.flags.prolog && !testDay) {
-    await titleCard();
     startAt({ place: 'hjem', area: 'inside', at: 'start' }); // content/intro.js takes it from here
     return;
   }
