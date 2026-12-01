@@ -2,3 +2,4 @@ node_modules/
 dist/
 dist-test-solved/
 dist-test-unsolved/
+dist-test-code/

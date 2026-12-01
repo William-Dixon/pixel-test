@@ -5,7 +5,7 @@ import { ui } from './ui.js';
 import { DAYS, ACTS, BUILT, LOC_NAMES } from './content/days.js';
 import { ROUTE } from './content/transit.js';
 import { BOARD_PEOPLE, BOARD_LINKS } from './content/board.js';
-import { unlockedDays, nextUnlock, formatCountdown, unlockTime, PREVIEW } from './time.js';
+import { unlockedDays, nextUnlock, formatCountdown, unlockTime, PREVIEW, PRESET } from './time.js';
 import { personDataURL, portraitDataURL, lookToPalette, dogDataURL } from './art.js';
 import { openBoard } from './boardscreen.js';
 import { characterCreator } from './creator.js';
@@ -143,7 +143,7 @@ export function openMenu({ inGame = false, onLook } = {}) {
     } else if (d <= n) {
       status = `<div class="st-k">I aften · Dag ${d}</div><div class="st-v">${DAYS[d].title}</div><div class="st-w">${DAYS[d].sub}</div><div class="st-r">${ROUTE[DAYS[d].loc] || ''}</div>`;
       btn = started && solvedCount ? 'Fortsæt efterforskningen' : 'Start efterforskningen';
-    } else if (!nx && PREVIEW) {
+    } else if (!nx && PREVIEW && PRESET !== 'code') {
       status = '<div class="st-k">Alle byggede kapitler er løst</div><div class="st-w">TEST: vælg en dag i oversigten for at spille den igen.</div>';
       btn = 'Gå på arbejde';
     } else if (!nx) { // ✏️ waiting for the next code

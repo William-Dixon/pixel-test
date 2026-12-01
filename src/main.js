@@ -21,7 +21,7 @@ function showBuildInfo() {
   const b = __BUILD__;
   const when = new Date(b.time).toLocaleString('da-DK', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const kind = import.meta.env.DEV ? 'LOKAL' : 'TEST';
-  const preset = PRESET === 'solved' ? ' · alt løst' : PREVIEW ? ' · alle dage åbne' : '';
+  const preset = PRESET === 'solved' ? ' · alt løst' : PRESET === 'code' ? ' · koder' : PREVIEW ? ' · alle dage åbne' : '';
   const el = document.createElement('div');
   el.className = 'build-info';
   el.title = b.subject;
@@ -55,6 +55,19 @@ if (PREVIEW && PRESET === 'solved') {
     (c.ALL_FLAGS || []).forEach((k) => { state.flags[k] = true; });
     if (c.CLUE && !state.clues.some((x) => x.day === d)) state.clues.push(c.CLUE);
   }
+  save();
+}
+
+// 'Codes' test build (/test-kode/): starts where she is – day 1 solved, day 2 waiting for its code.
+// Days only open by calling Krogh with a code, exactly like her site. "nulstil fremskridt" in the menu starts over.
+if (PREVIEW && PRESET === 'code' && !state.solved[1]) {
+  if (!state.name) state.name = 'Tester';
+  if (!state.look) state.look = { ...DEFAULT_LOOK };
+  if (!state.dog) state.dog = { ...DEFAULT_DOG };
+  state.flags.prolog = true;
+  (CONTENT[1].ALL_FLAGS || []).forEach((k) => { state.flags[k] = true; });
+  state.solved[1] = true; state.seenIntro[1] = true;
+  if (CONTENT[1].CLUE && !state.clues.some((x) => x.day === 1)) state.clues.push(CONTENT[1].CLUE);
   save();
 }
 
