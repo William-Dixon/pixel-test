@@ -34,7 +34,7 @@ function calendarHtml() {
 
 function dayDetailHtml(d) {
   const st = dayStatus(d), D = DAYS[d];
-  if (!known(d)) return `<div class="dd-k">Dag ${d} · ${ACTS[D.act]}</div><div class="dd-t">Låst</div><p>Åbner ${fmtDate(d)} kl. 19:00.</p>`;
+  if (!known(d)) return `<div class="dd-k">Dag ${d} · ${ACTS[D.act]}</div><div class="dd-t">Låst</div><p>Åbner, når du ringer til Krogh med dagens kode.</p>`;
   const clue = state.clues.find((c) => c.day === d);
   const stText = { solved: 'Løst ✓', open: 'Åben i aften', waiting: 'Åben – løs de tidligere kapitler først', test: 'TEST: kan spilles' }[st];
   return `<div class="dd-k">Dag ${d} · ${ACTS[D.act]}</div>
@@ -143,8 +143,11 @@ export function openMenu({ inGame = false, onLook } = {}) {
     } else if (d <= n) {
       status = `<div class="st-k">I aften · Dag ${d}</div><div class="st-v">${DAYS[d].title}</div><div class="st-w">${DAYS[d].sub}</div><div class="st-r">${ROUTE[DAYS[d].loc] || ''}</div>`;
       btn = started && solvedCount ? 'Fortsæt efterforskningen' : 'Start efterforskningen';
-    } else if (!nx) {
+    } else if (!nx && PREVIEW) {
       status = '<div class="st-k">Alle byggede kapitler er løst</div><div class="st-w">TEST: vælg en dag i oversigten for at spille den igen.</div>';
+      btn = 'Gå på arbejde';
+    } else if (!nx) { // ✏️ waiting for the next code
+      status = `<div class="st-k">Dagens kapitel er løst</div><div class="st-w">Har du næste kode? Ring til Krogh fra telefonen derhjemme.</div><div class="st-r">🏠 Gå hjem → telefonen på sofabordet</div>`;
       btn = 'Gå på arbejde';
     } else {
       status = `<div class="st-k">Dagens kapitel er løst</div><div class="st-w">Næste kapitel åbner om</div><div class="st-count" id="cd"></div>`;
@@ -171,7 +174,7 @@ export function openMenu({ inGame = false, onLook } = {}) {
           ${state.flags.prolog && n > 0 ? '<button class="btn ghost" id="home">🏠 Gå hjem</button>' : ''}
           ${inGame ? '<button class="btn ghost" id="resume">Tilbage til spillet [Esc]</button>' : ''}
           <button class="btn ghost" id="snd">🔊 Lyd</button>
-          <div class="mn-progress"><div class="mn-bar"><i style="width:${(solvedCount / 24) * 100}%"></i></div><span>${solvedCount} af 24 kapitler løst · nyt kapitel hver aften kl. 19:00</span></div>
+          <div class="mn-progress"><div class="mn-bar"><i style="width:${(solvedCount / 24) * 100}%"></i></div><span>${solvedCount} af 24 kapitler løst · nyt kapitel, når du ringer til Krogh med dagens kode</span></div>
         </footer>
         ${PREVIEW ? '<div class="mn-testbar">TESTVERSION · alle byggede dage er åbne · <a href="#" id="rst">nulstil fremskridt</a></div>' : ''}
       </div>`;

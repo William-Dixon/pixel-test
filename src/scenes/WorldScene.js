@@ -192,6 +192,7 @@ export class WorldScene extends Phaser.Scene {
     if (d <= n && d <= 24) return `<span class="tag">Dag ${d}</span> · ${DAYS[d].title}`;
     const nx = nextUnlock();
     if (nx) return `<span class="tag">Dagens kapitel er løst</span> · Næste kapitel om ${formatCountdown(nx.at - Date.now())}`;
+    if (d === n + 1 && d <= 24) return '<span class="tag">Dagens kapitel er løst</span> · Har du næste kode? Ring til Krogh fra telefonen derhjemme';
     if (d > 24) return '<span class="tag">Sagen er opklaret</span>';
     return '<span class="tag">Venter på næste kapitel</span>';
   }

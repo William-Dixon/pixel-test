@@ -9,7 +9,7 @@ export function titleCard() {
     const c = document.createElement('div');
     c.className = 'daycard';
     c.innerHTML = `<div class="dc-act">EN KRIMINALGÅDE I 24 KAPITLER</div><div class="dc-title">SAGEN: KOLDE SPOR</div>
-      <div class="dc-sub">Et nyt kapitel åbner hver aften kl. 19:00 – fra 1. december til juleaften.</div><div class="dc-hint">Tryk på en tast</div>`;
+      <div class="dc-sub">Et nyt kapitel åbner, hver gang du ringer til Krogh med dagens kode – fra 1. december til juleaften.</div><div class="dc-hint">Tryk på en tast</div>`;
     document.getElementById('ui').append(c);
     requestAnimationFrame(() => c.classList.add('in'));
     sfx('card');

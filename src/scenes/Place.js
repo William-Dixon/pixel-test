@@ -264,6 +264,6 @@ export class Place extends WorldScene {
     const nx = nextUnlock();
     await ui.message(`Dag ${this.day} er løst`, nx
       ? `Næste kapitel åbner <b>${new Date(nx.at).toLocaleString('da-DK', { timeZone: 'Europe/Copenhagen', weekday: 'long', day: 'numeric', month: 'long' })} kl. 19:00</b>.<br><br>Om ${formatCountdown(nx.at - Date.now())}.`
-      : 'Godt arbejde, kriminalassistent.');
+      : 'Godt arbejde, kriminalassistent.<br><br>Næste kapitel åbner, når du har dagens kode: ring til Krogh fra telefonen derhjemme <span style="color:var(--muted)">(🏠 Gå hjem i menuen)</span>.');
   }
 }

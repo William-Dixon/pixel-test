@@ -1,5 +1,5 @@
 // Saved progress: in the browser's localStorage, and (with her personal link) in the cloud – see cloud.js.
-import { resetRequested, PREVIEW, PRESET } from './time.js';
+import { resetRequested, PREVIEW, PRESET, setOpenedDays } from './time.js';
 import { cloudSave } from './cloud.js';
 
 // each build keeps its own progress (real / test / test-solved)
@@ -21,6 +21,11 @@ function load() {
 }
 
 export const state = load();
+
+// ✏️ chapters opened with a code (a call to Krogh): flags open_2, open_3, … – day 1 is always open.
+// Never rename these flags: her save depends on them.
+setOpenedDays(() => { let n = 1; while (n < 24 && state.flags[`open_${n + 1}`]) n++; return n; });
+export const openDay = (d) => { state.flags[`open_${d}`] = true; save(); };
 
 // write this device's copy only (used after merging the cloud save)
 export function saveLocal() {

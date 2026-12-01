@@ -1,5 +1,6 @@
-// Daily unlock logic. Day N unlocks on 1–24 December 2026 at 19:00 Danish time.
-// December is always CET (UTC+1), so 19:00 in Copenhagen = 18:00 UTC.
+// ✏️ Which chapters are open. There is NO clock any more (no 19:00): day 1 is open from the start,
+// and each next day opens when she calls Krogh from the phone at home with that day's code (codes.js).
+// Opened days are saved as flags open_2, open_3, … (see state.js). unlockTime() is only used for story dates.
 export const YEAR = 2026;
 export const TOTAL_DAYS = 24;
 
@@ -19,19 +20,18 @@ export function devDay() {
   return Number.isFinite(d) ? Math.max(0, Math.min(TOTAL_DAYS, d)) : null;
 }
 
-export function unlockedDays(now = Date.now()) {
+// how many days are open (state.js tells us, from the open_N flags)
+let openedDays = () => 1;
+export function setOpenedDays(fn) { openedDays = fn; }
+
+export function unlockedDays() {
   const dev = devDay();
-  if (dev !== null) return dev;
-  let n = 0;
-  for (let d = 1; d <= TOTAL_DAYS; d++) if (now >= unlockTime(d)) n = d;
-  return n;
+  if (dev !== null) return dev; // test builds / ?dag=
+  return Math.max(1, Math.min(TOTAL_DAYS, openedDays()));
 }
 
-export function nextUnlock(now = Date.now()) {
-  const n = unlockedDays(now);
-  if (n >= TOTAL_DAYS || devDay() !== null) return null;
-  return { day: n + 1, at: unlockTime(n + 1) };
-}
+// no more countdowns: the next chapter opens with a code, not at a time
+export function nextUnlock() { return null; }
 
 export function formatCountdown(ms) {
   if (ms < 0) ms = 0;

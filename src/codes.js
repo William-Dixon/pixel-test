@@ -1,0 +1,30 @@
+// ✏️ DAILY CODES: there is no 19:00 any more. Each chapter opens when she calls Krogh from the phone
+// in her flat (content/intro.js) and types that chapter's code – the code William gives her in real life.
+//
+// The codes are NOT written here in plain text (the whole game is readable in the page source).
+// Only a scrambled fingerprint ("hash") of each code is stored, so the game can check a code without revealing it.
+// Spaces, capitals and punctuation don't matter: "Bombo Clat!" works the same as "bomboclat".
+//
+// Add a code for a day:   node tools/kode.mjs <day> <code>     e.g.  node tools/kode.mjs 3 hotdog
+// and paste the line it prints into CODES below. Never write the plain code in this file.
+export const CODES = {
+  2: '001riv1lq2oq',
+};
+
+export const normalize = (s) => String(s || '').toLowerCase().normalize('NFC').replace(/[^a-z0-9æøå]/g, '');
+
+// cyrb53: a small, fast, sync string hash (same function in tools/kode.mjs)
+export function fingerprint(day, code) {
+  const str = `sagen-kolde-spor:${day}:${normalize(code)}`;
+  let h1 = 0xdeadbeef ^ 53, h2 = 0x41c6ce57 ^ 53;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36).padStart(12, '0');
+}
+
+export const hasCode = (day) => !!CODES[day];
+export const checkCode = (day, input) => !!CODES[day] && CODES[day] === fingerprint(day, input);

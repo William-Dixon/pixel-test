@@ -159,10 +159,13 @@ async function enterEvening(testDay) {
   else startAt({ place: 'rigspolitiet', area: 'inside', at: 'hq' });
 
   if (d === 1 && !state.flags.d1_dorte) setTimeout(() => ui.toast(`Velkommen, ${state.name}. Gå ind på Rigspolitiet – følg det gule udråbstegn.`, 6000), 600);
-  else if (d > n) { const nx = nextUnlock(); if (nx) setTimeout(() => ui.toast(`Næste kapitel åbner om ${formatCountdown(nx.at - Date.now())}`, 5000), 600); }
+  else if (d > n && d <= 24) setTimeout(() => ui.toast('Har du næste kode? Ring til Krogh fra telefonen derhjemme (🏠 Gå hjem i menuen).', 6000), 600);
 }
 
-// Re-check every minute so a new day appears at 19:00 without a reload
+// a code was accepted on the phone at home: straight to the new chapter (day card → Rigspolitiet)
+window.addEventListener('code-opened', async () => { ui.setHudVisible(false); await enterEvening(null); });
+
+// Re-check every minute (markers above doors)
 setInterval(() => {
   const s = placeScene();
   if (s && s.scene.isActive() && s.refreshMarkers) s.refreshMarkers();

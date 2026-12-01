@@ -13,7 +13,7 @@ const BOSS = 'Vicepolitiinspektør Krogh';
 const N = () => state.name || 'kriminalassistent';
 
 // a line from Krogh per destination (falls back to a general one)
-const ORDERS = {
+export const ORDERS = {
   maagevej: 'Tag ud i Majas lejlighed på Mågevej. Folk efterlader altid spor derhjemme.',
   taget: 'Festen på taget. Sofie har samlet gæsterne. Find ud af, hvem der stod hvor.',
   norrebro: 'Kasper venter i kontrolrummet på Nørrebro St. Overvågningen lyver ikke – men den kan være svær at læse.',
@@ -50,7 +50,7 @@ export async function interact(id, { day }) {
       const nx = nextUnlock();
       await ui.say(null, nx
         ? `Skrivebordet er ryddet. Næste kapitel åbner om ${formatCountdown(nx.at - Date.now())}. Kaktussen klarer nattevagten.`
-        : 'Skrivebordet er ryddet. Kaktussen klarer nattevagten.');
+        : 'Skrivebordet er ryddet. Næste kapitel åbner, når du ringer til Krogh med koden. Kaktussen klarer nattevagten.');
     }
     return true;
   }
@@ -63,7 +63,7 @@ export async function interact(id, { day }) {
         [BOSS, `${ROUTE[loc] || ''} Metroen går fra Polititorvet.`, 'birgitte'],
       ]);
     } else {
-      await ui.say(BOSS, 'Godt arbejde i dag. Gå hjem og sov. Vi ses i morgen kl. 19 – præcis.', 'birgitte');
+      await ui.say(BOSS, 'Godt arbejde i dag. Gå hjem og hvil dig. Ring til mig, når du har den næste kode.', 'birgitte');
     }
     return true;
   }

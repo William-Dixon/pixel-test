@@ -7,7 +7,11 @@
 // No phone call; evening texts (HOME_SAY below); the front door takes her out to Lærkevej.
 import Phaser from 'phaser';
 import { ui } from '../ui.js';
-import { state, save } from '../state.js';
+import { state, save, currentDay, openDay } from '../state.js';
+import { unlockedDays } from '../time.js';
+import { DAYS, BUILT } from './days.js';
+import { ORDERS } from './hq.js';
+import { hasCode, checkCode } from '../codes.js';
 import { TS } from '../art.js';
 import { sfx } from '../audio.js';
 import { weather } from '../weather.js';
@@ -282,6 +286,75 @@ async function interactMorning(id, scene) {
   return false;
 }
 
+// ---------- THE PHONE AT HOME: call Krogh with the day's code to open the next chapter ----------
+// ✏️ What Krogh says when she calls with the right code. Days without an entry get a general call
+// built from ORDERS in content/hq.js.
+const CALLS = {
+  2: [
+    () => `Krogh. ... ${N()}? Godt. Jeg skulle lige til at ringe til dig.`,
+    () => 'Som aftalt i går: Majas lejlighed på Mågevej. Patruljen fra Station Nørrebro holder vagt derude.',
+    () => 'Folk efterlader altid spor derhjemme. Find dem, før nogen andre gør.',
+  ],
+};
+
+async function phoneHome(scene) {
+  const n = unlockedDays(), d = currentDay();
+  if (d > 24) { await ui.say(null, 'Din telefon. Sagen er opklaret. Krogh har sendt en enkelt sms: "Tak." Det er det længste, hun nogensinde har skrevet.'); return; }
+  if (d <= n) { await ui.say(null, `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. Tag på Rigspolitiet – metroen går fra Nørrebro St.`); return; }
+  if (!BUILT.has(d) || !hasCode(d)) { await ui.say(null, `Din telefon. Ingen nye opkald. Kapitel ${d} er ikke klar endnu.`); return; }
+  const c = await ui.choose(null, '📱 Din telefon. Under "Favoritter" står der kun ét nummer: <b>Krogh · Rigspolitiet</b>.', ['📞 Ring til Krogh med dagens kode', 'Læg telefonen']);
+  if (c !== 0) return;
+  for (;;) {
+    const code = await askCode(d);
+    if (code == null) return;
+    if (checkCode(d, code)) break;
+    sfx('hangup');
+    const again = await ui.choose(null, '📞 <i>"Du har ringet til et nummer, der ikke eksisterer."</i><br>Det var vist ikke den rigtige kode.', ['Prøv igen', 'Læg på']);
+    if (again !== 0) return;
+  }
+  openDay(d); // saved (flag open_N) – also on her other devices
+  sfx('ring');
+  await kroghCall(scene, d);
+}
+
+// the little phone screen where she types the code
+function askCode(d) {
+  return new Promise((resolve) => {
+    const m = ui.modal(`<h2>📞 Ring til Krogh</h2>
+      <div class="msg"><p>Indtast koden til <b>kapitel ${d}</b>.</p>
+        <input class="code-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="kode …"
+          style="width:100%;box-sizing:border-box;font:24px VT323,monospace;letter-spacing:2px;padding:6px 10px;background:#0a0c14;color:#ffd84a;border:1px solid #ffd84a66;border-radius:4px;outline:none;text-transform:uppercase"></div>
+      <div class="row"><button class="btn ghost no">Læg på</button><button class="btn yes">Ring op</button></div>`);
+    const inp = m.box.querySelector('.code-in');
+    m.box.addEventListener('keydown', (e) => e.stopPropagation()); // typing doesn't move her around
+    const done = (v) => { m.close(); resolve(v); };
+    m.box.querySelector('.no').onclick = () => done(null);
+    m.box.querySelector('.yes').onclick = () => done(inp.value);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') done(inp.value); if (e.key === 'Escape') done(null); });
+    setTimeout(() => inp.focus(), 50);
+  });
+}
+
+async function kroghCall(scene, d) {
+  const loc = DAYS[d].loc;
+  const lines = CALLS[d] ? CALLS[d].map((f) => f())
+    : [`Krogh. ... ${N()}? Godt, du ringer.`, ORDERS[loc] || `Næste kapitel: ${DAYS[d].title}. ${DAYS[d].sub}.`];
+  await ui.talk(lines.map((t) => [BOSS, t, 'birgitte']));
+  const c = await ui.choose(BOSS, 'Kom forbi Rigspolitiet først, så får du detaljerne.', ['Jeg er på vej.', 'Lige om lidt.'], 'birgitte');
+  if (c === 0) {
+    await ui.say(BOSS, 'Godt. Jeg venter.', 'birgitte');
+    sfx('hangup');
+    scene.leaving = true; scene.playing = false; ui.showPrompt(null); scene.player.setVelocity(0);
+    sfx('door');
+    scene.cameras.main.fadeOut(600, 0, 0, 0);
+    scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => window.dispatchEvent(new Event('code-opened')));
+  } else {
+    await ui.say(BOSS, 'Fint. Men ikke for længe – sagen bliver ikke varmere af at vente.', 'birgitte');
+    sfx('hangup');
+    ui.toast(`🔓 Kapitel ${d} · ${DAYS[d].title} er åbent. Tag på Rigspolitiet, når du er klar.`, 6000);
+  }
+}
+
 // ---------- coming home later ----------
 async function interactHome(id, scene) {
   if (id === 'william_home') {
@@ -293,10 +366,7 @@ async function interactHome(id, scene) {
   if (id === 'xtree') { await ui.say(null, treeText()); return true; }
   if (id === 'fridge') { await takeTreat(scene); return true; } // a treat for the dog (dog.js)
   if (id === 'basket' && scene.dogParked && scene.registry.get('treat')) { await giveTreat(scene); return true; } // wakes it up
-  if (id === 'phone') {
-    await ui.say(null, `Din telefon. Ingen ubesvarede opkald fra Krogh. Endnu.`);
-    return true;
-  }
+  if (id === 'phone') { await phoneHome(scene); return true; } // call Krogh with the day's code
   if (HOME_SAY[id]) { await ui.say(null, HOME_SAY[id]()); return true; }
   return interactShared(id, scene); // letter, basket, fridge, coats: same texts as in the morning
 }
