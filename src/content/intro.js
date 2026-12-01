@@ -121,7 +121,7 @@ export function areaName() {
 }
 
 export function hudText() {
-  if (home()) return `<span class="tag">Hjemme</span> · Lærkevej 10 · trappen i opgangen (eller bagtrappen) fører ud på gaden`;
+  if (home()) return `<span class="tag">Hjemme</span> · Lærkevej 10 · gadedøren i opgangen (eller bagtrappen) fører ud på Lærkevej`;
   return '<span class="tag">Prolog</span> · Tirsdag d. 1. december · kl. 06:45';
 }
 
@@ -131,7 +131,7 @@ export function onEnter(_area, scene) {
   if (home()) {
     scene.time.delayedCall(500, () => { sfx('wuf'); ui.toast(`Hjemme igen. ${D()} logrer og løber hen til sin kurv.`, 4000); });
     // ✏️ the dog trots in through the front door, up the hall, into the living room and curls up in its basket by the sofa
-    scene.time.delayedCall(700, () => scene.dogGoTo([[15, 10], [8, 10], [8, 5], [13, 5], [13, 6]], () => {
+    scene.time.delayedCall(700, () => scene.dogGoTo([[14, 10], [8, 10], [8, 5], [13, 5], [13, 6]], () => {
       const z = () => {
         if (!scene.dogParked || !scene.dog) return;
         const t = scene.add.text(scene.dog.x + 4, scene.dog.y - 8, 'z', { fontFamily: 'VT323', fontSize: '10px', color: '#cfe3ff' }).setOrigin(0.5).setDepth(40).setResolution(3);

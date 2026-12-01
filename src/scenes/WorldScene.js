@@ -47,6 +47,8 @@ export class WorldScene extends Phaser.Scene {
   // ---------- the player's dog: walks a few steps behind, along the path the player walked ----------
   addDog() {
     this.dog = null;
+    // the scene object is reused for every place: forget any basket/route/trick from the last place
+    this.dogRoute = null; this.dogParked = false; this.dogArrive = null; this.dogBusy = false;
     if (!state.dog || !this.textures.exists('dog')) return;
     const p = this.player;
     // start just behind the player (or beside her, if there's a wall behind)

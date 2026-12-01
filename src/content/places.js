@@ -102,11 +102,11 @@ export const PLACES = {
           '#WE#WW#,,#WW#WWWWWW#',
           '#__#.U#,,,,Q#....__#',
           '#__#%..,,,,,E....__#',
-          '####################',
+          '#############EE#####',
         ],
         spawn: {
           start: { x: 4, y: 3, dir: 'left' }, // the prologue: just got out of bed
-          door: { x: 16, y: 10, dir: 'left' }, // coming home: up the stairs in the stairwell
+          door: { x: 14, y: 10, dir: 'up' }, // coming home: in through the street door at the bottom of the stairwell
         },
         doors: [
           // in the prologue both doors stay shut until the phone call is over (then the scene changes by itself)
@@ -115,6 +115,8 @@ export const PLACES = {
           // ✏️ out to the street: down the stairs in the stairwell (fordør) or down the back stairs (bagdør)
           { x: 17, y: 9, w: 2, h: 2, afterProlog: true, place: 'laerkevej', area: 'outside', at: 'home' },
           { x: 1, y: 9, w: 2, h: 2, afterProlog: true, place: 'laerkevej', area: 'outside', at: 'home' },
+          // ✏️ the street door at the bottom of the stairwell → straight out onto Lærkevej
+          { x: 13, y: 11, w: 2, h: 1, afterProlog: true, place: 'laerkevej', area: 'outside', at: 'home' },
         ],
         objects: [
           { id: 'phone', tiles: [[11, 3]], label: 'Din telefon' },
@@ -126,7 +128,8 @@ export const PLACES = {
           { id: 'xtree', tiles: [[18, 2], [18, 3]], label: 'Juletræ' }, // ✏️ one ornament per solved day: content/intro.js
           { id: 'basket', tiles: [[13, 6]], label: 'Hundekurv' },
           { id: 'coats', tiles: [[11, 9]], label: 'Knagerække' },
-          { id: 'fordor', tiles: [[12, 10]], label: 'Fordør', say: 'Fordøren ud til opgangen. Trappen ned fører ud på Lærkevej.' },
+          { id: 'fordor', tiles: [[12, 10]], label: 'Fordør', say: 'Fordøren ud til opgangen. Gadedøren derude fører ud på Lærkevej.' },
+          { id: 'gadedor', tiles: [[13, 11], [14, 11]], label: 'Gadedør · ud på Lærkevej', say: 'Gadedøren. Lærkevej venter derude.' },
           { id: 'bagdor', tiles: [[2, 8]], label: 'Bagdør', say: 'Bagdøren. Bagtrappen fører ned i gården og ud på Lærkevej.' },
           { id: 'poster', tiles: [[14, 1]], label: 'Plakat', say: 'En plakat fra "Kolde Spor Live" i Vega. Du stod på første række. Maja Lund har signeret den: "Bliv ved med at grave! – Maja".' },
           { id: 'bed', tiles: [[1, 2], [2, 2], [1, 3], [2, 3]], label: 'Seng', say: 'Din seng. Stadig varm. Den kalder på dig.' },
