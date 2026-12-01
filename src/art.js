@@ -522,6 +522,10 @@ const TILE_DEFS = [
   ['F_RTABLE', (c) => { woodBg(c); R(c, 4, 14, 8, 1, '#00000044'); R(c, 5, 2, 6, 12, '#8d6542'); R(c, 3, 4, 10, 8, '#8d6542'); R(c, 4, 3, 8, 10, '#8d6542'); R(c, 5, 3, 6, 1, '#a07650'); R(c, 4, 4, 2, 1, '#a07650'); }],
   ['F_RTABLE_PHONE', (c) => { woodBg(c); R(c, 4, 14, 8, 1, '#00000044'); R(c, 5, 2, 6, 12, '#8d6542'); R(c, 3, 4, 10, 8, '#8d6542'); R(c, 4, 3, 8, 10, '#8d6542'); R(c, 5, 3, 6, 1, '#a07650');
     R(c, 6, 5, 4, 6, '#111216'); R(c, 7, 6, 2, 4, '#9fd0ff'); R(c, 7, 6, 2, 1, '#d8f0ff'); }],
+  ['F_STABLE_L', (c) => { woodBg(c); R(c, 2, 12, 14, 2, '#00000044'); R(c, 2, 5, 14, 7, '#e9ecef'); R(c, 2, 5, 14, 1, '#ffffff'); R(c, 3, 12, 1, 2, '#b8bec6');
+    R(c, 6, 6, 4, 5, '#111216'); R(c, 7, 7, 2, 3, '#9fd0ff'); R(c, 7, 7, 2, 1, '#d8f0ff'); }],
+  ['F_STABLE_R', (c) => { woodBg(c); R(c, 0, 12, 14, 2, '#00000044'); R(c, 0, 5, 14, 7, '#e9ecef'); R(c, 0, 5, 14, 1, '#ffffff'); R(c, 12, 12, 1, 2, '#b8bec6');
+    R(c, 4, 7, 3, 3, '#c9cdd3'); R(c, 5, 8, 1, 1, '#6a4a33'); }],
   ['F_CHAIR_N', (c) => { woodBg(c); R(c, 4, 4, 8, 3, '#5a3e2a'); R(c, 4, 7, 8, 6, '#7a5536'); R(c, 4, 13, 8, 1, '#00000044'); }],
   ['F_CHAIR_S', (c) => { woodBg(c); R(c, 4, 3, 8, 6, '#7a5536'); R(c, 4, 9, 8, 4, '#5a3e2a'); R(c, 4, 13, 8, 1, '#00000044'); }],
   ['F_CHAIR_W', (c) => { woodBg(c); R(c, 4, 4, 3, 9, '#5a3e2a'); R(c, 7, 6, 6, 6, '#7a5536'); R(c, 4, 13, 9, 1, '#00000044'); }],
@@ -588,7 +592,7 @@ export const SOLID = [
   'HSIGN_L', 'HSIGN_R', 'AMB_L', 'AMB_R', 'HWALL', 'HWINDOW', 'CARDREADER', 'HBED_T', 'HBED_B', 'CURTAIN', 'VEND', 'HDESK',
   'ARENA', 'ARENA_LIT', 'POSTER', 'GARDEROBE', 'MERCH', 'FOYERWALL',
   'CWALL', 'FOAM', 'RWALL', 'RWALL_X', 'BOXES', 'KDESK', 'KSOFA',
-  'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
+  'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_STABLE_L', 'F_STABLE_R', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
   ...TRANSIT_SOLID,
 ].map((n) => TILE[n]);
 

@@ -63,8 +63,63 @@ let talkedTonight = false, extraI = -1;
 
 // William is home in the evenings (not in the prologue: that's the morning he'd already left)
 export const NPCS = {
-  get inside() { return home() ? [{ id: 'william_home', name: ME, x: 1, y: 6, dir: 'right' }] : []; },
+  get inside() { return home() ? [{ id: 'william_home', name: ME, x: SOFA.x, y: SOFA.y, dir: 'up' }] : []; },
 };
+
+// ✏️ WILLIAM'S EVENING: mostly on the sofa (watching TV), now and then a short walk somewhere and back.
+// Each walk is a list of [x, y] tiles from the sofa; at the last one he stands for a bit, facing `face`.
+const SOFA = { x: 15, y: 6 };
+const SOFA_STAY = [18000, 34000]; // ms on the sofa between walks (random in this range)
+const WALKS = [
+  { to: [[14, 6], [14, 5], [8, 5], [8, 6], [6, 6], [2, 6]], face: 'up', say: 'Bare lige en espresso.' },            // espresso machine
+  { to: [[14, 6], [14, 5], [8, 5], [8, 6], [6, 6], [5, 6]], face: 'up', say: 'Er der mere af den gode ost?' },      // fridge
+  { to: [[14, 6], [14, 5], [14, 4], [17, 4], [17, 3]], face: 'right', say: 'Den er blevet flot, ikke?' },            // Christmas tree
+  { to: [[14, 6], [14, 5], [14, 4], [18, 4]], face: 'right', say: 'Det sner snart. Det kan jeg mærke.' },            // window
+  { to: [[14, 6], [14, 5], [8, 5], [7, 5], [7, 3]], face: 'up', say: 'Hvor er mine sokker?' },                      // bedroom closet
+  { to: [[14, 6], [14, 5], [13, 4], [13, 3]], face: 'left', say: 'Hvem har sat en jakke på stolen igen?' },          // dining table
+];
+function startWilliam(scene) {
+  const n = scene.npcs?.getChildren().find((c) => c.key === 'william_home'); if (!n) return;
+  const it = scene.interactables.find((i) => i.npc === n);
+  const P = ([x, y]) => ({ x: x * TS + 8, y: y * TS + 8 });
+  const sit = () => { n.baseDir = 'up'; n.anims.stop(); n.setFrame(9); place(P([SOFA.x, SOFA.y]), -3); };
+  const place = (p, dy = 0) => { n.setPosition(p.x, p.y + dy); n.body.reset(p.x, p.y + dy); n.setDepth(10 + n.y / 1000); if (it) { it.x = p.x; it.y = p.y; } };
+  let route = [], waitUntil = scene.time.now + 4000 + Math.random() * 6000, plan = null, back = false;
+  sit();
+  const next = () => {
+    if (!back) { // pick a walk
+      plan = WALKS[Math.floor(Math.random() * WALKS.length)];
+      route = plan.to.map(P);
+    } else route = [...plan.to].reverse().slice(1).map(P).concat([P([SOFA.x, SOFA.y])]);
+  };
+  const tick = () => {
+    if (!n.active) return;
+    if (ui.busy) return; // stands still while anyone is talking
+    if (!route.length) {
+      if (scene.time.now < waitUntil) return;
+      next(); return;
+    }
+    const q = route[0], dx = q.x - n.x, dy = q.y - n.y, dist = Math.hypot(dx, dy);
+    const step = 42 * Math.min(50, scene.game.loop.delta) / 1000;
+    const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    n.baseDir = dir; n.anims.play(`william_home-${dir}`, true);
+    if (dist <= step) {
+      place(q); route.shift();
+      if (!route.length) { // arrived
+        n.anims.stop();
+        if (!back) {
+          n.baseDir = plan.face; n.setFrame(['down', 'left', 'right', 'up'].indexOf(plan.face) * 3); back = true; waitUntil = scene.time.now + 5000 + Math.random() * 4000;
+          // a little line over his head
+          const t = scene.add.text(n.x, n.y - 14, plan.say, { fontFamily: 'VT323', fontSize: '9px', color: '#ffffff', backgroundColor: '#0a0c14cc', padding: { x: 2, y: 1 } }).setOrigin(0.5, 1).setDepth(45).setResolution(4);
+          scene.tweens.add({ targets: t, alpha: 0, delay: 2600, duration: 500, onComplete: () => t.destroy() });
+        }
+        else { sit(); back = false; waitUntil = scene.time.now + SOFA_STAY[0] + Math.random() * (SOFA_STAY[1] - SOFA_STAY[0]); }
+      }
+    } else place({ x: n.x + (dx / dist) * step, y: n.y + (dy / dist) * step });
+  };
+  scene.events.on('update', tick);
+  scene.events.once('shutdown', () => scene.events.off('update', tick));
+}
 
 // ✏️ THE CHRISTMAS TREE: one ornament per solved day, the star on top when all 24 are solved
 const TREE = { x: 18, y: 2 }; // top tile (the tree is 2 tiles tall) – same as F_XTREE_T in places.js
@@ -129,6 +184,7 @@ export function onEnter(_area, scene) {
   ringing = false; answered = false; fx = []; talkedTonight = false;
   decorateTree(scene);
   if (home()) {
+    startWilliam(scene);
     scene.time.delayedCall(500, () => { sfx('wuf'); ui.toast(`Hjemme igen. ${D()} logrer og løber hen til sin kurv.`, 4000); });
     // ✏️ the dog trots in through the front door, up the hall, into the living room and curls up in its basket by the sofa
     scene.time.delayedCall(700, () => scene.dogGoTo([[14, 10], [8, 10], [8, 5], [13, 5], [13, 6]], () => {
@@ -152,7 +208,7 @@ export function onEnter(_area, scene) {
 function startRinging(scene) {
   if (ringing || answered) return;
   ringing = true;
-  const x = 11 * TS + 8, y = 3 * TS + 6; // the phone on the round dining table
+  const x = 15 * TS + 8, y = 5 * TS + 6; // the phone on the white coffee table
   const glow = scene.addGlow(x, y, 0.55, 0.0, 0x9fd0ff);
   const pulse = scene.tweens.add({ targets: glow, alpha: 0.75, yoyo: true, repeat: -1, duration: 350 });
   const note = (dx) => {
@@ -163,7 +219,7 @@ function startRinging(scene) {
   const buzz = scene.time.addEvent({ delay: 1400, loop: true, callback: () => { sfx('ring'); note(-4); scene.time.delayedCall(250, () => note(5)); scene.cameras.main.shake(120, 0.0015); } });
   fx = [() => pulse.stop(), () => buzz.remove(), () => glow.destroy()];
   sfx('ring');
-  ui.toast('📞 Din telefon ringer! Den ligger på spisebordet i stuen.', 5000);
+  ui.toast('📞 Din telefon ringer! Den ligger på sofabordet i stuen.', 5000);
 }
 
 function stopRinging() {

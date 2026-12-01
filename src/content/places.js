@@ -46,8 +46,9 @@ const HJEM = {
   '1': 'F_BEDD_TL', '2': 'F_BEDD_TR', '3': 'F_BEDD_BL', '4': 'F_BEDD_BR', // green double bed
   '5': 'F_CLOSET3_L', '6': 'F_CLOSET3_M', '7': 'F_CLOSET3_R',             // 3-wide closet
   e: 'F_COUNTER_ESP', '~': 'F_COUNTER_SINK',                              // espresso machine, kitchen sink
-  o: 'F_RTABLE_PHONE', '^': 'F_CHAIR_N', v: 'F_CHAIR_S', '<': 'F_CHAIR_W', '>': 'F_CHAIR_E', // round table + chairs
+  o: 'F_RTABLE', t: 'F_STABLE_L', u: 'F_STABLE_R', '^': 'F_CHAIR_N', v: 'F_CHAIR_S', '<': 'F_CHAIR_W', '>': 'F_CHAIR_E', // round table + chairs
   '{': 'F_TV_L', '}': 'F_TV_R', s: 'F_SOFA_U', '(': 'F_CHAISE_T', ')': 'F_CHAISE_B',       // wide TV, green sofa + chaise longue
+  // (t/u: the white coffee table in front of the sofa – the phone lies on it)
   T: 'F_TOILET', '%': 'F_TOILET_R', U: 'F_SINK', '|': 'IWIN_SIDE',                         // toilet, sink, side windows
 };
 
@@ -96,7 +97,7 @@ export const PLACES = {
           '|12N,,567#,^,,,{},X#',
           '|34,,,,,,#<o>,,RR,x#',
           '#######,##,v,,,,,,,|',
-          '|e~gGF#,,,,,,,,,,(,|',
+          '|e~gGF#,,,,,,,,tu(,|',
           '|,,,,,,,,#p,,bsss),#',
           '##,####,,###########',
           '#WE#WW#,,#WW#WWWWWW#',
@@ -119,7 +120,9 @@ export const PLACES = {
           { x: 13, y: 11, w: 2, h: 1, afterProlog: true, place: 'laerkevej', area: 'outside', at: 'home' },
         ],
         objects: [
-          { id: 'phone', tiles: [[11, 3]], label: 'Din telefon' },
+          { id: 'phone', tiles: [[15, 5]], label: 'Din telefon' },
+          { id: 'coffeetable', tiles: [[16, 5]], label: 'Sofabord', say: 'Det hvide sofabord. En kop te, der for længst er blevet kold.' },
+          { id: 'table', tiles: [[11, 3]], label: 'Spisebord', say: 'Det runde spisebord. Fire stole – og én af dem bruges altid som tøjstativ.' },
           { id: 'letter', tiles: [[3, 5]], label: 'Brev fra Rigspolitiet' },
           { id: 'espresso', tiles: [[1, 5]], label: 'Espressomaskine', say: 'Espressomaskinen. Husets vigtigste efterforskningsredskab.' },
           { id: 'kitchensink', tiles: [[2, 5]], label: 'Køkkenvask', say: 'Køkkenvasken. En enkelt kop med kaffegrums venter tålmodigt på opvasken.' },
@@ -409,7 +412,7 @@ export const PLACES = {
           'bnbnbnbnbEGEGDGEGEbnbnKJbnbnbn',
           ',,,,,,,,,,,s,,,,,,,,,,,,,m,,,H',
           'H<j,P,kk,,,,,,,,,M++,,,,j,,u,H',
-          '==============================',
+          ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,', // ✏️ no railing: you can walk out on the road
           '~~~~~~Ww~~~~~~~~~~~~~~~~~~~~~~',
           '------------------------------',
           '~~~~~~~~~~~~~~~~~Vv~~~~~~~~~~~',
@@ -609,7 +612,7 @@ export const PLACES = {
           'bnbnbDbnbnbnbnbnbnbnbnbnbdbnbn',
           'HHHHH,HHHHHHHHHHHHHH_HHHHHHHHH',
           ',,j,,,,,,,,,j,,,,,,,,m,,,,j,,H',
-          '==============================',
+          ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,', // ✏️ no railing: you can walk out on the road
           '~~~~~~~Ww~~~~~~~~~~~~~~Uu~~~~~',
           '------------------------------',
           '~~~~~~~~~~~~~Vv~~~~~~~~~~~~~~~',
