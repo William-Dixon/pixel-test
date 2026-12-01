@@ -105,7 +105,7 @@ export class Place extends WorldScene {
       return;
     }
     cam.fadeIn(300, 0, 0, 0);
-    ui.toast(area.name);
+    ui.toast(this.content?.areaName?.(this.areaId) || area.name);
     this.content?.onEnter?.(this.areaId, this);
     this.time.delayedCall(1600, () => this.hint(data.at));
 
@@ -184,6 +184,10 @@ export class Place extends WorldScene {
       const s = STOPS[door.exitOf];
       target = s.exit ? { ...s.exit } : null;
       if (!target) return this.blocked(s.msg || 'Der er ikke noget for dig heroppe.');
+    }
+    // a door that opens on a later day (e.g. Maja's basement on Lærkevej before day 7)
+    if (door.day && !state.solved[door.day] && !(currentDay() >= door.day && unlockedDays() >= door.day)) {
+      return this.blocked(door.locked || 'Døren er låst.');
     }
     if (!PLACES[target.place]) {
       const name = LOC_NAMES[target.place] || 'Stedet';

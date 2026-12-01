@@ -92,8 +92,8 @@ export const PLACES = {
           '#Q,,,,,,,,,,,,,,,#',
           '#######EE#########',
         ],
-        spawn: { start: { x: 2, y: 3, dir: 'down' } },
-        doors: [], // the front door is an object: you leave when the call is over
+        spawn: { start: { x: 2, y: 3, dir: 'down' }, door: { x: 7, y: 8, dir: 'up' } }, // door = coming home from Lærkevej
+        doors: [], // the front door is an object: in the prologue you leave when the call is over; later it takes you out to Lærkevej
         objects: [
           { id: 'phone', tiles: [[14, 4]], label: 'Din telefon' },
           { id: 'letter', tiles: [[15, 2], [16, 2]], label: 'Brev fra Rigspolitiet' },
@@ -408,7 +408,7 @@ export const PLACES = {
           { id: 'busstop', char: 'u', label: 'Busstoppested', say: '5C mod Lufthavnen. Næste bus: 4 min.' },
           { id: 'bikes', char: 'k', label: 'Cykelstativ', say: 'Hundredvis af cykler. Mindst én af dem står her stadig fra 2019.' },
           { id: 'bin', char: 'm', label: 'Skraldespand', say: 'En skraldespand. Ikke et spor. Bare en meget mæt skraldespand.' },
-          { id: 'signpost', char: '<', label: 'Vejviser', say: '← Mågevej (øverste fortov, 5 min) · ← Lærkevej (nederste fortov, 8 min). Begge i Nordvest.' },
+          { id: 'signpost', char: '<', label: 'Vejviser', say: '← Mågevej (øverste fortov, 5 min) · ← Lærkevej (nederste fortov, 8 min) – din egen gade. Begge i Nordvest.' },
         ],
       },
       inside: {
@@ -576,7 +576,7 @@ export const PLACES = {
           'rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr',
           'bnbnbnbnbnbnbnbnbnbnbnbnbnbnbn',
           'nbnbnbnbnbnbnbnbnbnbnbnbnbnbnb',
-          'bnbnbdbnbnbnbnbnbnbnbnbnbdbnbn',
+          'bnbnbDbnbnbnbnbnbnbnbnbnbdbnbn',
           'HHHHH,HHHHHHHHHHHHHH_HHHHHHHHH',
           ',,j,,,,,,,,,j,,,,,,,,m,,,,j,,H',
           '==============================',
@@ -586,19 +586,21 @@ export const PLACES = {
           ',,,,,j,,,,,,,,,,,j,,,,,,,,,j,,',
           'gttgttgttgttgttgttgttgttgttgtt',
         ],
-        spawn: { start: { x: 2, y: 5, dir: 'right' }, door: { x: 20, y: 5, dir: 'down' } },
+        spawn: { start: { x: 2, y: 5, dir: 'right' }, door: { x: 20, y: 5, dir: 'down' }, home: { x: 5, y: 5, dir: 'down' } },
         doors: [
-          { x: 20, y: 4, w: 1, h: 1, to: 'inside', at: 'door' },
+          { x: 20, y: 4, w: 1, h: 1, to: 'inside', at: 'door', day: 7, locked: 'Kældertrappen fører ned til en låst dør. Det er ikke din kælder.' }, // Maja's basement: opens on day 7
+          { x: 5, y: 3, w: 1, h: 1, place: 'hjem', area: 'inside', at: 'door' }, // ✏️ her own front door: Lærkevej 10
           { x: 0, y: 5, w: 1, h: 1, place: 'norrebro', area: 'outside', at: 'from_lv' }, // ← back to Nørrebro St.
         ],
         marker: { x: 20.5, y: 4 },
         glows: ['j'],
         objects: [
           { id: 'steps', char: '_', label: 'Kældertrappe', say: 'En smal trappe ned til kælderen. Det lugter af fugt og gammelt papir.' },
-          { id: 'policecar', char: 'U', label: 'Politibil', say: 'Hassans patruljevogn. Han er allerede her.' },
+          { id: 'policecar', char: 'U', label: 'Politibil', say: 'En patruljevogn holder parkeret i gaden. Der er ingen i den.' }, // day7.js: Hassan's car
           { id: 'policecar', char: 'u', label: 'Politibil' },
           { id: 'bin', char: 'm', label: 'Skraldespand', say: 'En skraldespand. Nogen har smidt en hel bunke gamle aviser fra 2006 ud. Interessant – men gennemblødte.' },
           { id: 'doors', char: 'd', label: 'Opgang', say: 'En opgang. Navneskiltet er så slidt, at man ikke kan læse det.' },
+          { id: 'homesign', tiles: [[4, 3]], label: 'Lærkevej 10', say: 'Lærkevej 10. Din opgang. Dit navn står på dørtelefonen – og nogen har tegnet en lille pote ved siden af.' },
         ],
       },
       inside: {

@@ -2,6 +2,9 @@
 // She wakes up, her phone rings: Krogh from Rigspolitiet needs her help with the case.
 // When the call is over the scene changes to Polititorvet (main.js listens for 'prolog-done').
 // The flat itself (map, furniture, default texts) is `hjem` in content/places.js.
+//
+// ✏️ COMING HOME LATER: after the prologue (flags.prolog) the flat is just her home on Lærkevej 10.
+// No phone call; evening texts (HOME_SAY below); the front door takes her out to Lærkevej.
 import Phaser from 'phaser';
 import { ui } from '../ui.js';
 import { state, save } from '../state.js';
@@ -15,12 +18,40 @@ const BOSS = 'Birgitte Krogh';
 
 let ringing = false, answered = false, fx = [];
 
+const home = () => !!state.flags.prolog; // the prologue is over: she's just coming home
+const solvedCount = () => Object.values(state.solved || {}).filter(Boolean).length;
+
+// ✏️ Evening texts when she comes home (they replace the morning texts in places.js)
+const HOME_SAY = {
+  bed: () => 'Din seng. Den har ventet på dig hele dagen.',
+  night: () => 'Vækkeuret er stillet til 06:45. For en sikkerheds skyld.',
+  tv: () => `Fjernsynet er slukket. På nyhederne handler det sikkert om Maja Lund – du ved mere end dem.`,
+  window: () => 'Gadelygterne på Lærkevej spejler sig i de våde brosten. Det regner stadig.',
+  stove: () => 'Komfuret. Aftensmaden blev – igen – en kanelsnegl fra 7-Eleven.',
+  wardrobe: () => 'Klædeskabet. Dit arbejdstøj lugter svagt af regn og metro.',
+  table: () => 'Spisebordet. Den halvspiste rugbrødsmad fra i går er her stadig. Den er blevet til et spor i sig selv.',
+  sofa: () => `Sofaen. ${D()} har allerede taget den bedste plads.`,
+  calendar: () => {
+    const n = solvedCount();
+    return `Din decemberkalender. "1. ARBEJDSDAG!!!" er streget over med rødt.${n > 1 ? ` I alt ${n} dage er krydset af.` : ''}`;
+  },
+};
+
+export function areaName() {
+  return home() ? 'Din lejlighed · Lærkevej 10' : null; // null = the prologue's own name in places.js
+}
+
 export function hudText() {
+  if (home()) return `<span class="tag">Hjemme</span> · Lærkevej 10 · gå ud ad hoveddøren for at tage af sted`;
   return '<span class="tag">Prolog</span> · Tirsdag d. 1. december · kl. 06:45';
 }
 
 export function onEnter(_area, scene) {
   ringing = false; answered = false; fx = [];
+  if (home()) {
+    scene.time.delayedCall(500, () => { sfx('wuf'); ui.toast(`Hjemme igen. ${D()} logrer og løber hen til sin kurv.`, 4000); });
+    return;
+  }
   scene.time.delayedCall(900, async () => {
     await ui.say(null, `Tirsdag d. 1. december. Regnen trommer på ruden. I dag er din første dag som kriminalassistent i Rigspolitiet.`);
     await ui.say(null, `${D()} strækker sig og gaber. Mødetid kl. 08:30 – der er god tid til kaffe.`);
@@ -53,6 +84,11 @@ function stopRinging() {
 }
 
 export async function interact(id, { scene }) {
+  if (home()) return interactHome(id, scene);
+  return interactMorning(id, scene);
+}
+
+async function interactMorning(id, scene) {
   switch (id) {
     case 'phone':
       if (answered) { await ui.say(null, 'Opkaldet er slut. Polititorvet. Om en halv time.'); return true; }
@@ -84,6 +120,31 @@ export async function interact(id, { scene }) {
       return true;
   }
   return false;
+}
+
+// ---------- coming home later ----------
+async function interactHome(id, scene) {
+  if (id === 'frontdoor') { // out to Lærkevej
+    scene.go({ place: 'laerkevej', area: 'outside', at: 'home' });
+    return true;
+  }
+  if (id === 'phone') {
+    await ui.say(null, `Din telefon. Ingen ubesvarede opkald fra Krogh. Endnu.`);
+    return true;
+  }
+  if (HOME_SAY[id]) { await ui.say(null, HOME_SAY[id]()); return true; }
+  return interactShared(id); // letter, basket, fridge, coats: same texts as in the morning
+}
+
+async function interactShared(id) {
+  switch (id) {
+    case 'letter':
+    case 'basket':
+    case 'fridge':
+    case 'coats':
+      return interactMorning(id);
+  }
+  return false; // the default text from places.js (poster, shelf, plant, chair, …)
 }
 
 async function phoneCall(scene) {

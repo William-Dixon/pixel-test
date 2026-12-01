@@ -86,6 +86,11 @@ export async function interact(id, api) {
     return true;
   }
 
+  if (id === 'policecar') {
+    await ui.say(null, solved ? 'Hassans patruljevogn. Han bliver her i nat.' : 'Hassans patruljevogn. Han er allerede her.');
+    return true;
+  }
+
   if (id === 'desk' && !solved && flag('d7_started')) {
     await ui.say(null, 'En mikrofon, en lydoptager uden hukommelseskort og en tom holder til en harddisk. Det, der var her, er væk.');
     return true;

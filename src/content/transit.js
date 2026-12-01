@@ -36,7 +36,7 @@ export const STOPS = {
     name: 'Nørrebro', sign: 'NØRREBRO', kind: 'metro', net: 'metro', lines: ['M3'], ll: [12.5375, 55.7005],
     exit: { place: 'norrebro', area: 'outside', at: 'start' },
     look: { wall: 'c', floor: 'd', stairs: 'right', posters: ['concert', 'savnet', 'podcast'], pillars: [6, 12] },
-    about: 'Nørrebro. Op ad trappen er Nørrebro St. under S-togsbanen. Mågevej og Lærkevej ligger i gåafstand.',
+    about: 'Nørrebro. Op ad trappen er Nørrebro St. under S-togsbanen. Mågevej og Lærkevej – hvor du bor – ligger i gåafstand.',
   },
   m_trianglen: {
     name: 'Trianglen', sign: 'TRIANGLEN', kind: 'metro', net: 'metro', lines: ['M3'], ll: [12.5765, 55.6990],
