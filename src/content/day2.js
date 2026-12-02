@@ -22,35 +22,35 @@ export const NPCS = {
 export const ITEMS = {
   calendar: {
     title: 'Kalenderen',
-    text: 'Kattekalenderen i køkkenet. Under mandag d. 30. nov: "Release-fest hos Sofie 🎉". Fredag d. 27. nov har Maja skrevet med kuglepen og sat en tyk ring om: <b>"T. – Sandby 21:00"</b>. Og under tirsdag d. 1. dec, med små bogstaver: <b>"Snak med E. 😞"</b>',
+    text: 'Kattekalenderen i køkkenet, fuld af Majas egne tegn (◯ = hemmeligt møde, ⚡ = svær snak). Fredag d. 27. nov er visket ud – men kuglepennen har trykket igennem til decembersiden: <b>"◯ T. 21 – Sandby"</b>. Lørdag d. 21. nov: "◯ S. 14". Og tirsdag d. 1. dec: <b>"⚡ E."</b>',
   },
   desk: {
     title: 'En tom plads',
-    text: 'Opladeren til en laptop sidder stadig i stikkontakten. Kablet ligger hen over bordet – til ingenting. <b>Majas laptop er væk.</b> Den var ikke i hendes taske på festen, siger rapporten. Der er ingen tegn på indbrud.<br><br>Ved døren hænger et lille nøglebræt med to kroge, mærket "M" og <b>"S"</b>. <b>S-krogen er tom.</b> Hvem har den nøgle?',
+    text: 'Opladeren til en laptop sidder stadig i stikkontakten. Kablet ligger hen over bordet – til ingenting. <b>Majas laptop er væk.</b> Den var ikke i hendes taske på festen, siger rapporten. Der er ingen tegn på indbrud. <b>Hvem havde ellers en nøgle?</b>',
   },
   coats: {
     title: 'Et ukendt nøglebundt',
-    text: 'I lommen på en gammel vinterjakke: et lille nøglebundt med en messingnøgle og et mærke, hvor der står <b>"K"</b>. Den passer ikke til hoveddøren – den er gammel og grov, <b>som til en gammel hængelås</b>. Hvad låser den op?',
+    text: 'I lommen på en gammel vinterjakke: en gammel messingnøgle. Den passer ikke til hoveddøren, men <b>til en gammel hængelås</b> – den slags, der sidder på et kælderrum. På det lille mærke står der <b>"K"</b>. Hvad låser den op?',
   },
   shelf: {
     title: 'Et gammelt avisudklip',
-    text: 'Gemt inde bag bøgerne: et gulnet udklip fra Sjællandske, juli 2006. <b>"Eftersøgningen af 17-årige Lotte Kjær indstillet efter tre døgn."</b> Nogen har tegnet en tyk ring om "tre døgn". Inde i udklippet ligger et falmet foto af en teenagepige med en lille pige på skuldrene: <i>"Lotte & Maja, Næstved 2005"</i>.',
+    text: 'Gemt inde bag bøgerne: et gulnet udklip fra Sjællandske, juli 2006. <b>"Eftersøgningen af 17-årige Lotte Kjær indstillet efter tre døgn."</b> Nogen har tegnet en tyk ring om "tre døgn". Maja har understreget tre ord i artiklen: <b>hvem – gav – ordren</b>. Inde i udklippet ligger et falmet foto af en teenagepige med en lille pige på skuldrene: <i>"Lotte & Maja, Næstved 2005"</i>.',
   },
   night: {
     title: 'En anonym trussel',
-    text: 'I skuffen i natbordet: en håndskrevet seddel uden afsender. <b>"Lad de døde hvile. Stop afsnit 48. Sidste advarsel."</b> Håndskriften er pæn og gammeldags – sådan skriver ingen længere. Den ligner hverken Majas, Emils eller Torbens skrift.',
+    text: 'I skuffen i natbordet: en håndskrevet seddel uden afsender. <b>"Lad de døde hvile. Stop afsnit 48, ellers kommer du til at fortryde det. Sidste advarsel. Vær klog."</b> Pæn, gammeldags skråskrift med <b>fyldepen</b>. Under luppen: et kort, <b>gråt hår</b> i folden og aftryk af <b>uldhandsker</b> i stedet for fingeraftryk. Profilen passer hverken på Maja, Emil eller Torben.',
   },
   table: {
     title: 'Et visitkort',
-    text: 'Mellem posten på spisebordet: et visitkort. <b>"Torben Kjær · Kjær Ejendomme · Næstved"</b>. På bagsiden, med Majas skrift: <i>"Sandby Strand, fre. kl. 21 – kom alene"</i>.',
+    text: 'Mellem posten på spisebordet: et visitkort. <b>"Torben Kjær · Kjær Ejendomme · Næstved"</b>. På bagsiden, med Majas skrift: <i>"Sandby Strand, fre. kl. 21 – kom alene"</i>. Ifølge hendes iPad lånte hun Emils bil den aften.',
   },
   dresser: {
-    title: 'Et knust fotografi',
-    text: 'Under trøjerne i kommoden: et indrammet foto af Maja og Emil på en strand. Glasset er knust, som om nogen har smidt det på gulvet. Bag rammen sidder en krøllet seddel med Majas skrift: <b>"E. – vi bliver nødt til at snakke. Du lover og lover. Jeg kan ikke blive ved sådan her."</b>',
+    title: 'Et iturevet fotografi',
+    text: 'Under trøjerne i kommoden: en tom, knust billedramme og et foto af Maja og Emil på stranden i Skagen – revet i 20 stykker. På bagsiden af stykkerne, med Majas skrift: <b>"E. – vi bliver nødt til at snakke. Du lover og lover. Jeg kan ikke blive ved sådan her."</b>',
   },
   sofa: {
     title: 'Et manuskript',
-    text: 'Stukket ned mellem sofapuderne: manuskriptet til <b>afsnit 48, "Sandheden om Sandby"</b>. Det er 11 sider. Sidste side er revet af – kun en flænge er tilbage. På papbagsiden står aftrykket af den: <i>"...hvem gav ordren om at stoppe eftersøgningen efter tre døgn? Han ved mere, end han si–"</i>',
+    text: 'Stukket ned mellem sofapuderne: manuskriptet til <b>afsnit 48, "Sandheden om Sandby"</b>. Det er 11 sider. Teksten slutter med en kilde, "ingen nogensinde har afhørt. Hendes stemme er det vigtigste, du kommer til at høre i aften. For..." Sidste side er revet af. På papbagsiden står aftrykket af den: <i>"...hvem gav ordren om at stoppe eftersøgningen efter tre døgn? Han ved mere, end han si–"</i>',
   },
 };
 // Small pixel-style pictures of each find (shown under the description)
@@ -70,10 +70,7 @@ export const PICS = {
     <rect x="62" y="4" width="8" height="10" fill="#c9cdd3"/><rect x="64" y="7" width="1" height="3" fill="#333"/><rect x="67" y="7" width="1" height="3" fill="#333"/>
     <rect x="58" y="22" width="9" height="6" fill="#1b1d24"/><rect x="62" y="14" width="2" height="8" fill="#111"/>
     <path d="M58 25 C 50 25, 50 36, 44 34" fill="none" stroke="#111" stroke-width="1.5"/>
-    <rect x="4" y="2" width="26" height="13" fill="#6b4a2e"/>
-    ${T(8, 8, 6, '#f1ead2', 'M')}${T(21, 8, 6, '#f1ead2', 'S')}
-    <rect x="9" y="9" width="1" height="2" fill="#c9cdd3"/><rect x="22" y="9" width="1" height="2" fill="#c9cdd3"/>
-    <rect x="8" y="11" width="3" height="3" fill="#d9b44a"/>`),
+`),
   coats: pic(`
     <circle cx="26" cy="24" r="8" fill="none" stroke="#c9cdd3" stroke-width="2"/>
     <rect x="32" y="22" width="22" height="4" fill="#d9b44a"/><rect x="31" y="20" width="6" height="8" fill="#d9b44a"/>
@@ -216,7 +213,7 @@ export async function interact(id, api) {
 const QUESTIONS = [
   { q: 'Hvad mangler i lejligheden?', options: ['Hendes telefon', 'Hendes laptop', 'Hendes nøgler', 'Hendes pas'], answer: 1 },
   { q: 'Hvem skulle Maja mødes med i Sandby fredag d. 27. nov, ifølge kalenderen?', options: ['Emil', 'Sofie', '"T."', 'Fru Holm'], answer: 2 },
-  { q: 'Der er ingen tegn på indbrud. Hvem kan have taget laptoppen?', options: ['En tilfældig tyv', 'Fru Holm', 'Én med nøgle – fx "S." eller Emil', 'Ingen – Maja havde den med til festen'], answer: 2 },
+  { q: 'Der er ingen tegn på indbrud. Hvem kan have taget laptoppen?', options: ['En tilfældig tyv', 'Fru Holm', 'Én med nøgle til lejligheden', 'Ingen – Maja havde den med til festen'], answer: 2 },
   { q: 'Hvad passer nøglen fra jakkelommen til?', options: ['Hoveddøren', 'Sofies lejlighed', 'En lås, vi ikke kender endnu', 'Hendes cykel'], answer: 2 },
   { q: 'Hvad har den anonyme trussel og manuskriptet til fælles?', options: ['De handler begge om afsnit 48', 'De er skrevet af Maja', 'De er fra Torben', 'De er fra 2006'], answer: 0 },
 ];
@@ -264,13 +261,13 @@ export function recapHtml() {
 export const CLUE = {
   day: 2,
   title: 'Lejligheden på Mågevej',
-  text: 'Laptoppen er væk – ingen tegn på indbrud, og krogen "S" på nøglebrættet er tom. Kalender: "T. – Sandby 21:00" (fre. 27/11) og "Snak med E. 😞" (1/12). Knust foto af Maja og Emil. Ukendt nøgle mærket "K". Anonym trussel: "Stop afsnit 48". Visitkort fra Torben Kjær: "Sandby Strand, fre. kl. 21".',
+  text: 'Laptoppen er væk – ingen tegn på indbrud. Kalender: "◯ T. 21 – Sandby" (fre. 27/11, visket ud) og "⚡ E." (1/12). Knust foto af Maja og Emil. Ukendt nøgle mærket "K". Anonym trussel: "Stop afsnit 48". Visitkort fra Torben Kjær: "Sandby Strand, fre. kl. 21".',
 };
 
 export async function afterSolve() {
   counter();
   await ui.talk([
-    [COP, 'Rapporten er sendt. Krogh skriver tilbage med det samme: "Godt. Tre spor: Hvem er T.? Hvad skulle Maja og Emil snakke om? Og hvem har nøglen fra S-krogen?"', 'betjent'],
+    [COP, 'Rapporten er sendt. Krogh skriver tilbage med det samme: "Godt. Tre spor: Hvem er T.? Hvad skulle Maja og Emil snakke om? Og hvem har ellers en nøgle til lejligheden?"', 'betjent'],
     [COP, 'Og den nøgle... den er gammel. Sådan en sidder på et kælderrum eller et skur. Ikke på en lejlighed.', 'betjent'],
   ]);
 }

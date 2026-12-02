@@ -29,7 +29,7 @@ export const BOARD_PEOPLE = [
       { day: 7, when: (s) => solved(s, 7), text: 'Havde et hemmeligt studie i en kælder på Lærkevej, lejet som "M. Sander". Hendes originaloptagelse "INTERVIEW – L." er stjålet.' },
       { day: 7, when: (s) => f(s, 'd7_code'), text: 'Efterlod en kodet seddel på væggen: "Hvis du kan læse det her, ved du, hvor jeg gemmer det."' },
     ],
-    items: [find(2, 'calendar'), find(2, 'coats'), find(2, 'night'), find(2, 'sofa')],
+    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats'), find(2, 'night'), find(2, 'sofa')],
   },
   {
     id: 'emil', name: 'Emil Holt', role: 'Kæreste · læge på Rigshospitalet', portrait: 'emil', pos: [16, 20],
@@ -37,8 +37,9 @@ export const BOARD_PEOPLE = [
     facts: [
       { day: 1, when: (s) => solved(s, 1), text: 'Emil Holt, 33 år. Meldte Maja savnet d. 1. dec kl. 08:12.' },
       { day: 1, when: (s) => solved(s, 1), text: 'Siger, han havde nattevagt. Fik en sms fra Maja kl. 23:12: "Tager snart hjem 💤".' },
-      { day: 2, when: (s) => f(s, 'd2_calendar'), text: 'Maja skrev i kalenderen tirsdag 1. dec: "Snak med E. 😞".' },
-      { day: 2, when: (s) => f(s, 'd2_dresser'), text: 'Et foto af ham og Maja lå knust i kommoden. Hendes seddel: "Du lover og lover. Jeg kan ikke blive ved sådan her."' },
+      { day: 2, when: (s) => f(s, 'd2_calendar'), text: 'Maja skrev i kalenderen tirsdag 1. dec: "⚡ E." (⚡ = svær snak).' },
+      { day: 2, when: (s) => f(s, 'd2_table'), text: 'Lånte Maja sin bil fredag 27/11 – den aften, hun kørte til Sandby.' },
+      { day: 2, when: (s) => f(s, 'd2_dresser'), text: 'Et foto af ham og Maja lå revet i stykker i kommoden. Hendes seddel: "Du lover og lover. Jeg kan ikke blive ved sådan her."' },
       { day: 5, when: (s) => solved(s, 5), text: 'Løj: gik ud ad personaleudgangen kl. 22:15 og kørte væk i sin bil (DK 33 019). Tilbage kl. 00:30.' },
       { day: 5, when: (s) => solved(s, 5), text: 'Skrev et journalnotat bagefter for at skjule det. Vil ikke sige, hvor han var.' },
       { day: 6, when: (s) => f(s, 'd6_ev_holm'), text: 'Sov hos sin bror tirsdag nat. Laptoppen stod i lejligheden tirsdag eftermiddag.' },
@@ -51,12 +52,12 @@ export const BOARD_PEOPLE = [
     facts: [
       { day: 1, when: (s) => solved(s, 1), text: 'Sofie Dam, 29 år. Release-festen var på taget af hendes lejlighed.' },
       { day: 1, when: (s) => solved(s, 1), text: 'Lånte Maja sin grønne regnfrakke. Så hende løbe ned ad trappen kl. 23:40.' },
-      { day: 2, when: (s) => f(s, 'd2_desk'), text: 'Nøglebrættet i Majas entré har en krog mærket "S". Den er tom.' },
+      { day: 2, when: (s) => f(s, 'd2_calendar'), text: 'Majas kalender, lørdag 21/11: "◯ S. 14" – et hemmeligt møde med S.?' },
       { day: 3, when: (s) => f(s, 'd3_started'), text: 'Politiet bad gæsterne holde tæt om festen på taget. Ingen af dem har talt med pressen.' },
       { day: 6, when: (s) => solved(s, 6), text: 'Løj om koncerten tirsdag 1/12: hentede frakken kl. 22:48 og tog S-toget til Bispebjerg (23:14) – 6 minutter fra Mågevej.' },
       { day: 6, when: (s) => solved(s, 6), text: 'Har en reservenøgle til Majas lejlighed. Kl. 23:20 gik nogen op ad trappen. Laptoppen er væk. Vil ikke sige mere uden advokat.' },
     ],
-    items: [find(2, 'desk')],
+    items: [],
   },
   {
     id: 'henrik', name: 'Henrik Bach', role: 'Pensioneret politimand · din kontakt', portrait: 'henrik', pos: [16, 68],
@@ -92,7 +93,7 @@ export const BOARD_PEOPLE = [
     facts: [
       { day: 2, when: (s) => f(s, 'd2_table'), text: 'Samme efternavn som Lotte. Ejendomsfirma i Næstved.' },
       { day: 2, when: (s) => f(s, 'd2_table'), text: 'Maja havde en aftale med ham: "Sandby Strand, fre. kl. 21 – kom alene".' },
-      { day: 2, when: (s) => f(s, 'd2_calendar'), text: 'I Majas kalender, fredag 27. nov: "T. – Sandby 21:00".' },
+      { day: 2, when: (s) => f(s, 'd2_calendar'), text: 'I Majas kalender, fredag 27. nov (visket ud): "◯ T. 21 – Sandby" (◯ = hemmeligt møde).' },
       { day: 7, when: (s) => solved(s, 7), text: 'Mødtes med Maja på P-pladsen ved Sandby Strand fredag 27/11 kl. 21. "Han vil kun mødes i mørke."' },
     ],
     items: [find(2, 'table')],
