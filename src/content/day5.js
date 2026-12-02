@@ -165,7 +165,7 @@ export async function afterSolve() {
 export async function afterBag() {
   await ui.talk([
     [null, '📱 En sms fra Henrik Bach:'],
-    ['Henrik Bach', '"Kæresten løj? Det gør de altid. Men han har intet motiv. Torben Kjær har. Glem ikke det. – H."', 'henrik'],
+    ['Henrik Bach', '"Kæresten løj om sin nattevagt? Så er der noget, han ikke vil have, du ved. Hold øje med ham. – H."', 'henrik'],
     [null, 'Emil løj. Og han er ikke den eneste, der skjuler noget: Majas laptop er stadig væk.'],
     [null, 'I morgen tager du til Royal Arena. Sofie vil mødes dér – hun siger, hun var til koncert, aftenen efter Maja forsvandt.'],
   ]);

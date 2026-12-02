@@ -257,8 +257,9 @@ export async function afterSolve() {
     [KASPER, 'Hun blev ikke tvunget. Hun åbnede selv døren. Hun kendte ham – eller troede, hun kunne stole på ham.', 'kasper'],
     [KASPER, 'Og se baglygterne. Høje og lodrette. Det er en Volvo stationcar, helt sikkert. Min onkel har en magen til.', 'kasper'],
     [null, '📱 Din telefon ringer. Henrik Bach.'],
-    ['Henrik Bach', `${N()}. Jeg hører, I har fået noget fra Nørrebro. Rygterne går stærkt på gangene, også for en gammel pensionist.`, 'henrik'],
-    ['Henrik Bach', 'En grå Volvo, siger de? Der kører tusindvis af dem. Men Torben Kjær kører i øvrigt også en stor, grå bil. Bare så du ved det.', 'henrik'],
+    ['Henrik Bach', `${N()}. Hvordan går det? Jeg sidder her i Glostrup og kan ikke lade være med at tænke på sagen.`, 'henrik'],
+    [null, 'Du fortæller ham kort om optagelsen: Maja satte sig selv ind i en grå Volvo.'],
+    ['Henrik Bach', 'Selv? Så kendte hun føreren. Lav en liste over alle mænd i hendes liv, der kører en grå bil. Dér finder du ham.', 'henrik'],
   ]);
   setFlag('d4_henrik');
 }

@@ -178,8 +178,8 @@ export async function afterSolve() {
     [HASSAN, 'Og hvem brød ind for at stjæle den? Det var ikke Sofie. Hun havde en nøgle til lejligheden – ikke til den her kælder.', 'betjent'],
     [null, '📱 Din telefon ringer. Henrik Bach.'],
     ['Henrik Bach', `${N()}. Hassan siger, I har fundet noget på Lærkevej. Godt arbejde.`, 'henrik'],
-    ['Henrik Bach', 'Næstved-arkivet? Spild af tid. Jeg har selv været det hele igennem, jeg ledede sagen i 2006. Der er intet at finde.', 'henrik'],
-    ['Henrik Bach', 'Torben Kjær mødtes med hende ved Sandby Strand. I mørke. Det er dén tråd, du skal trække i.', 'henrik'],
+    ['Henrik Bach', 'Næstved-arkivet? Det kan du da prøve. Men jeg ledede selv sagen i 2006, og vi vendte hver en sten. Jeg tror ikke, du finder meget.', 'henrik'],
+    ['Henrik Bach', 'Torben Kjær mødtes med hende ved Sandby Strand. I mørke. Hvis jeg var dig, ville jeg starte dér.', 'henrik'],
   ]);
   setFlag('d7_henrik');
 }
@@ -187,7 +187,7 @@ export async function afterSolve() {
 export async function afterBag() {
   await ui.talk([
     [null, 'Du står længe foran væggen. Maja har brugt et halvt år hernede.'],
-    [null, 'Henrik siger, arkivet er spild af tid. Du bestiller sagen alligevel.'],
+    [null, 'Henrik tror ikke, arkivet giver noget. Du bestiller sagen alligevel.'],
     [null, 'I morgen tager du toget til Næstved. Journalnummer 0718/2006.'],
   ]);
 }

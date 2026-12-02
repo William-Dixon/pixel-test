@@ -29,7 +29,7 @@ export const EVIDENCE = {
   rejsekort: { icon: '💳', title: 'Sofies rejsekort', text: 'Tirsdag 1/12: check ind Ørestad St. kl. 22:57 · check ud Bispebjerg St. kl. 23:14. Fra Bispebjerg St. er der 6 minutters gang til Mågevej.' },
 };
 const have = () => Object.keys(EVIDENCE).filter((k) => flag('d6_ev_' + k));
-export const ALL_FLAGS = ['d6_sofie', 'd6_billet', ...Object.keys(EVIDENCE).map((k) => 'd6_ev_' + k)];
+export const ALL_FLAGS = ['d6_sofie', 'd6_billet', 'd6_henrik', ...Object.keys(EVIDENCE).map((k) => 'd6_ev_' + k)];
 
 function counter() {
   let el = document.getElementById('d6-counter');
@@ -264,7 +264,10 @@ export async function afterSolve() {
 }
 
 export async function afterBag() {
+  setFlag('d6_henrik');
   await ui.talk([
+    [null, '📱 En sms fra Henrik Bach:'],
+    ['Henrik Bach', '"Producer med reservenøgle, og hun lyver om en koncert? True crime er store penge. Spørg, hvem der tjener, hvis afsnit 48 alligevel udkommer. – H."', 'henrik'],
     [null, 'Seks dage. Emil løj om sin nattevagt. Sofie løj om koncerten. Men ingen af dem kører en grå Volvo.'],
     [null, '📱 En sms fra Hassan: "Låsesmeden har kigget på nøglen fra Majas jakke. Den passer til en gammel hængelås – typisk til et kælderrum. Viceværten på Lærkevej siger, Maja lejede noget dér."'],
     [null, 'I morgen tager du til Lærkevej.'],
