@@ -3,6 +3,7 @@
 // When all 8 are found, a short report (the level) sums up what they mean.
 import { ui } from '../ui.js';
 import { state, flag, setFlag } from '../state.js';
+import { MINI } from './day2mini.js';
 
 const N = () => state.name || 'kriminalassistent';
 const COP = 'Betjent Hassan';
@@ -29,7 +30,7 @@ export const ITEMS = {
   },
   coats: {
     title: 'Et ukendt nøglebundt',
-    text: 'I lommen på en gammel vinterjakke: et lille nøglebundt med en messingnøgle og et mærke, hvor der står <b>"K"</b>. Den passer ikke til hoveddøren. <b>Hvad låser den op?</b>',
+    text: 'I lommen på en gammel vinterjakke: et lille nøglebundt med en messingnøgle og et mærke, hvor der står <b>"K"</b>. Den passer ikke til hoveddøren – den er gammel og grov, <b>som til en gammel hængelås</b>. Hvad låser den op?',
   },
   shelf: {
     title: 'Et gammelt avisudklip',
@@ -37,7 +38,7 @@ export const ITEMS = {
   },
   night: {
     title: 'En anonym trussel',
-    text: 'I skuffen i natbordet: en håndskrevet seddel uden afsender. <b>"Lad de døde hvile. Stop afsnit 48. Sidste advarsel."</b> Håndskriften er pæn og gammeldags – sådan skriver ingen længere.',
+    text: 'I skuffen i natbordet: en håndskrevet seddel uden afsender. <b>"Lad de døde hvile. Stop afsnit 48. Sidste advarsel."</b> Håndskriften er pæn og gammeldags – sådan skriver ingen længere. Den ligner hverken Majas, Emils eller Torbens skrift.',
   },
   table: {
     title: 'Et visitkort',
@@ -49,7 +50,7 @@ export const ITEMS = {
   },
   sofa: {
     title: 'Et manuskript',
-    text: 'Stukket ned mellem sofapuderne: manuskriptet til <b>afsnit 48, "Sandheden om Sandby"</b>. Det er 11 sider. Sidste side er revet af – kun en flænge er tilbage.',
+    text: 'Stukket ned mellem sofapuderne: manuskriptet til <b>afsnit 48, "Sandheden om Sandby"</b>. Det er 11 sider. Sidste side er revet af – kun en flænge er tilbage. På papbagsiden står aftrykket af den: <i>"...hvem gav ordren om at stoppe eftersøgningen efter tre døgn? Han ved mere, end han si–"</i>',
   },
 };
 // Small pixel-style pictures of each find (shown under the description)
@@ -190,6 +191,8 @@ export async function interact(id, api) {
     await ui.say(null, 'Du bør tale med betjenten i entréen, før du begynder at rode i tingene.');
     return true;
   }
+  // a short hands-on task first; the find is only noted when it's done
+  if (MINI[id]) await MINI[id]();
   setFlag('d2_' + id);
   const n = found().length;
   counter();
