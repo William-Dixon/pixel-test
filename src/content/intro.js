@@ -67,8 +67,178 @@ let talkedTonight = false, extraI = -1;
 
 // William is home in the evenings (not in the prologue: that's the morning he'd already left)
 export const NPCS = {
-  get inside() { return home() ? [{ id: 'william_home', name: ME, x: SOFA.x, y: SOFA.y, dir: 'up' }] : []; },
+  get inside() {
+    if (!home()) return [];
+    settleArrivals(); // called earlier, and she went out before the doorbell rang: William let them in
+    return [
+      { id: 'william_home', name: ME, x: SOFA.x, y: SOFA.y, dir: 'up' },
+      // friends who were invited over this evening are still here if she pops out and comes back
+      ...FRIENDS.filter((f) => guests.has(f.id)).map((f) => ({ id: f.id, name: f.name, x: f.spot[0], y: f.spot[1], dir: f.dir })),
+    ];
+  },
 };
+
+// ---------- FRIENDS FROM THE ROOF (after day 3) ----------
+// ✏️ The guests from Sofie's rooftop become her friends when day 3 is solved. From the phone at home
+// she can call them (one at a time, or the whole group chat) and invite them over. They ring the
+// doorbell, walk in and hang out in the flat for the rest of the evening (until the page is reloaded).
+// Nothing is saved: "is a friend" is simply "day 3 is solved".
+// spot = where they hang out in the flat (they stroll a little around it). Looks: art.js → PEOPLE.
+const FRIENDS = [
+  {
+    id: 'lea', name: 'Lea', spot: [18, 5], via: [[14, 5], [17, 5]], dir: 'left', // by the window radiator
+    call: ['Lea! … Hvad? Hjem til dig? I aften?', 'Ja! Jeg tager tre trøjer på. Og uldsokker. Er der varme på radiatorerne?', 'Jeg er der om et kvarter!'],
+    lines: [
+      'Fem måneder i Australien, og nu sidder jeg tættest på radiatoren. Det er min plads nu.',
+      'I Sydney gik jeg i shorts til jul. Her går jeg i dyne.',
+      'Er det et juletræ? Med pynt for hver opklaret sag? Det er det mest nørdede, jeg har set. Jeg elsker det.',
+      'Hvis du nogensinde skal til Australien, så tag mig med. Jeg ved, hvor de bedste strande er.',
+    ],
+  },
+  {
+    id: 'laura', name: 'Laura', spot: [12, 5], via: [], dir: 'right',
+    call: ['Laura her! … Over til dig? Selvfølgelig!', 'Og denne gang har jeg begge AirPods med. Tjekket. To gange.'],
+    lines: [
+      'Jeg har tjekket det tre gange: begge AirPods ligger i etuiet. Det er en ny æra.',
+      'Du var helt vild på taget. Hvordan fandt du den i vandpytten?',
+      'Din lejlighed er så hyggelig! Jeg har lyst til at flytte ind. Jeg siger det bare.',
+      `${D()} har lige stjålet min sok. Det er okay. Den må gerne få den.`,
+    ],
+  },
+  {
+    id: 'aksel', name: 'Aksel', spot: [13, 2], via: [[13, 4], [13, 3]], dir: 'down', // by the TV (and its speakers)
+    call: ['Aksel. … Fest hos dig? Skal jeg tage højtaleren med?', '… Jeg tager højtaleren med.'],
+    lines: [
+      'Jeg har lavet en playliste til i aften. Den hedder "Kolde Spor, varme beats".',
+      'Jeg har skiftet min kode. Den er ikke 4848 længere. … Den er 4849.',
+      'Jeres fjernsyn har bluetooth, ikke? Ellers spiller jeg bare fra telefonen. Højt.',
+      'Næste gang der er fest på taget, er du officiel gæst. Ikke politi. Gæst.',
+    ],
+  },
+  {
+    id: 'ida', name: 'Ida', spot: [17, 3], via: [[14, 4], [14, 3]], dir: 'right', // by the Christmas tree
+    call: ['Ida! … Ja, jeg kan godt komme!', 'Har du en oplader? Min telefon er på 4 %. Igen.'],
+    lines: [
+      'Har du en oplader, jeg må låne? … Jeg lover, det er sidste gang. Det er det ikke.',
+      'Mads har skrevet igen. Nej, vi er ikke kærester. Det er … en fling. Det er kompliceret.',
+      'Det er rart at være et sted, hvor ingen spørger til Maja hele tiden. Tak, fordi du inviterede.',
+      'Jeg tager kage med næste gang. Jeg lover ikke, at den er hjemmebagt.',
+    ],
+  },
+  {
+    id: 'jasmina', name: 'Jasmina', spot: [13, 4], via: [], dir: 'left',
+    call: ['Jasmina. … Hjem til dig? Ja tak!', 'Jeg kommer! Find Catan frem 🎲'], // the last line is her answer in the group chat
+    // ✏️ when you call Jasmina on her own, she asks you a question first
+    ask: {
+      q: 'Hey – skal vi spille Catan?',
+      opts: ['Ja! Jeg finder det frem 🎲', 'Måske en anden gang'],
+      replies: [
+        ['Yes! Find det frem. Og jeg er rød. Det er ikke til forhandling.', 'Og ingen bytter får med mig. Jeg kender dine tricks.'],
+        ['Okay … men jeg spørger igen, når jeg står i døren.'],
+      ],
+    },
+    lines: [
+      'Fra psykologi: folk husker meget mere, når de føler sig trygge. Så du er nødt til at have det hyggeligt. For sagens skyld.',
+      'Du stiller rigtig gode spørgsmål. Har du overvejet at læse psykologi? Nej? Okay. Politi er også fint.',
+      'Jeg prøvede det kognitive interview på min mor. Hun huskede, hvor hun havde lagt bilnøglerne i 2009.',
+      'Hvordan har DU det egentlig? Det er en ægte samtale nu. Ikke et interview.',
+      'Jeg har fundet dit Catan frem og sat det op på sofabordet. Jeg har taget de røde brikker. Ingen spørgsmål.',
+      'Har du noget træ? Jeg bytter med får. … Okay, to får. Sidste bud.',
+    ],
+  },
+];
+const FRIEND = Object.fromEntries(FRIENDS.map((f) => [f.id, f]));
+const guests = new Set(); // who's over this evening (not saved)
+const arriving = new Set(); // called, but not here yet
+const chatI = {};
+const friendsUnlocked = () => !!state.solved?.[3];
+
+// walk an NPC along a list of tiles, then hang around the last one
+function walkPath(scene, id, pts, radius, done) {
+  const go = (i) => {
+    const [tx, ty] = pts[i], last = i === pts.length - 1;
+    scene.npcGoTo(id, tx, ty, last ? radius : 0, last ? done : () => go(i + 1));
+  };
+  go(0);
+}
+// the way in: from the stairwell through the front door, up the hall and into the living room
+const WAY_IN = [[13, 10], [8, 10], [8, 5], [11, 5]];
+
+function arrive(scene, ids) {
+  ids.forEach((id) => arriving.add(id));
+  scene.time.delayedCall(7000 + Math.random() * 3000, () => {
+    if (!scene.sys.isActive()) return; // she left – they'll be here when she comes back
+    sfx('door');
+    ui.toast(ids.length > 1 ? '🔔 Det ringer på døren! Vennerne fra taget er her.' : `🔔 Det ringer på døren! Det er ${FRIEND[ids[0]].name}.`, 4500);
+    ids.forEach((id, k) => scene.time.delayedCall(k * 900, () => {
+      if (!scene.sys.isActive() || guests.has(id)) return;
+      const f = FRIEND[id];
+      scene.addNpc(id, 14, 10, 'left', id, f.name);
+      arriving.delete(id); guests.add(id);
+      walkPath(scene, id, [...WAY_IN, ...f.via, f.spot], 1, () => { const n = scene.npc(id); if (n) { n.dir = f.dir; scene.npcStand(n); } });
+    }));
+  });
+}
+
+// she left the flat before the doorbell rang: they let themselves in (William opened)
+function settleArrivals() { for (const id of arriving) guests.add(id); arriving.clear(); }
+
+function goodnight(scene) {
+  const ids = [...guests];
+  guests.clear();
+  ids.forEach((id, k) => scene.time.delayedCall(k * 600, () => {
+    const n = scene.npc(id); if (!n) return;
+    walkPath(scene, id, [...[...FRIEND[id].via].reverse(), ...[...WAY_IN].reverse(), [14, 10]], 0, () => {
+      scene.interactables = scene.interactables.filter((it) => it.npc !== n);
+      n.destroy();
+    });
+  }));
+}
+
+async function callFriends(scene) {
+  const free = FRIENDS.filter((f) => !guests.has(f.id) && !arriving.has(f.id));
+  const opts = [], acts = [];
+  if (free.length > 1) { opts.push(`💬 Skriv i gruppechatten "Taget 🌃" (inviter ${free.length === FRIENDS.length ? 'alle fem' : 'resten'})`); acts.push('all'); }
+  for (const f of free) { opts.push(`📞 Ring til ${f.name}`); acts.push(f.id); }
+  if (guests.size) { opts.push('🌙 Sig godnat til vennerne'); acts.push('bye'); }
+  opts.push('Tilbage'); acts.push(null);
+  const intro = free.length
+    ? '📱 Kontakter · <b>Taget 🌃</b>' + (guests.size || arriving.size ? `<br><span style="color:var(--muted)">${[...guests, ...arriving].map((id) => FRIEND[id].name).join(', ')} er her allerede (eller på vej).</span>` : '')
+    : '📱 Hele gruppen "Taget 🌃" er her allerede.';
+  const a = acts[await ui.choose(null, intro, opts)];
+  if (!a) return;
+  if (a === 'bye') {
+    await ui.say(null, 'Klokken er mange. Du siger godnat, og der bliver krammet i entréen.');
+    goodnight(scene);
+    return;
+  }
+  if (a === 'all') {
+    sfx('ring');
+    await ui.talk([
+      [N(), '💬 "Hvem kommer hjem til mig i aften? 🎄"'],
+      [null, 'Telefonen summer. Og summer. Og summer.'],
+      ...free.map((f) => [f.name, `💬 "${f.call[f.call.length - 1]}"`, f.id]),
+    ]);
+    arrive(scene, free.map((f) => f.id));
+  } else {
+    const f = FRIEND[a];
+    sfx('ring');
+    if (f.ask) { // a question for her on the phone (Jasmina: Catan?)
+      await ui.say(f.name, f.call[0], f.id);
+      const c = await ui.choose(f.name, f.ask.q, f.ask.opts, f.id);
+      await ui.talk(f.ask.replies[c].map((t) => [f.name, t, f.id]));
+    } else await ui.talk(f.call.map((t) => [f.name, t, f.id]));
+    sfx('hangup');
+    arrive(scene, [f.id]);
+  }
+  ui.toast(a === 'all' ? 'Vennerne er på vej. Det ringer snart på døren.' : `${FRIEND[a].name} er på vej. Det ringer snart på døren.`, 4000);
+}
+
+async function talkFriend(id) {
+  const f = FRIEND[id];
+  chatI[id] = ((chatI[id] ?? -1) + 1) % f.lines.length;
+  await ui.say(f.name, f.lines[chatI[id]], id);
+}
 
 // ✏️ WILLIAM'S EVENING: mostly on the sofa (watching TV), now and then a short walk somewhere and back.
 // Each walk is a list of [x, y] tiles from the sofa; at the last one he stands for a bit, facing `face`.
@@ -77,8 +247,8 @@ const SOFA_STAY = [18000, 34000]; // ms on the sofa between walks (random in thi
 const WALKS = [
   { to: [[14, 6], [14, 5], [8, 5], [8, 6], [6, 6], [2, 6]], face: 'up', say: 'Bare lige en espresso.' },            // espresso machine
   { to: [[14, 6], [14, 5], [8, 5], [8, 6], [6, 6], [5, 6]], face: 'up', say: 'Er der mere af den gode ost?' },      // fridge
-  { to: [[14, 6], [14, 5], [14, 4], [17, 4], [17, 3]], face: 'right', say: 'Den er blevet flot, ikke?' },            // Christmas tree
-  { to: [[14, 6], [14, 5], [14, 4], [18, 4]], face: 'right', say: 'Det sner snart. Det kan jeg mærke.' },            // window
+  { to: [[14, 6], [14, 5], [14, 4], [14, 3], [17, 3]], face: 'right', say: 'Den er blevet flot, ikke?' },            // Christmas tree
+  { to: [[14, 6], [14, 5], [17, 5], [18, 5]], face: 'right', say: 'Det sner snart. Det kan jeg mærke.' },            // window
   { to: [[14, 6], [14, 5], [8, 5], [7, 5], [7, 3]], face: 'up', say: 'Hvor er mine sokker?' },                      // bedroom closet
   { to: [[14, 6], [14, 5], [13, 4], [13, 3]], face: 'left', say: 'Hvem har sat en jakke på stolen igen?' },          // dining table
 ];
@@ -189,6 +359,7 @@ export function onEnter(_area, scene) {
   decorateTree(scene);
   if (home()) {
     startWilliam(scene);
+    for (const id of guests) scene.npcWander(id, 1); // friends still over from earlier this evening
     scene.time.delayedCall(500, () => { sfx('wuf'); ui.toast(`Hjemme igen. ${D()} logrer og løber hen til sin kurv.`, 4000); });
     // ✏️ the dog trots in through the front door, up the hall, into the living room and curls up in its basket by the sofa
     scene.time.delayedCall(700, () => scene.dogGoTo([[14, 10], [8, 10], [8, 5], [13, 5], [13, 6]], () => {
@@ -212,7 +383,7 @@ export function onEnter(_area, scene) {
 function startRinging(scene) {
   if (ringing || answered) return;
   ringing = true;
-  const x = 15 * TS + 8, y = 5 * TS + 6; // the phone on the white coffee table
+  const x = 15 * TS + 8, y = 4 * TS + 6; // the phone on the white coffee table
   const glow = scene.addGlow(x, y, 0.55, 0.0, 0x9fd0ff);
   const pulse = scene.tweens.add({ targets: glow, alpha: 0.75, yoyo: true, repeat: -1, duration: 350 });
   const note = (dx) => {
@@ -299,11 +470,23 @@ const CALLS = {
 
 async function phoneHome(scene) {
   const n = unlockedDays(), d = currentDay();
-  if (d > 24) { await ui.say(null, 'Din telefon. Sagen er opklaret. Krogh har sendt en enkelt sms: "Tak." Det er det længste, hun nogensinde har skrevet.'); return; }
-  if (d <= n) { await ui.say(null, `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. Tag på Rigspolitiet – metroen går fra Nørrebro St.`); return; }
-  if (!BUILT.has(d) || !hasCode(d)) { await ui.say(null, `Din telefon. Ingen nye opkald. Kapitel ${d} er ikke klar endnu.`); return; }
-  const c = await ui.choose(null, '📱 Din telefon. Under "Favoritter" står der kun ét nummer: <b>Krogh · Rigspolitiet</b>.', ['📞 Ring til Krogh med dagens kode', 'Læg telefonen']);
-  if (c !== 0) return;
+  let info = null;
+  if (d > 24) info = 'Din telefon. Sagen er opklaret. Krogh har sendt en enkelt sms: "Tak." Det er det længste, hun nogensinde har skrevet.';
+  else if (d <= n) info = `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. Tag på Rigspolitiet – metroen går fra Nørrebro St.`;
+  else if (!BUILT.has(d) || !hasCode(d)) info = `Din telefon. Ingen nye opkald. Kapitel ${d} er ikke klar endnu.`;
+  if (!friendsUnlocked()) { // before day 3: only Krogh in the phone
+    if (info) { await ui.say(null, info); return; }
+    const c = await ui.choose(null, '📱 Din telefon. Under "Favoritter" står der kun ét nummer: <b>Krogh · Rigspolitiet</b>.', ['📞 Ring til Krogh med dagens kode', 'Læg telefonen']);
+    if (c !== 0) return;
+  } else { // after day 3: Krogh + the friends from the roof
+    const opts = [], acts = [];
+    if (!info) { opts.push('📞 Ring til Krogh med dagens kode'); acts.push('krogh'); }
+    opts.push(guests.size ? '👥 Vennerne fra taget' : '👥 Ring til vennerne fra taget'); acts.push('friends');
+    opts.push('Læg telefonen'); acts.push(null);
+    const a = acts[await ui.choose(null, info || '📱 Din telefon. Under "Favoritter": <b>Krogh · Rigspolitiet</b> – og gruppen <b>"Taget 🌃"</b>.', opts)];
+    if (a === 'friends') { await callFriends(scene); return; }
+    if (a !== 'krogh') return;
+  }
   for (;;) {
     const code = await askCode(d);
     if (code == null) return;
@@ -355,6 +538,35 @@ async function kroghCall(scene, d) {
   }
 }
 
+// ✏️ SITTING ON THE SOFA: E on the sofa → sit down (next to William, if he's there). Any arrow key = stand up.
+const SEATS = [14, 15, 16]; // the sofa's three seats (row 6); William's is the middle one
+async function sofa(scene) {
+  const p = scene.player;
+  const william = scene.npcs?.getChildren().find((c) => c.key === 'william_home');
+  const taken = (tx) => william && Math.abs(william.x - (tx * TS + 8)) < 6 && Math.abs(william.y - (6 * TS + 5)) < 6;
+  const free = SEATS.filter((tx) => !taken(tx));
+  const tx = free.sort((a, b) => Math.abs(a * TS + 8 - p.x) - Math.abs(b * TS + 8 - p.x))[0];
+  const next = taken(15);
+  const c = await ui.choose(null, HOME_SAY.sofa() + (next ? ` ${ME} sidder i midten.` : ''), [next ? `Sæt dig ved siden af ${ME}` : 'Sæt dig i sofaen', 'Bliv stående']);
+  if (c !== 0) return;
+  p.setVelocity(0); p.body.enable = false;
+  p.setPosition(tx * TS + 8, 6 * TS + 5); p.dir = 'up'; p.anims.stop(); p.setFrame(9); p.setDepth(10 + p.y / 1000);
+  sfx('heart');
+  if (next) {
+    const lines = [`${ME} løfter armen, så du kan læne dig ind. "Hej, du."`, `${ME} lægger tæppet over dine ben uden at sige noget.`, `${ME}: "Skal vi bare sidde her lidt?"`];
+    ui.toast(lines[Math.floor(Math.random() * lines.length)], 4000);
+  } else ui.toast('Du sætter dig i sofaen. Tryk på en piletast for at rejse dig.', 3500);
+  const k = scene.keys;
+  const stand = () => {
+    if (!p.active) return;
+    if (![k.left, k.right, k.up, k.down, k.a, k.d, k.w, k.s].some((kk) => kk.isDown)) return;
+    scene.events.off('update', stand);
+    p.body.enable = true; p.body.reset(tx * TS + 8, 5 * TS + 8); p.dir = 'down';
+  };
+  scene.time.delayedCall(250, () => scene.events.on('update', stand));
+  scene.events.once('shutdown', () => scene.events.off('update', stand));
+}
+
 // ---------- coming home later ----------
 async function interactHome(id, scene) {
   if (id === 'william_home') {
@@ -366,7 +578,9 @@ async function interactHome(id, scene) {
   if (id === 'xtree') { await ui.say(null, treeText()); return true; }
   if (id === 'fridge') { await takeTreat(scene); return true; } // a treat for the dog (dog.js)
   if (id === 'basket' && scene.dogParked && scene.registry.get('treat')) { await giveTreat(scene); return true; } // wakes it up
-  if (id === 'phone') { await phoneHome(scene); return true; } // call Krogh with the day's code
+  if (id === 'phone') { await phoneHome(scene); return true; } // call Krogh with the day's code – or the friends
+  if (FRIEND[id]) { await talkFriend(id); return true; } // a friend from the roof, over for the evening
+  if (id === 'sofa') { await sofa(scene); return true; } // sit down next to William
   if (HOME_SAY[id]) { await ui.say(null, HOME_SAY[id]()); return true; }
   return interactShared(id, scene); // letter, basket, fridge, coats: same texts as in the morning
 }

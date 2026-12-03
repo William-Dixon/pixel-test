@@ -250,6 +250,7 @@ export function ambience(name, fade = 1.2) {
 // ================= effects =================
 const SFX = {
   click(t) { const g = gainTo(sfxBus); env(g, t, 0.05, 0.002, 0.04); osc('square', 1200, t, t + 0.06, lp(2500, g)); },
+  wrong(t) { const g = gainTo(sfxBus); env(g, t, 0.07, 0.005, 0.2); osc('square', 130, t, t + 0.24, lp(800, g)); }, // a low 'nope' buzz
   // a little marimba ringtone
   ring(t) {
     [76, 83, 79, 88, 76, 83, 79, 88].forEach((m, i) => {

@@ -1,5 +1,5 @@
-// ✏️ The intro screen, shown every time the site opens: a short noir cold open (typed lines on a
-// rainy black screen), then the title. Before day 1 opens (1 Dec 19:00) the title shows a countdown
+// ✏️ The intro screen. The very first time (a new save): a short noir cold open (typed lines on a
+// rainy black screen), then the title. After that, only the title (coldOpen({ story: false })). Before day 1 opens (1 Dec 19:00) the title shows a countdown
 // instead of "Tryk for at begynde".
 //
 // Click / any key: finish the current line, then the next. Esc or "Spring over": straight to the title.
@@ -19,7 +19,7 @@ const LINES = [
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export function coldOpen() {
+export function coldOpen({ story = true } = {}) {
   return new Promise((resolve) => {
     ui.busy = true;
     const o = document.createElement('div');
@@ -49,6 +49,9 @@ export function coldOpen() {
     let skipAll = false;
     let advance = null;      // resolves the pause between lines
     let cdTimer = null;
+
+    // returning players: no story text, straight to the title (the theme starts on the first click in the menu)
+    if (!story) { o.querySelector('.co-text').classList.add('gone'); hint.classList.add('hidden'); showTitle(); }
 
     const onInput = (e) => {
       if (e.type === 'keydown' && e.repeat) return;

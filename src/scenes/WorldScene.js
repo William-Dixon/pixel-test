@@ -161,9 +161,91 @@ export class WorldScene extends Phaser.Scene {
 
   addNpc(key, tx, ty, dir, id, label) {
     const n = this.npcs.create(tx * TS + 8, ty * TS + 8, key, ['down', 'left', 'right', 'up'].indexOf(dir) * 3);
-    n.body.setSize(10, 8).setOffset(3, 8); n.setDepth(10 + n.y / 1000); n.baseDir = dir; n.key = key;
-    this.interactables.push({ id, x: n.x, y: n.y, label, npc: n });
+    n.body.setSize(10, 8).setOffset(3, 8); n.setDepth(10 + n.y / 1000); n.baseDir = dir; n.key = key; n.dir = dir;
+    n.it = { id, x: n.x, y: n.y, label, npc: n };
+    this.interactables.push(n.it);
     return n;
+  }
+
+  // ---------- NPCs that move (used by day scripts): wander near their spot, follow the player, or walk somewhere ----------
+  npc(id) { return this.interactables.find((it) => it.npc && it.id === id)?.npc; }
+  // stroll around within `radius` tiles of where they stand now, with pauses
+  npcWander(id, radius = 1) {
+    const n = this.npc(id); if (!n) return;
+    Object.assign(n, { mode: 'wander', home: { tx: Math.floor(n.x / TS), ty: Math.floor(n.y / TS) }, radius, route: null, waitT: this.time.now + 800 + Math.random() * 2500 });
+    n.body.checkCollision.none = false;
+  }
+  // walk behind the player along her path (like the dog), a little further back than the dog
+  npcFollow(id) {
+    const n = this.npc(id); if (!n) return;
+    Object.assign(n, { mode: 'follow', trail: [], route: null });
+    n.body.checkCollision.none = true; // never block the player in a doorway
+  }
+  // walk to a tile and stay there (wandering a little if `radius` > 0); onArrive is called once
+  npcGoTo(id, tx, ty, radius = 0, onArrive) {
+    const n = this.npc(id); if (!n) return;
+    Object.assign(n, { mode: 'goto', route: { x: tx * TS + 8, y: ty * TS + 8 }, after: radius, onArrive });
+    n.body.checkCollision.none = true;
+  }
+  // put an NPC straight onto a tile (e.g. where they were left last time)
+  npcPlace(id, tx, ty, dir) {
+    const n = this.npc(id); if (!n) return;
+    n.body.reset(tx * TS + 8, ty * TS + 8); if (dir) { n.dir = dir; n.baseDir = dir; n.setFrame(['down', 'left', 'right', 'up'].indexOf(dir) * 3); }
+    n.it.x = n.x; n.it.y = n.y; n.setDepth(10 + n.y / 1000);
+  }
+  // one step towards a point; returns true when there
+  npcStep(n, q, speed) {
+    const dx = q.x - n.x, dy = q.y - n.y, dist = Math.hypot(dx, dy), step = speed * Math.min(50, this.game.loop.delta) / 1000;
+    if (dist > 0.01) n.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    if (dist <= step) n.body.reset(q.x, q.y); else n.body.reset(n.x + (dx / dist) * step, n.y + (dy / dist) * step);
+    n.anims.play(`${n.key}-${n.dir}`, true);
+    return dist <= step;
+  }
+  npcStand(n) { if (n.anims.isPlaying) { n.anims.stop(); n.setFrame(['down', 'left', 'right', 'up'].indexOf(n.dir) * 3); } }
+  updateNpcs(time) {
+    const p = this.player; if (!p || !this.npcs) return;
+    const free = (tx, ty) => { const t = this.layer.getTileAt(tx, ty); return t && !t.collides; };
+    for (const n of this.npcs.getChildren()) {
+      if (!n.mode) continue;
+      if (n.mode === 'follow') {
+        const tr = n.trail, last = tr[tr.length - 1];
+        if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= 2) tr.push({ x: p.x, y: p.y });
+        const gap = Math.hypot(p.x - n.x, p.y - n.y);
+        if (gap < 22) { tr.length = 0; tr.push({ x: p.x, y: p.y }); this.npcStand(n); }
+        else {
+          let moved = false;
+          while (tr.length && Math.hypot(tr[0].x - n.x, tr[0].y - n.y) < 0.5) tr.shift();
+          if (tr.length) { moved = true; if (this.npcStep(n, tr[0], gap > 36 ? 110 : 72)) tr.shift(); }
+          if (!moved) this.npcStand(n);
+        }
+      } else if (n.mode === 'goto') {
+        if (this.npcStep(n, n.route, 60)) {
+          const r = n.after, cb = n.onArrive; n.onArrive = null;
+          this.npcStand(n); this.npcWander(n.it.id, r); if (!r) n.mode = 'stay';
+          cb?.();
+        }
+      } else if (n.mode === 'wander') {
+        if (!n.route) {
+          if (time < n.waitT) { this.npcStand(n); continue; }
+          const opts = [];
+          for (let dx = -n.radius; dx <= n.radius; dx++) for (let dy = -n.radius; dy <= n.radius; dy++) {
+            const tx = n.home.tx + dx, ty = n.home.ty + dy;
+            if (!free(tx, ty)) continue;
+            const x = tx * TS + 8, y = ty * TS + 8;
+            if (Math.hypot(p.x - x, p.y - y) < 18) continue;
+            if (this.npcs.getChildren().some((o) => o !== n && Math.hypot(o.x - x, o.y - y) < 14)) continue;
+            opts.push({ x, y });
+          }
+          n.route = opts.length ? opts[Math.floor(Math.random() * opts.length)] : null;
+          n.waitT = time + 2500 + Math.random() * 4000;
+          if (!n.route) continue;
+        }
+        const nx = n.route.x, ny = n.route.y;
+        if (Math.hypot(p.x - n.x, p.y - n.y) < 15) { this.npcStand(n); continue; } // let the player pass / talk
+        if (this.npcStep(n, { x: nx, y: ny }, 28)) { n.route = null; this.npcStand(n); n.dir = n.baseDir; n.setFrame(['down', 'left', 'right', 'up'].indexOf(n.dir) * 3); }
+      }
+      n.it.x = n.x; n.it.y = n.y; n.setDepth(10 + n.y / 1000);
+    }
   }
 
   addObject(id, tx, ty, label) {
@@ -206,6 +288,7 @@ export class WorldScene extends Phaser.Scene {
       // forget key presses made while a dialogue/menu was open (so Esc/T don't reopen it)
       for (const kk of [k.e, k.space, k.enter, k.t, k.esc]) Phaser.Input.Keyboard.JustDown(kk);
       this.updateDog();
+      for (const n of this.npcs?.getChildren() || []) if (n.mode) this.npcStand(n); // everyone holds still while you talk
       return;
     }
 
@@ -240,6 +323,7 @@ export class WorldScene extends Phaser.Scene {
       else if (J(k.esc)) { window.dispatchEvent(new Event('open-menu')); }
     }
     this.updateDog();
+    this.updateNpcs(time);
     this.onUpdate?.(time);
   }
 

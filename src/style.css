@@ -904,3 +904,77 @@ canvas.pix, img.pix { width: 100%; height: 100%; image-rendering: pixelated; dis
 .lp-people { display: grid; gap: 4px; margin-top: 10px; font-size: 19px; }
 .lp-people b { color: var(--amber); font-weight: normal; display: inline-block; min-width: 64px; }
 @media (max-width: 560px) { .strip { font-size: 17px; padding: 2px 6px; } .clip-title { font-size: 21px; } }
+/* day 3 · bigger grid + side quests */
+.lg5 .lg-c { width: 30px; height: 30px; min-width: 30px; font-size: 21px; }
+.lg5 .lg-h { width: 30px; }
+.lg5 tr > td.lg-c:nth-child(6), .lg5 tr > td.lg-c:nth-child(11) { border-right: 3px solid var(--line); }
+.d3-st.locked { color: var(--muted); font-style: italic; }
+.modal.q3 { width: min(560px, 94vw); }
+.q3-fb.bad { color: #ff9a8f; }
+.q3-heater { position: relative; width: 120px; margin: 6px auto; }
+.q3-heater svg { display: block; width: 100%; }
+.q3-flame { position: absolute; left: 50%; top: 0; width: 60px; height: 26px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(#ffd27a, #ff7a2a 60%, transparent 70%); opacity: 0; transition: opacity 0.3s, transform 0.3s; }
+.q3-flame.on { opacity: 0.9; }
+.q3-flame.big { opacity: 1; transform: translateX(-50%) scale(2.2); }
+.q3-lbl { display: flex; align-items: center; gap: 10px; font-size: 20px; flex-wrap: wrap; }
+.q3-lbl input { flex: 1; min-width: 180px; accent-color: var(--amber); height: 32px; }
+.q3-pin { width: 240px; margin: 8px auto; }
+.q3-dots { text-align: center; font-size: 40px; letter-spacing: 10px; color: var(--amber); margin-bottom: 8px; }
+.q3-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.q3-keys .btn { font-size: 24px; padding: 8px 0; }
+.q3-sms { display: flex; flex-direction: column; gap: 6px; background: #0b0f17; padding: 10px; border: 2px solid var(--line); }
+.q3-b { align-self: flex-end; max-width: 85%; background: #2a6fd1; color: #fff; padding: 6px 10px; border-radius: 12px 12px 2px 12px; font-size: 19px; }
+.q3-b.me { align-self: flex-start; background: #3a3f4b; border-radius: 12px 12px 12px 2px; }
+.q3-log { display: flex; flex-direction: column; gap: 4px; background: #0b0f17; padding: 8px 10px; border: 2px solid var(--line); font-size: 18px; }
+.q3-li { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+.q3-li b { color: var(--amber); font-weight: normal; min-width: 46px; }
+.q3-li input { transform: scale(1.3); }
+.lgt { border-collapse: collapse; font-size: 19px; }
+.lgt th { font-weight: normal; color: var(--muted); }
+.lgt .lg-cat { color: var(--amber); font-size: 18px; letter-spacing: 1px; padding-bottom: 2px; border-bottom: 2px solid var(--line); }
+.lgt .lg-h { height: 74px; vertical-align: bottom; padding: 0 0 4px; }
+.lgt .lg-h span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; color: var(--text); font-size: 17px; }
+.lgt .lg-r { text-align: right; padding: 0 8px 0 0; color: var(--text); white-space: nowrap; }
+.q3-round { color: var(--amber); font-size: 19px; margin-bottom: 6px; }
+.q3-qs { display: flex; flex-direction: column; gap: 6px; }
+.q3-q { text-align: left; font-size: 19px; white-space: normal; }
+.q3-log2 { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow: auto; }
+.q3-ans { background: #f6f2e6; color: #1b1d24; padding: 6px 10px; font-size: 18px; line-height: 1.25; }
+.q3-ans b { color: #6a2a2a; font-weight: normal; }
+
+/* ---------- day 3: notebook, evidence picker, timeline, Sofie's questions ---------- */
+.nb3-btn { cursor: pointer; pointer-events: auto; }
+.nb3-btn:hover { border-color: var(--amber); }
+.nb3 { max-height: 64vh; overflow: auto; font-size: 19px; line-height: 1.2; text-align: left; }
+.nb3-h { color: var(--amber); font-size: 22px; margin: 10px 0 2px; border-bottom: 2px solid var(--line); }
+.d3-st s { color: var(--muted); }
+.nb3-ev b { color: #8fd0ff !important; }
+.pk3-m { width: min(720px, 96vw); }
+.pk3 { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow: auto; margin: 8px 0; }
+.pk3-i { text-align: left; font: inherit; font-size: 18px; line-height: 1.15; background: var(--panel2); color: var(--ink, #e9e3d0); border: 2px solid var(--line); padding: 6px 10px; cursor: pointer; }
+.pk3-i:hover { border-color: var(--amber); }
+.pk3-i b { display: block; color: var(--amber); font-weight: normal; }
+.pk3-i span { color: #c9c3b2; }
+.tl3-main { flex: 1.3; min-width: 0; }
+.tl3-notes { flex: 1; }
+.tl3-pool { display: flex; flex-wrap: wrap; gap: 6px; min-height: 44px; padding: 6px; border: 2px dashed var(--line); margin-bottom: 8px; }
+.tl3-empty { color: var(--muted); font-size: 18px; align-self: center; }
+.tl3-slots { display: flex; flex-direction: column; gap: 4px; }
+.tl3-slot { display: flex; gap: 8px; align-items: flex-start; border: 2px solid var(--line); background: var(--panel2); padding: 4px 6px; min-height: 40px; }
+.tl3-picking .tl3-slot { cursor: pointer; border-color: #f2c76b88; }
+.tl3-picking .tl3-slot:hover { border-color: var(--amber); background: #2a2a1e; }
+.tl3-slot.bin { background: #2a1a1c; }
+.tl3-t { flex: none; width: 104px; color: var(--amber); font-size: 22px; padding-top: 4px; }
+.tl3-slot.bin .tl3-t { font-size: 18px; white-space: nowrap; color: #e08a8a; }
+.tl3-cs { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; }
+.tl3-c { font: inherit; font-size: 17px; line-height: 1.1; text-align: left; background: #f3ead2; color: #1b1d24; border: 2px solid #c9b98a; padding: 4px 7px; cursor: pointer; max-width: 100%; box-shadow: 2px 2px 0 #0006; }
+.tl3-c.sel { border-color: var(--amber); background: #ffe9a8; transform: translateY(-2px); }
+.tl3-c.bad { border-color: #d9534f; background: #f6cfcf; }
+.cc3-m { width: min(760px, 96vw); }
+.cc3-log { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.cc3-done { font-size: 18px; line-height: 1.2; border-left: 3px solid #6fbf73; padding: 3px 8px; color: #c9c3b2; }
+.cc3-done b { color: #e9e3d0; font-weight: normal; }
+.cc3-now { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.cc3-q { font-size: 21px; margin-bottom: 4px; }
+.cc3-a { text-align: left; }
+@media (max-width: 820px) { .tl3-t { width: 70px; font-size: 19px; } .tl3-c { font-size: 16px; } }

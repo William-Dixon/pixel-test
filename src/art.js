@@ -655,10 +655,11 @@ export const PEOPLE = {
   lotte: { skin: '#f0c6a0', hair: '#6b4a2e', top: '#c75a5a', topDark: '#a84848', bottom: '#3a4f6a', long: true },
   torben: { skin: '#d9a888', hair: '#b8b0a0', top: '#5a4632', topDark: '#463624', bottom: '#26262c', glasses: true },
   // day 3: the party guests (✏️ tweak their looks here) and the hot-dog man
-  jasmina: { skin: '#e3b48f', hair: '#1e1410', top: '#6a4a8a', topDark: '#553a70', bottom: '#2a2a35', long: true, accent: '#c9a25a' },
-  laura: { skin: '#f2cfae', hair: '#8a5a32', top: '#3f6b45', topDark: '#30553a', bottom: '#3a4f7a', long: true },
-  lea: { skin: '#f6d2b4', hair: '#e0c070', top: '#c99a3a', topDark: '#a57e2e', bottom: '#2a2a35', long: true, accent: '#c0302a' },
-  william: { skin: '#f0c6a0', hair: '#5a3a22', top: '#2b3d5c', topDark: '#22314a', bottom: '#16171c' },
+  jasmina: { skin: '#c68a5c', hair: '#141010', top: '#6a4a8a', topDark: '#553a70', bottom: '#2a2a35', long: true, accent: '#c9a25a' },
+  laura: { skin: '#f8e0cc', hair: '#e8c96a', top: '#3f6b45', topDark: '#30553a', bottom: '#3a4f7a', long: true },
+  lea: { skin: '#f8e0cc', hair: '#f0da8c', top: '#c99a3a', topDark: '#a57e2e', bottom: '#2a2a35', long: true, accent: '#c0302a' },
+  aksel: { skin: '#b07a52', hair: '#141010', top: '#2b3d5c', topDark: '#22314a', bottom: '#16171c' },
+  ida: { skin: '#f8e0cc', hair: '#6b4325', top: '#8a3a4a', topDark: '#6e2e3b', bottom: '#2a2a35', long: true },
   // ✏️ William at home on Lærkevej 10 (the cameo in content/intro.js) – tweak to look like you
   william_home: { skin: '#f0c6a0', hair: '#5a3a22', top: '#3f6b45', topDark: '#30553a', bottom: '#2c3e5c' },
   vagt: { skin: '#c99872', hair: '#141414', top: '#2c2c33', topDark: '#1b1d24', bottom: '#1b1d24', accent: '#f2d13a' },

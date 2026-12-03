@@ -9,6 +9,7 @@
 // and paste the line it prints into CODES below. Never write the plain code in this file.
 export const CODES = {
   2: '001riv1lq2oq',
+  3: '01uhbuvtbj64',
 };
 
 export const normalize = (s) => String(s || '').toLowerCase().normalize('NFC').replace(/[^a-z0-9æøå]/g, '');
@@ -26,5 +27,6 @@ export function fingerprint(day, code) {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36).padStart(12, '0');
 }
 
+// a day can also have more than one code: 4: ['hash1', 'hash2']
 export const hasCode = (day) => !!CODES[day];
-export const checkCode = (day, input) => !!CODES[day] && CODES[day] === fingerprint(day, input);
+export const checkCode = (day, input) => !!CODES[day] && [].concat(CODES[day]).includes(fingerprint(day, input));

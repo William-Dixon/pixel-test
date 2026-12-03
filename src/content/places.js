@@ -96,8 +96,8 @@ export const PLACES = {
           '#WWWWWWWW#WWWLkWWWW#',
           '|12N,,567#,^,,,{},X#',
           '|34,,,,,,#<o>,,RR,x#',
-          '#######,##,v,,,,,,,|',
-          '|e~gGF#,,,,,,,,tu(,|',
+          '#######,##,v,,,tu,,|',
+          '|e~gGF#,,,,,,,,,,(,|',
           '|,,,,,,,,#p,,bsss),#',
           '##,####,,###########',
           '#WE#WW#,,#WW#WWWWWW#',
@@ -120,8 +120,8 @@ export const PLACES = {
           { x: 13, y: 11, w: 2, h: 1, afterProlog: true, place: 'laerkevej', area: 'outside', at: 'home' },
         ],
         objects: [
-          { id: 'phone', tiles: [[15, 5]], label: 'Din telefon' },
-          { id: 'coffeetable', tiles: [[16, 5]], label: 'Sofabord', say: 'Det hvide sofabord. En kop te, der for længst er blevet kold.' },
+          { id: 'phone', tiles: [[15, 4]], label: 'Din telefon' },
+          { id: 'coffeetable', tiles: [[16, 4]], label: 'Sofabord', say: 'Det hvide sofabord. En kop te, der for længst er blevet kold.' },
           { id: 'table', tiles: [[11, 3]], label: 'Spisebord', say: 'Det runde spisebord. Fire stole – og én af dem bruges altid som tøjstativ.' },
           { id: 'letter', tiles: [[3, 5]], label: 'Brev fra Rigspolitiet' },
           { id: 'espresso', tiles: [[1, 5]], label: 'Espressomaskine', say: 'Espressomaskinen. Husets vigtigste efterforskningsredskab.' },
@@ -139,7 +139,7 @@ export const PLACES = {
           { id: 'night', tiles: [[3, 2]], label: 'Natbord', say: 'Vækkeuret viser 06:45. Det skulle først have ringet kl. 06:50.' },
           { id: 'wardrobe', tiles: [[6, 2], [7, 2], [8, 2]], label: 'Klædeskab', say: 'Dit pæneste tøj hænger klar til første arbejdsdag.' },
           { id: 'tv', tiles: [[15, 2], [16, 2]], label: 'Fjernsyn', say: 'Fjernsynet er slukket. Nyhederne kan vente til efter kaffen.' },
-          { id: 'sofa', tiles: [[14, 6], [15, 6], [16, 6]], label: 'Sofa', say: 'Sofaen. Her har du hørt hvert eneste afsnit af "Kolde Spor". Nogle af dem to gange.' },
+          { id: 'sofa', tiles: [[14, 6], [16, 6]], label: 'Sofa', say: 'Sofaen. Her har du hørt hvert eneste afsnit af "Kolde Spor". Nogle af dem to gange.' },
           { id: 'chaise', tiles: [[17, 5], [17, 6]], label: 'Chaiselong', say: 'Chaiselongen. Lejlighedens bedste plads – når hunden ikke har taget den.' },
           { id: 'window', tiles: [[0, 2], [0, 3], [0, 5], [0, 6], [19, 4], [19, 5]], label: 'Vindue', say: 'Det er stadig mørkt. Regnen trommer på ruden.' },
           { id: 'calendar', tiles: [[13, 1]], label: 'Kalender', say: 'I dag, tirsdag d. 1. december, er cirklet ind med rødt: "1. ARBEJDSDAG!!! kl. 08:30".' },
@@ -379,6 +379,10 @@ export const PLACES = {
         glows: ['h', 'b', 'B', 'd'],
         // Day 3's four spots (the bar, the DJ booth, the heater, the railing) are all here.
         objects: [
+          // ✏️ day 3's evidence (drawn on top of the map by content/day3.js)
+          { id: 'glass', tiles: [[7, 3]], label: 'Et efterladt glas', say: 'Et halvt fyldt champagneglas på rækværket.' },
+          { id: 'prints', tiles: [[7, 5], [8, 6], [9, 8]], label: 'Fodspor', say: 'Svage, våde fodspor på dækket.' },
+          { id: 'coatrack', tiles: [[11, 10]], label: 'Knagerække', say: 'En knagerække ved døren til trappehuset.' },
           { id: 'railing', char: '=', label: 'Rækværket', say: 'Rækværket ud mod boulevarden. Herfra kan man se lige ned på fortovet, busbanen og pølsevognen – og over til Tivoli og Rådhuspladsen.' },
           { id: 'bar', char: 'b', label: 'Baren', say: 'Baren. Halvtomme flasker, en spand med smeltet is og en tavle: "Afsnit 48-drinken: gin, hyldeblomst, kolde spor af lime".' },
           { id: 'bar', char: 'B', label: 'Baren' },
