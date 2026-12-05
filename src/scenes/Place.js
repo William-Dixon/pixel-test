@@ -59,7 +59,7 @@ export class Place extends WorldScene {
 
     this.setupMap(area.rows.map((r, y) => [...r].map((ch, x) => tileFor(area.legend, ch, x, y))));
     for (const o of area.objects) for (const [x, y] of tilesOf(area, o)) this.addObject(o.id, x, y, o.label);
-    for (const n of this.content?.NPCS?.[this.areaId] || []) this.addNpc(n.id, n.x, n.y, n.dir, n.id, n.name);
+    for (const n of this.content?.NPCS?.[this.areaId] || []) this.addNpc(n.key || n.id, n.x, n.y, n.dir, n.id, n.name);
     const sp = area.spawn[data.at || 'start'] || Object.values(area.spawn)[0];
     this.addPlayer(sp.x, sp.y, sp.dir);
     this.lastSafe = { x: this.player.x, y: this.player.y };
@@ -150,7 +150,8 @@ export class Place extends WorldScene {
   }
 
   hudText() {
-    if (this.content?.hudText) return this.content.hudText();
+    const own = this.content?.hudText?.(); // a day script can show its own line (day 4: the next step)
+    if (own) return own;
     const d = tonight();
     if (d && !state.solved[d]) {
       const loc = DAYS[d].loc;

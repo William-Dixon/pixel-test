@@ -54,8 +54,11 @@ export async function dogMenu(scene) {
   const hasTreat = !!scene.registry.get('treat');
   const opts = [`Klap ${D()}`, 'Lav et trick 🐾'];
   if (hasTreat) opts.push('Giv en godbid 🦴');
+  const extra = scene.content?.dogAction?.(scene); // a day script can add a job for the dog (day 4: sniff out a lighter)
+  if (extra) opts.push(extra.label);
   opts.push('Ikke nu');
   const c = await ui.choose(null, `${D()} kigger forventningsfuldt op på dig.`, opts);
+  if (extra && c === opts.length - 2) return extra.run();
   if (c === 0) return scene.petDog();
   if (c === 1) return trickMenu(scene);
   if (hasTreat && c === 2) return giveTreat(scene);

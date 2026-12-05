@@ -667,6 +667,14 @@ export const PEOPLE = {
   billet: { skin: '#e3b48f', hair: '#a8462a', top: '#8a3340', topDark: '#6d2832', bottom: '#2a2a35', long: true },
   joern: { skin: '#e9c09b', hair: '#6b6b70', top: '#3f5f7a', topDark: '#30495e', bottom: '#4a5a32' },
   poelse: { skin: '#e9c09b', hair: '#e9ecef', top: '#e9ecef', topDark: '#c9cdd3', bottom: '#2c2c33', accent: '#c0302a' },
+  // day 4: the cleaner and the student at the bus stop
+  rengoring: { skin: '#e3b48f', hair: '#7a7a80', top: '#3a7a8a', topDark: '#2e6170', bottom: '#2a2a35', accent: '#f2d13a' },
+  // day 5: the porter, the patient who wandered off, the paramedic and the girl who misses her dog
+  portoer: { skin: '#d9a888', hair: '#3a2a1e', top: '#e9ecef', topDark: '#c9cdd3', bottom: '#2c3e5c' },
+  asmussen: { skin: '#f0d0b4', hair: '#f2f2f4', top: '#5f8fc9', topDark: '#4a74a8', bottom: '#5f8fc9' },
+  redder: { skin: '#b07a52', hair: '#141010', top: '#3f8a4a', topDark: '#30703a', bottom: '#2a2a35', accent: '#f2d13a' },
+  alma: { skin: '#f8e0cc', hair: '#e0b050', top: '#e78ab0', topDark: '#c96f94', bottom: '#e9ecef', long: true },
+  student: { skin: '#f0d0b4', hair: '#c4782e', top: '#4a6a3a', topDark: '#3a552e', bottom: '#3a4f7a', glasses: true },
 };
 
 const DIRS = ['down', 'left', 'right', 'up'];
