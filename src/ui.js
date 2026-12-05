@@ -95,7 +95,7 @@ export const ui = {
       const list = el('div', 'choices');
       let sel = 0;
       const items = options.map((o, i) => { const b = el('div', 'choice', o); b.onclick = () => pick(i); list.append(b); return b; });
-      const render = () => items.forEach((b, i) => b.classList.toggle('sel', i === sel));
+      const render = () => { items.forEach((b, i) => b.classList.toggle('sel', i === sel)); items[sel]?.scrollIntoView({ block: 'nearest' }); };
       render(); body.append(list); d.append(body);
       voice(who || (name ? 'n:' + name : 'narrator'));
       const key = (e) => {

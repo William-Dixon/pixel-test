@@ -44,7 +44,7 @@ button { font-family: inherit; }
 .dialog-text { font-size: 25px; line-height: 1.15; }
 .dialog-more { position: absolute; right: 0; bottom: -4px; color: var(--amber); animation: bob 0.8s infinite; }
 @keyframes bob { 50% { transform: translateY(3px); } }
-.choices { margin-top: 8px; }
+.choices { margin-top: 8px; max-height: 42vh; overflow-y: auto; } /* long lists (e.g. 20+ dog tricks) scroll */
 .choice { font-size: 24px; padding: 1px 6px 1px 22px; position: relative; cursor: pointer; }
 .choice.sel { color: var(--amber); }
 .choice.sel::before { content: '▶'; position: absolute; left: 2px; font-size: 18px; top: 4px; }

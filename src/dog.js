@@ -2,7 +2,7 @@
 // Press E on the dog: pet it, ask for a trick, or (with a treat in your pocket) give the treat.
 // Saved: state.trickSeen (which trick was last announced) and state.treatDay (the evening it got a treat).
 import { ui } from './ui.js';
-import { state, save } from './state.js';
+import { state, save, currentDay } from './state.js';
 import { unlockedDays } from './time.js';
 import { sfx } from './audio.js';
 
@@ -38,7 +38,7 @@ export const TRICKS = [
   { name: 'Glædelig jul!', kind: 'star', line: () => `${D()} rejser sig på bagbenene, snurrer rundt og gør en glad lille "vuf". Glædelig jul fra ${D()}!` },
 ];
 
-export const tricksKnown = () => today();
+export const tricksKnown = () => Math.max(1, Math.min(today(), currentDay())); // one per day: the day she is on (test builds open more chapters)
 export const happy = () => state.treatDay === today(); // got a treat this evening → wags all evening
 
 // once per evening: "Fluffy has learned a new trick!"
@@ -67,9 +67,9 @@ export async function dogMenu(scene) {
 async function trickMenu(scene) {
   const n = tricksKnown();
   const known = TRICKS.slice(0, n).map((t, i) => ({ ...t, i }));
-  const shown = known.slice(-4).reverse(); // the newest four (+ a random one when there are more)
+  const shown = known.slice().reverse(); // every trick learned so far (one new per evening), newest first
   const opts = shown.map((t) => (t.i === n - 1 ? `${t.name} <span style="color:#ffd84a">(ny!)</span>` : t.name));
-  if (n > 4) opts.push('Overrask mig 🎲');
+  if (n > 1) opts.push('Overrask mig 🎲');
   const c = await ui.choose(null, `Hvilket trick? ${D()} kan ${n} ${n === 1 ? 'trick' : 'tricks'}.`, opts);
   const t = c < shown.length ? shown[c] : known[Math.floor(Math.random() * known.length)];
   await doTrick(scene, t);
