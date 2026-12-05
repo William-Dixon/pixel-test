@@ -63,6 +63,9 @@ export class Place extends WorldScene {
     const sp = area.spawn[data.at || 'start'] || Object.values(area.spawn)[0];
     this.addPlayer(sp.x, sp.y, sp.dir);
     this.lastSafe = { x: this.player.x, y: this.player.y };
+    // someone tagging along (day 4: Kasper, from Rigspolitiet to Nørrebro St.)
+    this.companion = null;
+    for (const c of Object.values(CONTENT)) c.companion?.(this);
 
     // station name plates on the walls
     for (const s of area.signs || []) this.add.image(s.x * TS, s.y * TS, signTexture(this, s.text, s.kind)).setDepth(2);
@@ -226,7 +229,8 @@ export class Place extends WorldScene {
     const obj = this.area.objects.find((o) => o.id === it.id);
     if (obj?.travel) { await this.travel(); return; }
     let handled = false;
-    if (this.placeId === 'rigspolitiet') handled = await hq.interact(it.id, { day: this.day, area: this.areaId });
+    if (this.companion && it.id === this.companion.id) { await this.companion.talk(); handled = true; }
+    if (!handled && this.placeId === 'rigspolitiet') handled = await hq.interact(it.id, { day: this.day, area: this.areaId });
     if (!handled && this.content) handled = (await this.content.interact(it.id, { startLevel: () => this.runLevel(), area: this.areaId, scene: this })) !== false;
     if (!handled) {
       const o = this.area.objects.find((x) => x.id === it.id && x.say);

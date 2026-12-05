@@ -16,7 +16,7 @@ const N = () => state.name || 'kriminalassistent';
 export const ORDERS = {
   maagevej: 'Tag ud i Majas lejlighed på Mågevej. Folk efterlader altid spor derhjemme.',
   taget: 'Festen på taget. Sofie har samlet gæsterne. Find ud af, hvem der stod hvor.',
-  norrebro: 'Kasper venter i kontrolrummet på Nørrebro St. Overvågningen lyver ikke – men den kan være svær at læse.',
+  norrebro: 'Kasper fra IT tager med dig til Nørrebro St. Han sidder ved sin plads – uden vindue. Overvågningen lyver ikke – men den kan være svær at læse.',
   riget: 'Kæresten, Emil, siger, han var på arbejde. Tjek det på Rigshospitalet.',
   arena: 'Sofie var til koncert i Royal Arena dagen efter. Jeg vil vide, hvorfor hun gik tidligt.',
   laerkevej: 'Hassan har fundet et kælderrum på Lærkevej. Tag derud.',

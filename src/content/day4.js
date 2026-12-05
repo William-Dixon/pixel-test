@@ -4,7 +4,8 @@
 // Level: watch the clips → put the frame back together (4×4 sliding puzzle) → write the report.
 // The car is Henrik's: a grey Volvo estate, plate CX 47 318 (only "C? 4? ?18" can be read here; day 22 completes it).
 import { ui } from '../ui.js';
-import { state, flag, setFlag, save } from '../state.js';
+import { state, flag, setFlag, save, currentDay } from '../state.js';
+import { unlockedDays } from '../time.js';
 
 const N = () => state.name || 'kriminalassistent';
 const KASPER = 'Kasper';
@@ -12,9 +13,58 @@ const VAGT = 'Rasmus (metrovagt)';
 
 export const NPCS = {
   outside: [{ id: 'vagt', name: VAGT, x: 15, y: 3, dir: 'left' }],
-  inside: [{ id: 'kasper', name: KASPER, x: 5, y: 4, dir: 'down' }],
+  // Kasper sits in the control room – unless he's walking in with you right now (see companion() below)
+  get inside() { return flag('d4_follow') && !flag('d4_here') ? [] : [{ id: 'kasper', name: KASPER, x: 5, y: 4, dir: 'down' }]; },
 };
-export const ALL_FLAGS = ['d4_kasper', 'd4_vagt', 'd4_code', 'd4_henrik'];
+export const ALL_FLAGS = ['d4_kasper', 'd4_vagt', 'd4_code', 'd4_henrik', 'd4_follow', 'd4_here'];
+
+// ---------- ✏️ KASPER COMES ALONG ----------
+// On day 4 Kasper (at his desk at Rigspolitiet, the one from day 1) Talk to him and he follows you
+// (out of the building, down into the metro, on the train, out at Nørrebro St.) until you
+// reach the control room, where he walks over to his screens. Place.js calls companion()
+// every time a place/area opens. Flags: d4_follow (he's coming), d4_here (he's arrived).
+const kasperNight = () => !state.solved[4] && !!state.solved[3] && currentDay() >= 4 && unlockedDays() >= 4;
+const DESK_SPOT = [4, 4]; // his desk at Rigspolitiet (day 1 puts him there too)
+const ON_THE_WAY = [
+  'Nørrebro St. Metroen fra Polititorvet, mod Vanløse. Syv minutter.',
+  'Jeg har aldrig været med ude i marken før. Er det altid så vådt?',
+  'Jeg har tre harddiske, to laptops og en loddekolbe med. Man ved aldrig.',
+  'Krogh sagde, jeg skulle "holde mig i baggrunden". Jeg er rigtig god til baggrunden.',
+];
+let wayI = 0;
+export function companion(scene) {
+  if (!kasperNight() || flag('d4_here') || scene.placeId === 'hjem') return;
+  const p = scene.player;
+  if (!flag('d4_follow')) { // waiting at your desk
+    if (scene.placeId !== 'rigspolitiet' || scene.areaId !== 'inside') return;
+    if (!scene.npc('kasper')) scene.addNpc('kasper', DESK_SPOT[0], DESK_SPOT[1], 'right', 'kasper', KASPER);
+    scene.companion = { id: 'kasper', talk: async () => {
+      await ui.talk([
+        [KASPER, `${N()}! Der er du. Krogh siger, jeg skal med dig ud i marken. Mig! Ud i marken!`, 'kasper'],
+        [KASPER, 'Nørrebro St. Metroselskabet har givet os overvågningen fra mandag nat – men den ligger i deres kontrolrum.', 'kasper'],
+        [KASPER, 'Jeg har laptoppen og alle kablerne. Gå du bare forrest – jeg følger efter.', 'kasper'],
+      ]);
+      setFlag('d4_follow'); scene.npcFollow('kasper');
+      scene.companion.talk = onTheWay;
+      ui.toast('Kasper følger med dig. Tag metroen fra Polititorvet til Nørrebro St.', 5000);
+    } };
+    return;
+  }
+  // following: he turns up right behind you
+  const back = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[p.dir] || [0, 1];
+  scene.addNpc('kasper', Math.floor(p.x / 16) + back[0], Math.floor(p.y / 16) + back[1], p.dir, 'kasper', KASPER);
+  const k = scene.npc('kasper'); if (k) k.setPosition(p.x + back[0] * 14, p.y + back[1] * 14);
+  if (scene.placeId === 'norrebro' && scene.areaId === 'inside') { // the control room: he goes to his screens
+    setFlag('d4_here');
+    scene.npcGoTo('kasper', 5, 4, 0, () => { const n = scene.npc('kasper'); if (n) { n.dir = 'down'; scene.npcStand(n); } });
+    return; // from here on day 4's own script talks for him
+  }
+  scene.npcFollow('kasper');
+  scene.companion = { id: 'kasper', talk: onTheWay };
+}
+async function onTheWay() {
+  await ui.say(KASPER, ON_THE_WAY[wayI++ % ON_THE_WAY.length], 'kasper');
+}
 
 // ---------- CCTV pictures (inline SVG; T() writes pixel-font text) ----------
 const T = (x, y, size, fill, text, extra = '') => `<text x="${x}" y="${y}" font-family="VT323, monospace" font-size="${size}" fill="${fill}" ${extra}>${text}</text>`;
@@ -72,7 +122,8 @@ export const PICS = { clip1: CLIP1, clip2: CLIP2, frame: FRAME };
 
 async function kasperIntro() {
   await ui.talk([
-    [KASPER, `${N()}! Kasper – fra kontoret, du ved, ham uden vinduesplads. Krogh sendte mig herud med de tekniske ting.`, 'kasper'],
+    flag('d4_follow') ? [KASPER, 'Så er vi her. Kontrolrummet. Lad mig lige få det hele koblet til.', 'kasper']
+      : [KASPER, `${N()}! Kasper – fra kontoret, du ved, ham uden vinduesplads. Krogh sendte mig herud med de tekniske ting.`, 'kasper'],
     [KASPER, 'Metroselskabet har givet os optagelserne fra mandag nat. Tre kameraer: perronen, rulletrappen og gaden under banen.', 'kasper'],
     [KASPER, 'Problemet: Jeg kan ikke komme ind i arkivet. Vagten har koden, men han er gået ud for at ryge. Kan du hente den?', 'kasper'],
   ]);
