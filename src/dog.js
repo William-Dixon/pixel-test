@@ -87,7 +87,12 @@ export async function doTrick(scene, t) {
     sit: () => tw({ scaleY: 0.85, duration: 180, yoyo: true, hold: 500 }),
     down: () => tw({ scaleY: 0.7, duration: 220, yoyo: true, hold: 800 }),
     paw: async () => { heart(); await tw({ angle: -18, duration: 160, yoyo: true, hold: 400 }); },
-    spin: () => tw({ angle: 360, duration: 650 }),
+    // turns around on the spot: faces down → right → up → left, twice (roll is the one that rotates)
+    spin: async () => {
+      const hop = tw({ y: y0 - 2, duration: 180, yoyo: true, repeat: 3 });
+      for (const f of [0, 6, 9, 3, 0, 6, 9, 3, 0]) { d.setFrame(f); await new Promise((r) => scene.time.delayedCall(85, r)); }
+      await hop;
+    },
     roll: async () => { await Promise.all([tw({ angle: 360, duration: 700 }), tw({ y: y0 - 4, duration: 350, yoyo: true })]); heart(); },
     dead: () => tw({ angle: 90, duration: 180, yoyo: true, hold: 1300 }),
     jump: () => tw({ y: y0 - 11, duration: 190, yoyo: true, repeat: 1, ease: 'Sine.out' }),

@@ -244,8 +244,8 @@ const FONT = {
   Y: ['101', '101', '010', '010', '010'], Z: ['111', '001', '010', '100', '111'], Æ: ['01111', '10100', '11110', '10100', '10111'], Ø: ['0111', '1011', '1101', '1101', '1110'],
   Å: ['010', '000', '010', '101', '111', '101', '101'], '.': ['0', '0', '0', '0', '1'], ' ': ['00', '00', '00', '00', '00'], '-': ['000', '000', '111', '000', '000'],
 };
-function textWidth(t) { return [...t].reduce((w, ch) => w + (FONT[ch] || FONT[' '])[0].length + 1, -1); }
-function drawText(ctx, t, x, y, col) {
+export function textWidth(t) { return [...t].reduce((w, ch) => w + (FONT[ch] || FONT[' '])[0].length + 1, -1); }
+export function drawText(ctx, t, x, y, col) {
   for (const ch of t) {
     const g = FONT[ch] || FONT[' '], dy = g.length > 5 ? -2 : 0;
     g.forEach((row, yy) => [...row].forEach((b, xx) => { if (b === '1') R(ctx, x + xx, y + yy + dy, 1, 1, col); }));
@@ -280,6 +280,17 @@ export function trainTextures(scene) {
     for (let i = 0; i < 2; i++) { const x = i * 64; R(g, x + 2, 1, 60, 12, '#e9ecef'); R(g, x + 2, 1, 60, 1, '#ffffff'); R(g, x + 2, 8, 60, 4, '#c0302a'); R(g, x + 6, 3, 52, 4, '#1b2a3e'); for (let k = 0; k < 7; k++) R(g, x + 12 + k * 7, 3, 1, 4, '#9aa0aa'); R(g, x + 2, 12, 60, 1, '#33363e'); }
     R(g, 0, 3, 3, 9, '#1b1d24'); R(g, 125, 3, 3, 9, '#1b1d24'); R(g, 0, 9, 1, 2, '#ffe7a0'); R(g, 127, 9, 1, 2, '#c0453f');
   });
+}
+
+// arena seating: two rows of heads per tile (colourful jackets), two variants so it doesn't look tiled
+function seats(c, v) {
+  R(c, 0, 0, 16, 16, '#241c2e'); R(c, 0, 7, 16, 1, '#17121f'); R(c, 0, 15, 16, 1, '#17121f');
+  const cols = ['#c0453f', '#5fa3c9', '#f2c76b', '#e9ecef', '#7a4a9a', '#3f8a4a', '#e78ab0', '#2b3d5c'];
+  const hair = ['#2a1a10', '#e0c070', '#141414', '#8a5a32', '#a8462a'];
+  for (let row = 0; row < 2; row++) for (let i = 0; i < 4; i++) {
+    const k = (i * 3 + row * 5 + v * 7) % 8, x = 1 + i * 4 + ((row + v) % 2), y = row * 8;
+    R(c, x, y + 4, 3, 3, cols[k]); R(c, x, y + 1, 3, 3, hair[(k + v) % 5]); if ((i + row + v) % 3 === 0) R(c, x + 1, y, 1, 1, '#f0c6a0');
+  }
 }
 
 const TILE_DEFS = [
@@ -503,6 +514,38 @@ const TILE_DEFS = [
 
   // ================= Transit: metro stations, train stations, Hovedbanegården =================
   ...transitTiles(),
+  // ---------- Royal Arena: the queue outside and the concert hall (concert.js) ----------
+  ['ROPE', (c) => { cobble(c); R(c, 0, 6, 16, 2, '#a8232f'); R(c, 0, 8, 16, 1, '#6e1820'); R(c, 1, 4, 3, 11, '#c9a25a'); R(c, 1, 4, 3, 1, '#f2d98c'); R(c, 0, 14, 5, 2, '#8a6a3a'); R(c, 12, 4, 3, 11, '#c9a25a'); R(c, 12, 4, 3, 1, '#f2d98c'); R(c, 11, 14, 5, 2, '#8a6a3a'); }],
+  ['POSTER2', (c) => { R(c, 0, 0, 16, 16, '#545a68'); R(c, 0, 8, 16, 1, '#474c58'); R(c, 7, 12, 2, 4, '#1e2128'); R(c, 2, 0, 12, 13, '#1b1d24');
+    R(c, 3, 1, 10, 11, '#0a1a4a'); R(c, 3, 7, 10, 5, '#2a6ac9'); R(c, 6, 3, 4, 4, '#5fd0ff'); R(c, 7, 2, 2, 1, '#cfe6ff'); R(c, 4, 9, 8, 1, '#f1ead2'); R(c, 5, 11, 6, 1, '#ffd98a'); }],
+  ['HALLDOOR', (c) => { R(c, 0, 0, 16, 16, '#3a2a1e'); R(c, 1, 1, 14, 15, '#120c1c'); R(c, 1, 1, 14, 2, '#7a3a9a'); R(c, 3, 5, 10, 11, '#2a1238'); R(c, 7, 5, 2, 11, '#120c1c'); R(c, 1, 14, 14, 2, '#c0407a55'); }],
+  ['HALLFLOOR', (c) => { R(c, 0, 0, 16, 16, '#1d1a26'); speckle(c, ['#24202f', '#17141f', '#2a2436'], 16, 91); }],
+  ['HALLWALL', (c) => { R(c, 0, 0, 16, 16, '#13111b'); for (let x = 1; x < 16; x += 5) R(c, x, 0, 3, 16, '#1b1826'); R(c, 0, 15, 16, 1, '#0b0a10'); }],
+  ['SEATS_A', (c) => seats(c, 0)],
+  ['SEATS_B', (c) => seats(c, 1)],
+  ['STAGE', (c) => { R(c, 0, 0, 16, 16, '#101016'); for (let y = 3; y < 16; y += 4) R(c, 0, y, 16, 1, '#17171f'); R(c, 6, 0, 1, 3, '#17171f'); R(c, 12, 4, 1, 3, '#17171f'); R(c, 3, 8, 1, 3, '#17171f'); }],
+  ['STAGE_EDGE', (c) => { R(c, 0, 0, 16, 7, '#101016'); R(c, 0, 7, 16, 9, '#07070b'); R(c, 0, 7, 16, 1, '#3a3a48'); for (let x = 1; x < 16; x += 4) R(c, x, 11, 2, 2, ['#ff4fa3', '#ffb347', '#4fd9ff', '#b36bff'][(x >> 2) % 4]); }],
+  ['LEDWALL', (c) => { R(c, 0, 0, 16, 16, '#05060a'); for (let y = 1; y < 16; y += 2) for (let x = 1; x < 16; x += 2) R(c, x, y, 1, 1, '#0e1220'); }],
+  ['SPEAKER', (c) => { R(c, 0, 0, 16, 16, '#0b0b10'); R(c, 1, 1, 14, 14, '#16161d'); R(c, 4, 3, 8, 8, '#060608'); R(c, 6, 5, 4, 4, '#22222c'); R(c, 7, 6, 2, 2, '#3a3a48'); R(c, 6, 12, 4, 2, '#060608'); }],
+  ['PIT', (c) => { R(c, 0, 0, 16, 16, '#141219'); R(c, 0, 0, 16, 1, '#0c0b10'); }],
+  ['BARRIER', (c) => { R(c, 0, 0, 16, 16, '#1d1a26'); R(c, 0, 3, 16, 3, '#8c919c'); R(c, 0, 3, 16, 1, '#c9cdd3'); R(c, 0, 9, 16, 1, '#6a6f7a'); for (let x = 2; x < 16; x += 4) R(c, x, 6, 1, 6, '#6a6f7a'); R(c, 0, 12, 16, 2, '#4a4f5a'); R(c, 0, 14, 16, 2, '#00000055'); }],
+  ['FOH', (c) => { R(c, 0, 0, 16, 16, '#1d1a26'); R(c, 0, 2, 16, 12, '#2a2a33'); R(c, 0, 2, 16, 1, '#4a4a58'); for (let x = 1; x < 16; x += 2) { R(c, x, 5, 1, 6, '#101016'); R(c, x, 6 + ((x * 5) % 4), 1, 2, '#c9cdd3'); R(c, x, 4, 1, 1, x % 3 ? '#4fd96a' : '#ff4f4f'); } R(c, 0, 14, 16, 2, '#00000055'); }],
+  // the stands: tiered seat rows (fans sit on them, concert.js), stairs and the walkway along the top
+  ['SEAT_L', (c) => { R(c, 0, 0, 16, 16, '#2a2233'); R(c, 0, 0, 1, 16, '#3a3044'); R(c, 15, 0, 1, 16, '#17121f'); R(c, 2, 2, 3, 12, '#5a2f3a'); R(c, 2, 2, 1, 12, '#7a3f4a'); R(c, 5, 4, 6, 8, '#4a2530'); R(c, 5, 4, 6, 1, '#6a3540'); }],
+  ['SEAT_R', (c) => { R(c, 0, 0, 16, 16, '#2a2233'); R(c, 15, 0, 1, 16, '#3a3044'); R(c, 0, 0, 1, 16, '#17121f'); R(c, 11, 2, 3, 12, '#5a2f3a'); R(c, 13, 2, 1, 12, '#7a3f4a'); R(c, 5, 4, 6, 8, '#4a2530'); R(c, 5, 4, 6, 1, '#6a3540'); }],
+  ['STAIRS_L', (c) => { R(c, 0, 0, 16, 16, '#3a3546'); for (let x = 0; x < 16; x += 4) { R(c, x, 0, 1, 16, '#4c465a'); R(c, x + 3, 0, 1, 16, '#24202e'); } R(c, 0, 0, 16, 1, '#8c919c'); R(c, 0, 15, 16, 1, '#8c919c'); for (let x = 2; x < 16; x += 4) R(c, x, 7, 1, 2, '#f2d13a88'); }],
+  ['STAIRS_R', (c) => { R(c, 0, 0, 16, 16, '#3a3546'); for (let x = 0; x < 16; x += 4) { R(c, x + 3, 0, 1, 16, '#4c465a'); R(c, x, 0, 1, 16, '#24202e'); } R(c, 0, 0, 16, 1, '#8c919c'); R(c, 0, 15, 16, 1, '#8c919c'); for (let x = 1; x < 16; x += 4) R(c, x, 7, 1, 2, '#f2d13a88'); }],
+  ['GANGWAY', (c) => { R(c, 0, 0, 16, 16, '#2e2a38'); speckle(c, ['#353042', '#27232f'], 10, 93); R(c, 0, 0, 16, 1, '#24202e'); }],
+  ['GATE', (c) => { R(c, 0, 0, 16, 16, '#1d1a26'); R(c, 0, 3, 16, 3, '#c9a82e'); R(c, 0, 3, 16, 1, '#f2d13a'); R(c, 0, 9, 16, 1, '#a88a26'); R(c, 1, 6, 1, 6, '#a88a26'); R(c, 14, 6, 1, 6, '#a88a26'); R(c, 6, 4, 4, 1, '#c0302a'); R(c, 0, 12, 16, 2, '#4a4f5a'); R(c, 0, 14, 16, 2, '#00000055'); }],
+  ['GATE_OPEN', (c) => { R(c, 0, 0, 16, 16, '#1d1a26'); R(c, 0, 3, 2, 10, '#c9a82e'); R(c, 0, 3, 2, 1, '#f2d13a'); R(c, 0, 12, 16, 1, '#4a4f5a'); }],
+  ['BACKSTAGE', (c) => { R(c, 0, 0, 16, 16, '#0b0a10'); R(c, 1, 0, 14, 16, '#3a1018'); for (let x = 2; x < 15; x += 3) R(c, x, 0, 1, 16, '#2a0a10'); R(c, 3, 2, 10, 4, '#e9e3d0'); R(c, 4, 3, 8, 2, '#c0302a'); }],
+  // backstage (behind the curtain at the top of the right walkway)
+  ['MIRROR', (c) => { R(c, 0, 0, 16, 16, '#13111b'); R(c, 2, 2, 12, 11, '#f2d98c'); R(c, 3, 3, 10, 9, '#8fa8c0'); R(c, 4, 4, 3, 5, '#b8cce0'); for (const [x, y] of [[2, 2], [7, 2], [13, 2], [2, 7], [13, 7], [2, 12], [7, 12], [13, 12]]) R(c, x, y, 1, 1, '#fffbe0'); R(c, 0, 14, 16, 2, '#2c2c33'); }],
+  ['DOCK', (c) => { R(c, 0, 0, 16, 16, '#5a5f6a'); for (let y = 1; y < 15; y += 2) R(c, 1, y, 14, 1, '#6e737e'); R(c, 0, 0, 16, 1, '#f2d13a'); R(c, 0, 15, 16, 1, '#2a2a35'); R(c, 6, 11, 4, 2, '#2a2a35'); }],
+  ['CATER', (c) => { R(c, 0, 0, 16, 16, '#4b4f59'); R(c, 0, 3, 16, 10, '#e9e3d0'); R(c, 0, 12, 16, 2, '#00000044'); R(c, 2, 5, 3, 3, '#c0453f'); R(c, 6, 4, 2, 5, '#5fa3c9'); R(c, 9, 4, 2, 5, '#5fa3c9'); R(c, 12, 6, 3, 3, '#7a9a3a'); R(c, 3, 9, 8, 2, '#c99a3a'); }],
+  ['RIG', (c) => { R(c, 0, 0, 16, 16, '#0b0a10'); R(c, 0, 9, 16, 1, '#4a4f5a'); R(c, 0, 14, 16, 1, '#4a4f5a'); for (let x = 0; x < 16; x += 4) { R(c, x, 9, 1, 6, '#3a3f4a'); R(c, x + 1, 10, 1, 1, '#3a3f4a'); R(c, x + 2, 12, 1, 1, '#3a3f4a'); } }],
+  ['RIG_LAMPS', (c) => { R(c, 0, 0, 16, 16, '#0b0a10'); R(c, 0, 1, 16, 2, '#4a4f5a'); R(c, 0, 1, 16, 1, '#6a6f7a'); for (const x of [2, 9]) { R(c, x + 1, 3, 1, 2, '#3a3f4a'); R(c, x, 5, 4, 4, '#1b1d24'); R(c, x + 1, 9, 2, 1, '#ffe7a0'); } }],
+  ['HEXIT', (c) => { R(c, 0, 0, 16, 16, '#1d1a26'); R(c, 1, 3, 14, 10, '#2a1a2a'); R(c, 2, 4, 12, 8, '#4a2a3a'); R(c, 5, 6, 6, 3, '#4fd96a'); }],
 
   // ---------- the player's flat (prologue) ----------
   ['F_TABLE_PHONE', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 0, 13, 16, 2, '#00000044'); R(c, 0, 3, 16, 9, '#8d6542'); R(c, 0, 3, 16, 1, '#a07650'); R(c, 1, 12, 2, 3, '#5a3e2a'); R(c, 13, 12, 2, 3, '#5a3e2a');
@@ -591,6 +634,7 @@ export const SOLID = [
   'BRIDGE', 'PILLAR', 'STOG', 'KIOSK_L', 'KIOSK_R', 'BUSSTOP', 'MONWALL',
   'HSIGN_L', 'HSIGN_R', 'AMB_L', 'AMB_R', 'HWALL', 'HWINDOW', 'CARDREADER', 'HBED_T', 'HBED_B', 'CURTAIN', 'VEND', 'HDESK',
   'ARENA', 'ARENA_LIT', 'POSTER', 'GARDEROBE', 'MERCH', 'FOYERWALL',
+  'ROPE', 'POSTER2', 'HALLWALL', 'SEATS_A', 'SEATS_B', 'STAGE', 'STAGE_EDGE', 'LEDWALL', 'SPEAKER', 'BARRIER', 'FOH', 'RIG', 'RIG_LAMPS', 'SEAT_L', 'SEAT_R', 'GATE', 'MIRROR', 'DOCK', 'CATER',
   'CWALL', 'FOAM', 'RWALL', 'RWALL_X', 'BOXES', 'KDESK', 'KSOFA',
   'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_STABLE_L', 'F_STABLE_R', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
   ...TRANSIT_SOLID,
@@ -675,6 +719,28 @@ export const PEOPLE = {
   redder: { skin: '#b07a52', hair: '#141010', top: '#3f8a4a', topDark: '#30703a', bottom: '#2a2a35', accent: '#f2d13a' },
   alma: { skin: '#f8e0cc', hair: '#e0b050', top: '#e78ab0', topDark: '#c96f94', bottom: '#e9ecef', long: true },
   student: { skin: '#f0d0b4', hair: '#c4782e', top: '#4a6a3a', topDark: '#3a552e', bottom: '#3a4f7a', glasses: true },
+  // Royal Arena (concert.js): the bouncers, the sound engineer, the pit guard, the bartender, the band
+  // ✏️ Asta, the singer in Blå Time
+  dormand: { skin: '#a8714e', hair: '#141414', top: '#16171c', topDark: '#0e0f12', bottom: '#16171c', accent: '#f2d13a' },
+  dormand2: { skin: '#f0d0b4', hair: '#c9a070', top: '#16171c', topDark: '#0e0f12', bottom: '#16171c', accent: '#f2d13a' },
+  lydmand: { skin: '#e3b48f', hair: '#6b4a2e', top: '#2c2c33', topDark: '#1b1d24', bottom: '#3a4f7a', glasses: true },
+  pitvagt: { skin: '#c99872', hair: '#3a2a1e', top: '#f2d13a', topDark: '#c9a82e', bottom: '#16171c' },
+  // ✏️ day 6, the group in the foyer (colours are guesses – change hair/clothes to match the real people)
+  anton: { skin: '#f6d2b4', hair: '#c9a070', top: '#3f8a4a', topDark: '#326e3b', bottom: '#3a4f7a', accent: '#4fa3ff' },
+  alberte: { skin: '#f6d2b4', hair: '#e0c070', top: '#e78ab0', topDark: '#c96f94', bottom: '#2a2a35', long: true },
+  tommy: { skin: '#e9c09b', hair: '#6b4a2e', top: '#2b3d5c', topDark: '#22314a', bottom: '#2a2a35' },
+  ea: { skin: '#f0c6a0', hair: '#8a5a32', top: '#c99a3a', topDark: '#a87e2e', bottom: '#2a2a35', long: true },
+  nanni: { skin: '#f6d2b4', hair: '#6b4a2e', top: '#5f8a63', topDark: '#4a6e4d', bottom: '#3a4f7a' }, // short brown hair
+  pia: { skin: '#f0c6a0', hair: '#e0c070', top: '#8a3340', topDark: '#6d2832', bottom: '#2a2a35', long: true, accent: '#e9ecef', glasses: true },
+  // the lost-friend quest in the crowd: Freja looks for Nanna (pink wig, yellow jacket, white trousers, arms in the air)
+  freja: { skin: '#e3b48f', hair: '#2a1a10', top: '#7a4a9a', topDark: '#5f3a78', bottom: '#3a4f7a', long: true, accent: '#ff4fa3' },
+  nanna: { skin: '#f6d2b4', hair: '#ff8fc8', top: '#f2c76b', topDark: '#d9a83e', bottom: '#e9ecef', long: true },
+  bartender: { skin: '#f8e0cc', hair: '#7a4a9a', top: '#16171c', topDark: '#0e0f12', bottom: '#16171c', long: true, accent: '#c0407a' },
+  asta: { skin: '#f0c6a0', hair: '#5fa3c9', top: '#1b2a4a', topDark: '#13203a', bottom: '#e9ecef', long: true, accent: '#cfe6ff' },
+  guitar: { skin: '#f0c6a0', hair: '#141414', top: '#8a3340', topDark: '#6d2832', bottom: '#16171c' },
+  bass: { skin: '#a8714e', hair: '#e9ecef', top: '#2b3d5c', topDark: '#22314a', bottom: '#16171c', long: true },
+  drums: { skin: '#e9c09b', hair: '#c4782e', top: '#16171c', topDark: '#0e0f12', bottom: '#16171c' },
+  keys: { skin: '#6e4a32', hair: '#141414', top: '#5f8a63', topDark: '#4a6e4d', bottom: '#16171c', long: true },
 };
 
 const DIRS = ['down', 'left', 'right', 'up'];
@@ -725,6 +791,79 @@ export function refreshPlayer(scene) {
   const ctx = tex.context; ctx.clearRect(0, 0, TS * 12, TS); // redraw in place, so sprites on screen just update
   DIRS.forEach((dir, di) => [0, 1, 2].forEach((st) => drawPerson(ctx, (di * 3 + st) * TS, dir, st, PEOPLE.player)));
   tex.refresh();
+}
+
+// ---------- the concert crowd (concert.js) ----------
+// one dancing fan: 14 frames (see crowdTextures). Also used for named people in the crowd (concert.js: Nanna and the look-alikes)
+export function makeFan(scene, key, pal) {
+  if (scene.textures.exists(key)) return;
+  const cc = document.createElement('canvas'); cc.width = TS * 14; cc.height = TS;
+  const ctx = cc.getContext('2d');
+  DIRS.forEach((dir, di) => [0, 1, 2].forEach((st) => drawPerson(ctx, (di * 3 + st) * TS, dir, st, pal)));
+  for (const [f, both] of [[12, true], [13, false]]) {
+    const ox = f * TS;
+    drawPerson(ctx, ox, 'up', 0, pal);
+    ctx.clearRect(ox + 3, 8, 1, 5); if (both) ctx.clearRect(ox + 12, 8, 1, 5);
+    R(ctx, ox + 3, 3, 1, 5, pal.top); R(ctx, ox + 3, 1, 1, 2, pal.skin);
+    if (both) { R(ctx, ox + 12, 3, 1, 5, pal.top); R(ctx, ox + 12, 1, 1, 2, pal.skin); }
+  }
+  const tex = scene.textures.addCanvas(key, cc);
+  for (let k = 0; k < 14; k++) tex.add(k, 0, k * TS, 0, TS, TS);
+  DIRS.forEach((dir, di) => {
+    if (!scene.anims.exists(`${key}-${dir}`)) scene.anims.create({ key: `${key}-${dir}`, frames: [1, 0, 2, 0].map((f) => ({ key, frame: di * 3 + f })), frameRate: 8, repeat: -1 });
+  });
+}
+
+
+// FAN_COUNT palettes, 14 frames each: the usual 12, plus 12 = from behind with both arms up, 13 = one arm up
+export const FAN_COUNT = 14;
+export function crowdTextures(scene) {
+  if (scene.textures.exists('fan0')) return;
+  const rand = rng(4711), pick = (a) => a[Math.floor(rand() * a.length)];
+  const skins = ['#f6d2b4', '#f0c6a0', '#d9a07a', '#a8714e', '#6e4a32', '#f8e0cc', '#e3b48f'];
+  const hairs = ['#2a1a10', '#141414', '#8a5a32', '#e0c070', '#a8462a', '#b8b8c0', '#ff8fc8', '#7a4a9a', '#4fd9ff', '#e9ecef'];
+  const tops = ['#c0453f', '#5fa3c9', '#f2c76b', '#e9ecef', '#7a4a9a', '#3f8a4a', '#e78ab0', '#16171c', '#ff4fa3', '#4fd9ff', '#c99a3a', '#2b3d5c'];
+  const bottoms = ['#2a2a35', '#3a4f7a', '#16171c', '#a89878', '#e9ecef'];
+  for (let i = 0; i < FAN_COUNT; i++) {
+    let top = pick(tops);
+    const hair0 = pick(hairs);
+    if (hair0 === '#ff8fc8' && top === '#f2c76b') top = '#5fa3c9'; // pink hair + yellow top is Nanna's look (concert.js)
+    const pal = { skin: pick(skins), hair: hair0, top, topDark: darken(top), bottom: pick(bottoms), long: rand() < 0.55, glasses: rand() < 0.15, accent: rand() < 0.3 ? pick(['#ff4fa3', '#f2d13a', '#4fd9ff', '#ffffff']) : undefined };
+    makeFan(scene, `fan${i}`, pal);
+  }
+  // stage props
+  const small = (key, w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); scene.textures.addCanvas(key, c); };
+  small('drumkit', 30, 18, (c) => {
+    R(c, 0, 12, 30, 6, '#0b0b10'); R(c, 1, 11, 28, 1, '#3a3a48');
+    R(c, 10, 6, 10, 10, '#c9cdd3'); R(c, 11, 7, 8, 8, '#8a3340'); R(c, 13, 9, 4, 4, '#f1ead2'); // bass drum
+    R(c, 3, 8, 6, 4, '#c9cdd3'); R(c, 4, 9, 4, 2, '#8a3340'); R(c, 21, 8, 6, 4, '#c9cdd3'); R(c, 22, 9, 4, 2, '#8a3340'); // toms
+    R(c, 0, 2, 8, 1, '#f2c76b'); R(c, 3, 3, 1, 9, '#6a6f7a'); R(c, 22, 1, 8, 1, '#f2c76b'); R(c, 26, 2, 1, 10, '#6a6f7a'); // cymbals
+  });
+  small('keyboard', 20, 10, (c) => { R(c, 1, 3, 18, 4, '#16161d'); R(c, 2, 4, 16, 2, '#e9ecef'); for (let x = 3; x < 18; x += 2) R(c, x, 4, 1, 1, '#16161d'); R(c, 3, 7, 1, 3, '#6a6f7a'); R(c, 16, 7, 1, 3, '#6a6f7a'); R(c, 15, 3, 2, 1, '#ff4f4f'); });
+  small('mic', 3, 12, (c) => { R(c, 0, 0, 3, 3, '#c9cdd3'); R(c, 1, 3, 1, 9, '#6a6f7a'); });
+  small('beam', 40, 240, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(0.5, 'rgba(255,255,255,0.28)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(18, 0); c.lineTo(22, 0); c.lineTo(40, 240); c.lineTo(0, 240); c.closePath(); c.fill();
+  });
+}
+
+// the big LED screen behind the stage: a few pictures it cycles through (w x h in pixels)
+export function ledTextures(scene, w, h) {
+  if (scene.textures.exists('led0')) return 4;
+  const big = (ctx, text, cx, y, scale, col) => {
+    const tw = textWidth(text), t = document.createElement('canvas'); t.width = tw; t.height = 7;
+    drawText(t.getContext('2d'), text, 0, 2, col);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(t, Math.round(cx - (tw * scale) / 2), y - 2 * scale, tw * scale, 7 * scale);
+  };
+  const grid = (ctx) => { for (let y = 0; y < h; y += 2) R(ctx, 0, y, w, 1, '#00000044'); for (let x = 0; x < w; x += 2) R(ctx, x, 0, 1, h, '#00000033'); };
+  const frames = [
+    (c) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0a1a4a'); g.addColorStop(0.5, '#2a6ac9'); g.addColorStop(1, '#5fd0ff'); c.fillStyle = g; c.fillRect(0, 0, w, h); big(c, 'BLÅ TIME', w / 2, 6, 4, '#ffffff'); },
+    (c) => { R(c, 0, 0, w, h, '#1a0a2a'); for (let y = 0; y < h; y += 3) R(c, 0, y, w, 2, y < h / 2 ? '#ff7a3a' : '#c0407a'); c.fillStyle = '#ffd24a'; c.beginPath(); c.arc(w / 2, h * 0.7, h * 0.55, 0, Math.PI * 2); c.fill(); for (let y = Math.round(h * 0.6); y < h; y += 4) R(c, 0, y, w, 1, '#1a0a2a'); },
+    (c) => { R(c, 0, 0, w, h, '#05101a'); for (let x = 2; x < w; x += 6) { const bh = 4 + Math.round(Math.abs(Math.sin(x * 0.11) * Math.cos(x * 0.037)) * (h - 6)); R(c, x, h - bh, 4, bh, x % 12 ? '#4fd9ff' : '#b36bff'); } },
+    (c) => { R(c, 0, 0, w, h, '#2a0614'); for (let x = 6; x < w; x += 22) { R(c, x, 8, 3, 2, '#ff4f6f'); R(c, x + 4, 8, 3, 2, '#ff4f6f'); R(c, x - 1, 10, 9, 3, '#ff4f6f'); R(c, x + 1, 13, 5, 2, '#ff4f6f'); R(c, x + 3, 15, 1, 1, '#ff4f6f'); } big(c, 'KØBENHAVN', w / 2, h - 9, 2, '#ffe7f0'); },
+  ];
+  frames.forEach((fn, i) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d'); fn(ctx); grid(ctx); scene.textures.addCanvas(`led${i}`, c); });
+  return frames.length;
 }
 
 // ---------- the player's dog (chosen in the character creator) ----------

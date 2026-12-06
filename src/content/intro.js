@@ -73,7 +73,7 @@ export const NPCS = {
     return [
       { id: 'william_home', name: ME, x: SOFA.x, y: SOFA.y, dir: 'up' },
       // friends who were invited over this evening are still here if she pops out and comes back
-      ...FRIENDS.filter((f) => guests.has(f.id)).map((f) => ({ id: f.id, name: f.name, x: f.spot[0], y: f.spot[1], dir: f.dir })),
+      ...[...FRIENDS, ...FAMILY].filter((f) => guests.has(f.id)).map((f) => ({ id: f.id, name: f.name, x: f.spot[0], y: f.spot[1], dir: f.dir })),
     ];
   },
 };
@@ -147,7 +147,67 @@ const FRIENDS = [
     ],
   },
 ];
-const FRIEND = Object.fromEntries(FRIENDS.map((f) => [f.id, f]));
+// ---------- HER FAMILY (after day 6) ----------
+// ✏️ Her family from the concert (day 6): when day 6 is solved they're in her phone too (group chat "Familien ❤️").
+// Same as the friends: call one, or the whole family, and they ring the doorbell and hang out in the flat.
+for (const f of FRIENDS) f.group = 'friends';
+const FAMILY = [
+  { id: 'ea', name: 'Ea', spot: [14, 4], via: [[14, 5]], dir: 'down',
+    call: ['Hej skat! … Hjem til dig? Nu?', 'Jeg tager lidt mad med. Du får ikke spist ordentligt, det ved jeg godt.'],
+    lines: [
+      'Du har gjort det så hyggeligt her. Og du har ryddet op! … Næsten.',
+      'Jeg er så stolt af dig. Det skal du bare vide.',
+      () => `Har du husket at give ${D()} mad i dag?`,
+      'Skal vi ikke snart have en mor-datter-dag? Bare os to.',
+    ] },
+  { id: 'tommy', name: 'Tommy', spot: [10, 4], via: [], dir: 'down',
+    call: ['Tommy her. … En aften hos dig? Det siger jeg ikke nej til.', 'Jeg har en ny quiz klar. Den er svær.'],
+    lines: [
+      'Jeg har en ny musikquiz klar til næste gang. Den er umulig. Du kommer til at elske den.',
+      'Din mor sagde, du var god til at quizze. Hun undervurderede dig.',
+      'Har du kaffe? Bare sort. Ingen fis.',
+      'Det til koncerten – det var ret sejt at se dig på arbejde.',
+    ] },
+  { id: 'anton', name: 'Anton', spot: [17, 2], via: [[14, 5], [14, 2]], dir: 'down', kid: true,
+    call: ['Hallo? … Må jeg komme hjem til dig? JA! Jeg tager min LEGO med!'],
+    lines: [
+      'Jeg har taget LEGO med! Vi kan bygge politistationen sammen nu!',
+      'Er det rigtigt, at du har et rigtigt politiskilt? Må jeg holde det? Bare lidt?',
+      'Har du læst Harry Potter? Du skal læse dem. Allesammen. I aften.',
+      'Du er stadig verdens sejeste storesøster. Bare så du ved det.',
+    ] },
+  { id: 'pia', name: 'Pia', spot: [12, 6], via: [[12, 5]], dir: 'right',
+    call: ['Det er mormor. … Selvfølgelig kommer jeg. Jeg bager boller.'],
+    lines: [
+      'Jeg har bagt boller. Spis nu en, du er alt for tynd. … Spis to.',
+      'Sikke en flot lejlighed. Og sikke et juletræ!',
+      'Da jeg var ung, var der ingen podcasts. Vi havde radioen. Og vi var glade.',
+      'Husk nu at ringe til din mormor. Ikke kun når der er koncert.',
+    ] },
+  { id: 'nanni', name: 'Nanni', spot: [11, 6], via: [], dir: 'right',
+    call: ['Nanni her! … Hjem til dig? Jeg tager Alberte med, hvis det er okay.', 'Vi er der om lidt!'],
+    lines: [
+      'Nej, hvor er her dejligt! Kom og giv din moster et kram. Igen.',
+      'Alberte har fortalt hele klassen, at hun har en kusine i politiet.',
+      'Hvordan går det med sagen? … Nej, du må ikke sige noget. Det forstår jeg godt.',
+      'Vi må snart have en familiemiddag. Hos mig. Jeg laver lasagne.',
+    ] },
+  { id: 'alberte', name: 'Alberte', spot: [18, 4], via: [[14, 5], [17, 5]], dir: 'left', kid: true,
+    call: ['Hej! Det er Alberte! … Må jeg? Mor siger ja! Jeg tager mine tegninger med!'],
+    lines: [
+      'Jeg har tegnet dig! Du har politihat på. Og hunden er med.',
+      () => `Må jeg lege med ${D()}? Den er så sød!`,
+      'Når jeg bliver stor, vil jeg også være politi. Eller dyrlæge. Eller begge dele.',
+      'Lærer du mig at lave fingerhjerter? Asta fra Blå Time kan.',
+    ] },
+];
+for (const f of FAMILY) f.group = 'family';
+const GROUPS = {
+  friends: { list: FRIENDS, chat: 'Taget 🌃', who: 'Vennerne fra taget', all: 'alle fem', bye: 'Sig godnat til vennerne', msg: 'Hvem kommer hjem til mig i aften? 🎄' },
+  family: { list: FAMILY, chat: 'Familien ❤️', who: 'Familien', all: 'hele familien', bye: 'Sig godnat til familien', msg: 'Kommer I ikke forbi i aften? Jeg har savnet jer ❤️' },
+};
+const familyUnlocked = () => !!state.solved?.[6];
+const FRIEND = Object.fromEntries([...FRIENDS, ...FAMILY].map((f) => [f.id, f]));
 const guests = new Set(); // who's over this evening (not saved)
 const arriving = new Set(); // called, but not here yet
 const chatI = {};
@@ -169,11 +229,12 @@ function arrive(scene, ids) {
   scene.time.delayedCall(7000 + Math.random() * 3000, () => {
     if (!scene.sys.isActive()) return; // she left – they'll be here when she comes back
     sfx('door');
-    ui.toast(ids.length > 1 ? '🔔 Det ringer på døren! Vennerne fra taget er her.' : `🔔 Det ringer på døren! Det er ${FRIEND[ids[0]].name}.`, 4500);
+    ui.toast(ids.length > 1 ? `🔔 Det ringer på døren! ${GROUPS[FRIEND[ids[0]].group].who} er her.` : `🔔 Det ringer på døren! Det er ${FRIEND[ids[0]].name}.`, 4500);
     ids.forEach((id, k) => scene.time.delayedCall(k * 900, () => {
       if (!scene.sys.isActive() || guests.has(id)) return;
       const f = FRIEND[id];
-      scene.addNpc(id, 14, 10, 'left', id, f.name);
+      const nn = scene.addNpc(id, 14, 10, 'left', id, f.name);
+      if (f.kid) nn?.setScale(0.82); // the kids are a bit smaller
       arriving.delete(id); guests.add(id);
       walkPath(scene, id, [...WAY_IN, ...f.via, f.spot], 1, () => { const n = scene.npc(id); if (n) { n.dir = f.dir; scene.npcStand(n); } });
     }));
@@ -183,9 +244,9 @@ function arrive(scene, ids) {
 // she left the flat before the doorbell rang: they let themselves in (William opened)
 function settleArrivals() { for (const id of arriving) guests.add(id); arriving.clear(); }
 
-function goodnight(scene) {
-  const ids = [...guests];
-  guests.clear();
+function goodnight(scene, group) {
+  const ids = [...guests].filter((id) => FRIEND[id].group === group);
+  ids.forEach((id) => guests.delete(id));
   ids.forEach((id, k) => scene.time.delayedCall(k * 600, () => {
     const n = scene.npc(id); if (!n) return;
     walkPath(scene, id, [...[...FRIEND[id].via].reverse(), ...[...WAY_IN].reverse(), [14, 10]], 0, () => {
@@ -195,27 +256,29 @@ function goodnight(scene) {
   }));
 }
 
-async function callFriends(scene) {
-  const free = FRIENDS.filter((f) => !guests.has(f.id) && !arriving.has(f.id));
+async function callFriends(scene, group = 'friends') {
+  const G = GROUPS[group];
+  const here = G.list.filter((f) => guests.has(f.id) || arriving.has(f.id));
+  const free = G.list.filter((f) => !guests.has(f.id) && !arriving.has(f.id));
   const opts = [], acts = [];
-  if (free.length > 1) { opts.push(`💬 Skriv i gruppechatten "Taget 🌃" (inviter ${free.length === FRIENDS.length ? 'alle fem' : 'resten'})`); acts.push('all'); }
+  if (free.length > 1) { opts.push(`💬 Skriv i gruppechatten "${G.chat}" (inviter ${free.length === G.list.length ? G.all : 'resten'})`); acts.push('all'); }
   for (const f of free) { opts.push(`📞 Ring til ${f.name}`); acts.push(f.id); }
-  if (guests.size) { opts.push('🌙 Sig godnat til vennerne'); acts.push('bye'); }
+  if (G.list.some((f) => guests.has(f.id))) { opts.push(`🌙 ${G.bye}`); acts.push('bye'); }
   opts.push('Tilbage'); acts.push(null);
   const intro = free.length
-    ? '📱 Kontakter · <b>Taget 🌃</b>' + (guests.size || arriving.size ? `<br><span style="color:var(--muted)">${[...guests, ...arriving].map((id) => FRIEND[id].name).join(', ')} er her allerede (eller på vej).</span>` : '')
-    : '📱 Hele gruppen "Taget 🌃" er her allerede.';
+    ? `📱 Kontakter · <b>${G.chat}</b>` + (here.length ? `<br><span style="color:var(--muted)">${here.map((f) => f.name).join(', ')} er her allerede (eller på vej).</span>` : '')
+    : `📱 Hele "${G.chat}" er her allerede.`;
   const a = acts[await ui.choose(null, intro, opts)];
   if (!a) return;
   if (a === 'bye') {
     await ui.say(null, 'Klokken er mange. Du siger godnat, og der bliver krammet i entréen.');
-    goodnight(scene);
+    goodnight(scene, group);
     return;
   }
   if (a === 'all') {
     sfx('ring');
     await ui.talk([
-      [N(), '💬 "Hvem kommer hjem til mig i aften? 🎄"'],
+      [N(), `💬 "${G.msg}"`],
       [null, 'Telefonen summer. Og summer. Og summer.'],
       ...free.map((f) => [f.name, `💬 "${f.call[f.call.length - 1]}"`, f.id]),
     ]);
@@ -231,13 +294,14 @@ async function callFriends(scene) {
     sfx('hangup');
     arrive(scene, [f.id]);
   }
-  ui.toast(a === 'all' ? 'Vennerne er på vej. Det ringer snart på døren.' : `${FRIEND[a].name} er på vej. Det ringer snart på døren.`, 4000);
+  ui.toast(a === 'all' ? `${G.who} er på vej. Det ringer snart på døren.` : `${FRIEND[a].name} er på vej. Det ringer snart på døren.`, 4000);
 }
 
 async function talkFriend(id) {
   const f = FRIEND[id];
   chatI[id] = ((chatI[id] ?? -1) + 1) % f.lines.length;
-  await ui.say(f.name, f.lines[chatI[id]], id);
+  const line = f.lines[chatI[id]];
+  await ui.say(f.name, typeof line === 'function' ? line() : line, id);
 }
 
 // ✏️ WILLIAM'S EVENING: mostly on the sofa (watching TV), now and then a short walk somewhere and back.
@@ -359,7 +423,7 @@ export function onEnter(_area, scene) {
   decorateTree(scene);
   if (home()) {
     startWilliam(scene);
-    for (const id of guests) scene.npcWander(id, 1); // friends still over from earlier this evening
+    for (const id of guests) { scene.npcWander(id, 1); if (FRIEND[id].kid) scene.npc(id)?.setScale(0.82); } // friends/family still over from earlier this evening
     scene.time.delayedCall(500, () => { sfx('wuf'); ui.toast(`Hjemme igen. ${D()} logrer og løber hen til sin kurv.`, 4000); });
     // ✏️ the dog trots in through the front door, up the hall, into the living room and curls up in its basket by the sofa
     scene.time.delayedCall(700, () => scene.dogGoTo([[14, 10], [8, 10], [8, 5], [13, 5], [13, 6]], () => {
@@ -481,10 +545,11 @@ async function phoneHome(scene) {
   } else { // after day 3: Krogh + the friends from the roof
     const opts = [], acts = [];
     if (!info) { opts.push('📞 Ring til Krogh med dagens kode'); acts.push('krogh'); }
-    opts.push(guests.size ? '👥 Vennerne fra taget' : '👥 Ring til vennerne fra taget'); acts.push('friends');
+    opts.push(FRIENDS.some((f) => guests.has(f.id)) ? '👥 Vennerne fra taget' : '👥 Ring til vennerne fra taget'); acts.push('friends');
+    if (familyUnlocked()) { opts.push(FAMILY.some((f) => guests.has(f.id)) ? '❤️ Familien' : '❤️ Ring til familien'); acts.push('family'); }
     opts.push('Læg telefonen'); acts.push(null);
-    const a = acts[await ui.choose(null, info || '📱 Din telefon. Under "Favoritter": <b>Krogh · Rigspolitiet</b> – og gruppen <b>"Taget 🌃"</b>.', opts)];
-    if (a === 'friends') { await callFriends(scene); return; }
+    const a = acts[await ui.choose(null, info || `📱 Din telefon. Under "Favoritter": <b>Krogh · Rigspolitiet</b> – og gruppen <b>"Taget 🌃"</b>${familyUnlocked() ? ' og <b>"Familien ❤️"</b>' : ''}.`, opts)];
+    if (a === 'friends' || a === 'family') { await callFriends(scene, a); return; }
     if (a !== 'krogh') return;
   }
   for (;;) {

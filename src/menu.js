@@ -61,8 +61,8 @@ function boardHtml() {
     ${last ? `<div class="mb-last"><span>Seneste spor · Dag ${last.day}</span><b>${last.title}</b></div>` : ''}`;
 }
 
-function charHtml() {
-  const solved = Object.keys(state.solved).length;
+// the police ID card (also shown to the bouncer at Royal Arena, concert.js)
+export function idCardHtml() {
   const pic = state.look ? `<div class="id-picwrap"><img class="id-pic" src="${personDataURL(lookToPalette(state.look), 'down', 9)}" alt="">${state.dog ? `<img class="id-dog" src="${dogDataURL(state.dog, 'left', 4)}" alt="" title="${state.dog.name}">` : ''}</div>` : '<div class="id-pic none">?</div>';
   const nr = (state.name || 'X').split('').reduce((a, c) => a + c.charCodeAt(0) * 37, 1201) % 9000 + 1000;
   return `<div class="idcard">
@@ -71,7 +71,12 @@ function charHtml() {
         <div class="id-info"><div class="id-name">${state.name || 'Ny efterforsker'}</div><div class="id-rank">Kriminalassistent</div>
           <div class="id-row"><span>Afd.</span>Savnede personer</div><div class="id-row"><span>Tjenestenr.</span>${nr}</div><div class="id-row"><span>Sag</span>2026-1201 · Maja Lund</div>${state.dog ? `<div class="id-row"><span>Makker</span>${state.dog.name}</div>` : ''}</div>
       </div>
-    </div>
+    </div>`;
+}
+
+function charHtml() {
+  const solved = Object.keys(state.solved).length;
+  return `${idCardHtml()}
     <div class="ch-stats">
       <div><b>${solved}</b><span>kapitler løst</span></div>
       <div><b>${state.clues.length}</b><span>spor fundet</span></div>

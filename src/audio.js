@@ -167,7 +167,23 @@ const TRACKS = {
     pad: 0.9, bass: 'r.......', arp: '0...2...', arpInst: 'pluck', arpVel: 0.6, sparkle: 0.12,
     melInst: 'keys', melVel: 0.5, melody: [[[4, 76, 4]], [[4, 75, 4]], [[4, 77, 2], [6, 76, 2]], [[0, 71, 8]]],
   },
+  // ✏️ Royal Arena: the concert in the hall – a pop song at 120 bpm (concert.js makes the crowd dance on the beat)
+  concert: {
+    bpm: 120, chords: [C(45, [69, 72, 76]), C(41, [69, 72, 77]), C(48, [67, 72, 76]), C(43, [67, 71, 74])],
+    pad: 0.7, bass: 'r.ror.o.', arp: '01210121', arpInst: 'pluck', arpVel: 0.55, kick: 'x.x.x.x.', hat: '.x.x.x.x', rim: '..x...x.',
+    melInst: 'lead', melVel: 1, melody: [
+      [[0, 76, 2], [2, 76, 1], [3, 77, 1], [4, 76, 2], [6, 72, 2]], [[0, 72, 2], [2, 74, 2], [4, 76, 4]],
+      [[0, 79, 2], [2, 79, 1], [3, 81, 1], [4, 79, 2], [6, 76, 2]], [[0, 74, 3], [3, 72, 1], [4, 71, 4]],
+      [[0, 76, 2], [2, 76, 1], [3, 77, 1], [4, 76, 2], [6, 72, 2]], [[0, 72, 2], [2, 74, 2], [4, 76, 4]],
+      [[0, 81, 2], [2, 79, 2], [4, 77, 2], [6, 76, 2]], [[0, 74, 2], [2, 76, 2], [4, 72, 4]],
+    ],
+  },
   // metro platforms and stations: a hum with a slow pulse
+  // backstage at Royal Arena: hold your breath – a low drone and a slow heartbeat
+  suspense: {
+    bpm: 50, chords: [C(38, [50, 53, 57]), C(37, [49, 53, 56]), C(38, [50, 53, 58]), C(36, [48, 52, 55])],
+    pad: 0.6, bass: 'r.......', kick: 'x.x.....', sparkle: 0.05,
+  },
   metro: {
     bpm: 66, chords: [C(45, [57, 64, 69]), C(45, [57, 64, 72]), C(43, [55, 62, 67]), C(41, [57, 60, 65])],
     pad: 1.2, bass: 'r...r...', arp: '0.1.2.1.', arpInst: 'pluck', arpVel: 0.4, kick: 'x.......',
@@ -226,6 +242,7 @@ function buildAmbience() {
   layers.rainIn = mk([['lowpass', 600]], pinkBuf); // rain against the window
   layers.hum = mk([['lowpass', 170]]); // distant city / ventilation
   layers.rumble = mk([['lowpass', 85, 1.5]]); // underground
+  layers.crowd = mk([['bandpass', 900, 0.5]], pinkBuf); // 18.000 people at a concert
   // slow swell on the rumble
   const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 0.05; lfo.connect(lg).connect(layers.rumble.gain); lfo.start();
 }
@@ -238,6 +255,8 @@ const AMB = {
   insideSnow: { hum: 0.04 },
   homeSnow: { hum: 0.015 },
   under: { rumble: 0.22, hum: 0.05 },
+  arena: { crowd: 0.09, hum: 0.05 },
+  backstage: { hum: 0.08, crowd: 0.025 }, // the concert, far away through the wall
   none: {},
 };
 export function ambience(name, fade = 1.2) {
@@ -271,6 +290,8 @@ const SFX = {
   // the day card / title card: a low boom and a bell
   card(t) { INST.kick(t, sfxBus, 1.2); const g = gainTo(lp(400, sfxBus)); env(g, t, 0.12, 0.3, 2.5); osc('sawtooth', mtof(33), t, t + 3, g); INST.bell(81, t + 0.15, 1, sfxBus, 1); INST.bell(76, t + 0.45, 1, sfxBus, 0.8); },
   // a new clue: rising chime
+  // the crowd cheers (the concert's big moments)
+  cheer(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.4; f.connect(sfxBus); const g = gainTo(f); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4); noise(t, 2.5, g); },
   clue(t) { [72, 76, 79, 84].forEach((m, i) => INST.bell(m, t + i * 0.09, 0.3, sfxBus, 1.2)); },
   // opening the evidence bag: paper rustle + sparkle
   bag(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3000; f.Q.value = 0.8; f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.18, 0.05, 0.35); noise(t, 0.45, g); [79, 83, 86, 91, 95].forEach((m, i) => INST.bell(m, t + 0.35 + i * 0.07, 0.3, sfxBus, 1)); },

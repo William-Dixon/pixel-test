@@ -7,7 +7,7 @@ export const PRESENTS = {
   3: { title: 'Gave #3', text: 'Skriv hint til gave 3 her.' },
   4: { title: 'Gave #4 · Overvågningen', text: 'Du har set nok kornede optagelser for én aften, kriminalassistent. Næste gang skal billedet være stort, skarpt og i farver – og du får to sæder helt for dig selv. 🎬 Gaven: en tur i biografen.' },
   5: { title: 'Gave #5 · Nattevagten', text: 'Emil fik kun én chokoladebar, og den skulle fiskes ud med en bambuspind. Du slipper lettere: Til biografturen følger der snacks og sodavand med – ingen automat, ingen pind. 🍿🥤' },
-  6: { title: 'Gave #6', text: 'Skriv hint til gave 6 her.' },
+  6: { title: 'Gave #6 · Når det brænder på', text: 'Sofie prøvede at slippe væk, da det begyndte at brænde på. Gaven gør det modsatte. Den venter på dig derhjemme: en trofast makker, der aldrig flygter, når det brænder på – og som gladelig tager varmen for dig. 🔥' },
   7: { title: 'Gave #7', text: 'Skriv hint til gave 7 her.' },
   8: { title: 'Gave #8', text: 'Skriv hint til gave 8 her.' },
   9: { title: 'Gave #9', text: 'Skriv hint til gave 9 her.' },

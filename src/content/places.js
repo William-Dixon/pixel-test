@@ -9,6 +9,7 @@
 //   character) or `tiles` ([[x, y], ...]). `say` is the default text; the day's script
 //   (e.g. day1.js) can override it.
 import { TILE } from '../art.js';
+import { flag } from '../state.js';
 import { STATION_PLACES } from './stations.js';
 
 const lit = (k) => (x, y) => TILE[`${((x * 7 + y * 13) % 5) < 3 ? 'WINL' : 'WIND'}_${k}`];
@@ -71,9 +72,17 @@ const HOSP = {
   '#': 'IWALL_TOP', W: 'HWALL', w: 'HWINDOW', r: 'CARDREADER', '.': 'HFLOOR', Y: 'HBED_T', y: 'HBED_B', C: 'CURTAIN',
   V: 'VEND', D: 'HDESK', K: 'CABINET', p: 'PLANT', E: 'EXIT', M: 'COFFEE',
 };
-const ARENA = { ...OUT, '+': 'MDOWN', A: 'ARENA', l: 'ARENA_LIT', d: 'ARENA_DOOR', p: 'POSTER', M: 'METRO' };
+const ARENA = { ...OUT, '+': 'MDOWN', A: 'ARENA', l: 'ARENA_LIT', d: 'ARENA_DOOR', p: 'POSTER', $: 'POSTER2', q: 'ROPE', M: 'METRO' };
 const FOYER = {
-  '#': 'IWALL_TOP', W: 'FOYERWALL', ',': 'FLOOR', c: 'CARPET', G: 'GARDEROBE', M: 'MERCH', b: 'BAR_L', B: 'BAR_R', p: 'PLANT', E: 'EXIT',
+  '#': 'IWALL_TOP', W: 'FOYERWALL', ',': 'FLOOR', c: 'CARPET', G: 'GARDEROBE', M: 'MERCH', b: 'BAR_L', B: 'BAR_R', p: 'PLANT', E: 'EXIT', D: 'HALLDOOR',
+};
+// the concert hall (the crowd, the band and the lights are added by concert.js)
+// the stands: Z = seats (the left stand faces right, the right stand faces left), S/s = stairs up, g = walkway along the top
+const SEAT = (x) => TILE[x < 22 ? 'SEAT_L' : 'SEAT_R'];
+const BACKSTAGE = { '#': 'IWALL_TOP', w: 'HALLWALL', M: 'MIRROR', L: 'DOCK', c: 'CONC', K: 'KSOFA', F: 'CATER', B: 'BOXES', E: 'KEXIT' };
+const HALL = {
+  '#': 'IWALL_TOP', w: 'HALLWALL', Z: SEAT, S: 'STAIRS_L', s: 'STAIRS_R', g: 'GANGWAY', G: 'GATE', L: 'LEDWALL', K: 'SPEAKER', T: 'STAGE', e: 'STAGE_EDGE', p: 'PIT', b: 'BARRIER',
+  '.': 'HALLFLOOR', X: 'FOH', r: 'BAR_L', R: 'BAR_R', E: 'HEXIT', J: 'RIG', j: 'RIG_LAMPS', C: 'BACKSTAGE',
 };
 const LV = { ...OUT, _: 'KSTEPS' };
 const KAELDER = {
@@ -583,9 +592,9 @@ export const PLACES = {
           'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
           'AAAAlllllAAAAAAAAAAAAlllllAAAA',
           'AAAAAAAAAAAAddAAAAAAAAAAAAAAAA',
-          'H.........i.__..i............H',
-          'H..p.....................p...H',
-          'H...T.....h........h....T....H',
+          'H.........i.__..............iH',
+          'H..p..........qqqqqqqqqqqqqq.H',
+          'H...T..$..h........h....T....H',
           'oooooooooo..oooooooooooooooooo',
           '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
           ',,,,,j,,,,++M,,,,,,,,,,,,j,,,,',
@@ -600,8 +609,10 @@ export const PLACES = {
         objects: [
           { id: 'arena', char: 'A', label: 'Royal Arena', say: 'Royal Arena. Træribberne på facaden ligner en kæmpe harmonika i mørket.' },
           { id: 'poster', char: 'p', label: 'Plakat', say: 'Plakat: "BLÅ TIME · Vintertour 2026 · Royal Arena · tirsdag 1. december". Hen over står der med rødt: UDSOLGT.' },
+          { id: 'poster2', char: '$', label: 'Plakat', say: 'Plakat: "BLÅ TIME · EKSTRAKONCERT · søndag 6. december". Tirsdagens koncert blev udsolgt på to minutter, så de kom tilbage. Også denne: UDSOLGT.' },
+          { id: 'rope', char: 'q', label: 'Afspærring', say: 'Røde reb mellem messingstolper. Køen bag dem er længere end din tålmodighed.' },
           { id: 'bench', char: 'h', label: 'Bænk', say: 'En bænk. Kold. Selv for en bænk.' },
-          { id: 'metro', char: 'M', label: 'Metro', say: 'M – Ørestad. Metroen og S-toget mødes her.' },
+          { id: 'metro', char: 'M', label: 'Metro', say: 'M – Ørestad. Metroen og regionaltoget mødes her.' },
         ],
       },
       inside: {
@@ -609,7 +620,7 @@ export const PLACES = {
         legend: FOYER,
         rows: [
           '####################',
-          '#WWWWWWWWWWWWWWWWWW#',
+          '#WWWWWWWWDDWWWWWWWW#',
           '#GGG,,,,,,,,,,,MM,p#',
           '#,,,,,,,,,,,,,,,,,,#',
           '#,,,cccccccccc,,,,,#',
@@ -618,14 +629,99 @@ export const PLACES = {
           '#,,,,,,,,,,,,,,,,,,#',
           '#########EE#########',
         ],
-        spawn: { door: { x: 9, y: 7, dir: 'up' } },
-        doors: [{ x: 9, y: 8, w: 2, h: 1, to: 'outside', at: 'door' }],
+        spawn: { door: { x: 9, y: 7, dir: 'up' }, hall: { x: 9, y: 2, dir: 'down' } },
+        doors: [{ x: 9, y: 8, w: 2, h: 1, to: 'outside', at: 'door' }, { x: 9, y: 1, w: 2, h: 1, to: 'hall', at: 'foyer' }],
         objects: [
           { id: 'garderobe', char: 'G', label: 'Garderobe', say: 'Garderoben. Hundredvis af tomme bøjler og en enkelt glemt hue.' },
           { id: 'merch', char: 'M', label: 'Merch-bod', say: 'Merch-boden: T-shirts med "BLÅ TIME", plakater, kaffekrus.' },
+          { id: 'halldoor', char: 'D', label: 'Ind til salen', say: 'Bag de tunge døre buldrer bassen. Nogen skriger. Af glæde, håber du.' },
           { id: 'bar', char: 'b', label: 'Bar', say: 'Baren er lukket. En tavle: "Øl 85 kr." Av.' },
           { id: 'bar', char: 'B', label: 'Bar' },
           { id: 'plant', char: 'p', label: 'Plante', say: 'En stor plante i en betonkrukke.' },
+        ],
+      },
+      backstage: {
+        name: 'Royal Arena · Backstage',
+        music: 'suspense', amb: 'backstage', // no concert music back here – just a low drone and the band far away
+        dark: 0.8, // dark: only a glow around you and a few small lights
+        lights: [[3.5, 1.8, 0xffe7a0, 0.7], [4.5, 1.8, 0xffe7a0, 0.7], [13, 1.6, 0xff5a3a, 0.5], [15.5, 8.2, 0x4fd96a, 0.4]], // mirror bulbs, the dock's red lamp, the exit sign
+        legend: BACKSTAGE,
+        rows: [
+          '##################',
+          '#wwMMwwwwwwwLLwww#',
+          '#ccccccccccccccBB#',
+          '#KKccFFcccccccccB#',
+          '#cccccccccBBBcccc#',
+          '#cccccccccccccccc#',
+          '#cccBBcccccccBcBc#',
+          '#cccccccccccccccc#',
+          '###############E##',
+        ],
+        spawn: { curtain: { x: 15, y: 7, dir: 'up' } },
+        doors: [{ x: 15, y: 8, w: 1, h: 1, to: 'hall', at: 'backstage' }],
+        objects: [
+          { id: 'mirror', char: 'M', label: 'Spejl', say: 'Et spejl med pærer hele vejen rundt. Nogen har skrevet "GOD KONCERT ❤ A." med læbestift.' },
+          { id: 'dock', char: 'L', label: 'Læsserampe', say: 'Den store port ud til læsserampen. Låst. Der sidder et kodelås-panel ved siden af.' },
+          { id: 'cater', char: 'F', label: 'Catering', say: 'Frugt, sandwiches og 40 flasker vand. Ingen har rørt broccolien.' },
+          { id: 'kafsofa', char: 'K', label: 'Sofa', say: 'En slidt sofa. Den har set mange bands.' },
+          { id: 'cases', char: 'B', label: 'Flightcases', say: 'Sorte flightcases med hvid skrift: "BLÅ TIME – VINTERTOUR 2026".' },
+        ],
+      },
+      hall: {
+        name: 'Royal Arena · Salen',
+        concert: true, // concert.js: crowd, band, lights, confetti
+        zoom: 1.15, // zoomed all the way out when you walk in (the whole hall); concert.js zooms in when you move
+        music: 'concert', amb: 'arena',
+        legend: HALL,
+        rows: [
+          '############################################',
+          '#gZZZZZwwJJJJJJJJJJJJJJJJJJJJJJJJJJwwZZZZZg#',
+          '#gZZZZZwwjjjjjjjjjjjjjjjjjjjjjjjjjjwwZZZZZg#',
+          '#gZZZZZwwKKLLLLLLLLLLLLLLLLLLLLLLKKwwZZZZZg#',
+          '#gZZZZZwwKKLLLLLLLLLLLLLLLLLLLLLLKKwwZZZZZg#',
+          '#gZZZZZwwKKTTTTTTTTTTTTTTTTTTTTTTKKwwZZZZZg#',
+          '#gZZZZZwwKKTTTTTTTTTTTTTTTTTTTTTTKKwwZZZZZg#',
+          '#gZZZZZwwTTTTTTTTTTTTTTTTTTTTTTTTTTwwZZZZZg#',
+          '#gZZZZZwwTTTTTTTTTTTTTTTTTTTTTTTTTTwwZZZZZg#',
+          '#gZZZZZwwTTTTTTTTTTTTTTTTTTTTTTTTTTwwZZZZZg#',
+          '#gZZZZZwweeeeeeeeeeeeeeeeeeeeeeeeeewwZZZZZg#',
+          '#gZZZZZwwppppppppppppppppppppppppppwCZZZZZg#',
+          '#gZZZZZ..bbbbbbbbbbbbbbbbbbbbbbbbbG..ZZZZZg#',
+          '#gZZZZZ..............................ZZZZZg#',
+          '#gZZZZZ..............................ZZZZZg#',
+          '#gSSSSS..............................sssssg#',
+          '#gZZZZZ..............................ZZZZZg#',
+          '#gZZZZZ..............................ZZZZZg#',
+          '#gZZZZZ..............................ZZZZZg#',
+          '#gZZZZZ.............XXXX.............ZZZZZg#',
+          '#gZZZZZ.............XXXX.............ZZZZZg#',
+          '#gSSSSS..............................sssssg#',
+          '#gZZZZZ..............................ZZZZZg#',
+          '#gZZZZZ..............................ZZZZZg#',
+          '#gZZZZZ..............................ZZZZZg#',
+          '#.rR.......................................#',
+          '#..........................................#',
+          '#####################EE#####################',
+        ],
+        spawn: { foyer: { x: 21, y: 26, dir: 'up' }, backstage: { x: 36, y: 12, dir: 'down' } },
+        doors: [
+          { x: 21, y: 27, w: 2, h: 1, to: 'inside', at: 'hall' },
+          // the backstage curtain, right of the stage: closed until a guard has let you in (flag arena_backstage, day6.js)
+          { x: 36, y: 11, w: 1, h: 1, to: 'backstage', at: 'curtain', get block() { return flag('arena_backstage') ? null : 'Et skilt på forhænget: <b>BACKSTAGE · KUN CREW</b>.<br><br>Du kommer ikke længere.'; } },
+        ],
+        objects: [
+          { id: 'stage', char: 'T', label: 'Scenen', say: 'Scenen. Røgen ligger lavt, og lyset skifter farve for hvert slag på stortrommen.' },
+          { id: 'stage', char: 'e', label: 'Scenekanten' },
+          { id: 'led', char: 'L', label: 'Storskærm', say: 'En LED-skærm på størrelse med en husgavl. Lige nu er den lyserød. Nu orange. Nu lyserød igen.' },
+          { id: 'rig', char: 'j', label: 'Lysrig', say: 'Under loftet hænger et stålstativ fyldt med lamper. De drejer og blinker, som om de danser med.' },
+          { id: 'speaker', char: 'K', label: 'Højttaler', say: 'Du kan mærke bassen i brystkassen. Og i tænderne.' },
+          { id: 'barrier', char: 'b', label: 'Afspærring', say: 'Stålhegnet foran scenen. Bag det står vagterne i "graven" med ryggen til musikken.' },
+          { id: 'seats', char: 'Z', label: 'Tribune', say: 'Tribunerne er fyldt helt op. Tusindvis af telefoner lyser som stjerner.' },
+          { id: 'gate', char: 'G', label: 'Låge til graven' },
+          { id: 'backstage', char: 'C', label: 'Backstage', say: 'Et tungt sort forhæng. Et skilt: "BACKSTAGE · KUN CREW". Bag det kan du høre en generator brumme.' },
+          { id: 'foh', char: 'X', label: 'Lydpult', say: 'Lydpulten midt i salen. Hundredvis af knapper og små blinkende lys.' },
+          { id: 'hbar', char: 'r', label: 'Bar', say: 'Øl 85 kr. Også herinde.' },
+          { id: 'hbar', char: 'R', label: 'Bar' },
         ],
       },
     },

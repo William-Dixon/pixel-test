@@ -23,6 +23,7 @@ import * as day7 from '../content/day7.js';
 import * as intro from '../content/intro.js';
 import { addWeather, addLights, snowing } from '../weather.js';
 import { dogMenu, announceTrick } from '../dog.js';
+import * as concert from '../concert.js';
 
 // Scripts for places that aren't a day's place (the prologue in the player's flat)
 const SCRIPTS = { hjem: intro };
@@ -79,11 +80,20 @@ export class Place extends WorldScene {
     } else if (area.underground) {
       this.addNightOverlay(0.16, 0x0a1426);
       for (let x = 2; x < this.mapW; x += 4) this.addGlow(x * TS, 2.2 * TS, 1.3, 0.22, 0xe8f0ff);
+    } else if (area.dark) {
+      // a dark room (backstage): almost black, a soft glow around you and a few small lights (area.lights)
+      this.addNightOverlay(area.dark, 0x020308);
+      const torch = this.addGlow(0, 0, 1.6, 0.5, 0xcfd8ff);
+      this.time.addEvent({ delay: 16, loop: true, callback: () => { if (this.player) torch.setPosition(this.player.x, this.player.y); } });
+      for (const [x, y, tint, sc] of area.lights || []) this.addGlow(x * TS, y * TS, sc || 0.6, 0.45, tint);
+    } else if (area.concert) {
+      this.addNightOverlay(0.5, 0x08051a); // a dark concert hall: concert.js adds the stage lights
     } else {
       this.addNightOverlay(0.18, 0x10142a);
       for (let x = 3; x < this.mapW; x += 5) for (let y = 3; y < this.mapH - 1; y += 5) this.addGlow(x * TS, y * TS, 1.4, 0.18, 0xfff0d0);
     }
     if (area.train) this.runTrains(area.train, data.at === 'train');
+    concert.setup(this); // Royal Arena: the queue outside, the crowd and the band in the hall
 
     // "!" above the entrance when today's chapter is waiting inside
     if (area.marker) {
@@ -94,7 +104,8 @@ export class Place extends WorldScene {
 
     // keep the camera centred if the area is smaller than the view
     const cam = this.cameras.main;
-    const vw = cam.width / cam.zoom, vh = cam.height / cam.zoom;
+    const z = area.zoom || cam.zoom; // an area can zoom the camera out (the concert hall)
+    const vw = cam.width / z, vh = cam.height / z;
     const W = this.mapW * TS, H = this.mapH * TS;
     cam.setBounds(Math.min(0, (W - vw) / 2), Math.min(0, (H - vh) / 2), Math.max(W, vw), Math.max(H, vh));
 
@@ -102,9 +113,9 @@ export class Place extends WorldScene {
     if (data.title) { music('theme'); ambience('city'); }
     else {
       const underground = area.underground;
-      music(this.content?.music || (this.placeId === 'hjem' ? 'home' : underground ? 'metro' : area.outdoor ? 'city' : this.placeId === 'rigspolitiet' ? 'office' : this.stopId ? 'metro' : 'inside'));
-      const amb = this.placeId === 'hjem' ? 'home' : underground ? 'under' : area.outdoor ? 'city' : 'inside';
-      ambience(amb !== 'under' && snowing() ? `${amb}Snow` : amb);
+      music(area.music || this.content?.music || (this.placeId === 'hjem' ? 'home' : underground ? 'metro' : area.outdoor ? 'city' : this.placeId === 'rigspolitiet' ? 'office' : this.stopId ? 'metro' : 'inside'));
+      const amb = area.amb || (this.placeId === 'hjem' ? 'home' : underground ? 'under' : area.outdoor ? 'city' : 'inside');
+      ambience(amb !== 'under' && amb !== 'arena' && snowing() ? `${amb}Snow` : amb);
     }
 
     if (data.title) { // backdrop behind the main menu
@@ -233,6 +244,7 @@ export class Place extends WorldScene {
     if (this.companion && it.id === this.companion.id) { await this.companion.talk(); handled = true; }
     if (!handled && this.placeId === 'rigspolitiet') handled = await hq.interact(it.id, { day: this.day, area: this.areaId });
     if (!handled && this.content) handled = (await this.content.interact(it.id, { startLevel: () => this.runLevel(), area: this.areaId, scene: this })) !== false;
+    if (!handled) handled = await concert.interact(it.id, this);
     if (!handled) {
       const o = this.area.objects.find((x) => x.id === it.id && x.say);
       if (o) await ui.say(null, o.say);
