@@ -1126,3 +1126,45 @@ canvas.pix, img.pix { width: 100%; height: 100%; image-rendering: pixelated; dis
 .d7-one { transform: rotate(-1.5deg); max-width: none; text-align: center; }
 .d7-one svg { height: min(44vh, 380px); width: auto; max-width: 100%; filter: drop-shadow(3px 5px 3px #000a); }
 .modal.wall:has(.d7-cork) .d7-voice { min-height: 24px; margin-top: 5px; }
+/* ---------- day 8: the archive ---------- */
+.d8-slip { background: #f1e6c4; color: var(--paper-ink); padding: 10px 16px; margin: 8px auto; max-width: 440px; transform: rotate(-1deg); display: grid; grid-template-columns: 62px 1fr; gap: 2px 8px; align-items: baseline; box-shadow: 2px 4px 0 #0006; }
+.d8-slip b { grid-column: 1 / -1; font-weight: normal; letter-spacing: 3px; border-bottom: 1px solid #8a7a5a; }
+.d8-slip span { color: #7a6a4a; font-size: 18px; }
+.d8-slip i { font: 22px/1.15 'Patrick Hand', cursive; color: #1c2f7a; }
+.d8-kart { display: grid; grid-template-columns: 210px 1fr; gap: 16px; min-height: 250px; }
+.d8-drawers { display: flex; flex-direction: column; gap: 8px; background: #4a2e1a; padding: 10px; }
+.d8-drawers button { flex: 1; font: inherit; font-size: 21px; background: #8a5f3a; border: 2px solid #a5774a; border-bottom: 5px solid #3a2414; color: var(--paper-ink); cursor: pointer; padding: 6px; }
+.d8-drawers button span { display: block; background: #f1ead2; padding: 2px 6px; }
+.d8-drawers button.on, .d8-drawers button:hover { border-color: var(--amber); }
+.d8-cards { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.d8-empty { color: var(--muted); text-align: center; }
+.d8-card { background: #f1ead2; color: var(--paper-ink); min-height: 168px; padding: 12px 18px; border-top: 12px solid #d8c998; box-shadow: 4px -5px 0 #c9b98a, 8px -10px 0 #a5976c; margin: 10px 8px 0 0; display: flex; flex-direction: column; }
+.d8-card small { color: #7a6a4a; font-size: 17px; }
+.d8-card b { font-weight: normal; font-size: 27px; }
+.d8-card p { margin: 4px 0 8px; font: 22px/1.15 'Patrick Hand', cursive; color: #1c2f7a; flex: 1; }
+.d8-card em { font-style: normal; font-size: 22px; color: #a02a22; border-top: 1px dashed #8a7a5a; padding-top: 4px; }
+.d8-nav { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.d8-nav .btn:disabled { opacity: 0.35; cursor: default; }
+.d8-carbon { display: block; width: 100%; max-height: 50vh; cursor: crosshair; touch-action: none; user-select: none; }
+.d8-form p { margin: 10px 0 6px; font-size: 22px; }
+.d8-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.d8-num { width: 110px; font: 24px VT323, monospace; letter-spacing: 2px; padding: 2px 10px; background: #0a0c14; color: var(--amber); border: 1px solid var(--line); }
+.d8-num.wide { width: 180px; }
+.d8-book { background: #f3ecd4; color: var(--paper-ink); padding: 8px 14px 12px; border-left: 14px solid #5a2a24; }
+.d8-pg { text-align: right; color: #7a6a4a; }
+.d8-book table { width: 100%; border-collapse: collapse; }
+.d8-book th { font-weight: normal; text-align: left; color: #7a6a4a; border-bottom: 2px solid #b04a42; padding: 2px 8px; }
+.d8-book td { font: 22px/1.1 'Patrick Hand', cursive; color: #1c2f7a; padding: 5px 8px; border-bottom: 1px solid #a9c0d6; white-space: nowrap; }
+.d8-book td:nth-child(2) { white-space: normal; }
+.d8-book th:nth-child(n+3), .d8-book td:nth-child(n+3) { text-align: right; }
+.d8-book tr[data-i] { cursor: pointer; }
+.d8-book tr[data-i]:hover td { background: #f7df8a; }
+.d8-book tr.bad td { background: #f2b8a8; }
+.d8-bar { position: absolute; top: 46px; left: 50%; width: 260px; margin-left: -130px; height: 16px; background: #0a0c14; border: 2px solid #d8d2c2; pointer-events: none; }
+.d8-bar i { display: block; height: 100%; background: var(--amber); }
+.d8-bar.low i { background: #e0403a; }
+.d8-bar span { position: absolute; left: -32px; top: -8px; font-size: 22px; }
+.d8-bar.hidden { display: none; }
+.d8-plan { display: block; width: 100%; max-height: 60vh; font-family: VT323, monospace; }
+.d8-legend { margin: 8px 0 0; font-size: 19px; color: var(--muted); }
+.d8-legend span { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #ff9a3a; }

@@ -271,6 +271,9 @@ const SFX = {
   // day 7: a heavy lock springs open · the power comes on · a red string is pulled tight
   unlock(t) { const g = gainTo(sfxBus); env(g, t, 0.2, 0.002, 0.12); noise(t, 0.14, lp(900, g)); const g2 = gainTo(sfxBus); env(g2, t + 0.07, 0.16, 0.002, 0.2); osc('triangle', 150, t + 0.07, t + 0.35, g2); },
   power(t) { const g = gainTo(lp(700, sfxBus)); env(g, t, 0.12, 0.08, 0.9); const o = osc('sawtooth', 50, t, t + 1.1, g); o.frequency.linearRampToValueAtTime(100, t + 0.4); },
+  relay(t) { const g = gainTo(sfxBus); env(g, t, 0.22, 0.002, 0.06); noise(t, 0.08, lp(1400, g)); const g2 = gainTo(sfxBus); env(g2, t, 0.1, 0.002, 0.08); osc('square', 110, t, t + 0.09, lp(600, g2)); }, // day 8: the light switch
+  tick(t) { const g = gainTo(sfxBus); env(g, t, 0.05, 0.001, 0.03); osc('square', 1900, t, t + 0.035, lp(3000, g)); },
+  step(t) { const g = gainTo(sfxBus); env(g, t, 0.45, 0.004, 0.16); noise(t, 0.2, lp(420, g)); const g2 = gainTo(sfxBus); env(g2, t, 0.25, 0.004, 0.14); osc('sine', 70, t, t + 0.18, g2); },
   string(t) { INST.pluck(57, t, 0.5, sfxBus, 1.6); INST.pluck(64, t + 0.08, 0.5, sfxBus, 1.2); },
   click(t) { const g = gainTo(sfxBus); env(g, t, 0.05, 0.002, 0.04); osc('square', 1200, t, t + 0.06, lp(2500, g)); },
   wrong(t) { const g = gainTo(sfxBus); env(g, t, 0.07, 0.005, 0.2); osc('square', 130, t, t + 0.24, lp(800, g)); }, // a low 'nope' buzz
@@ -344,6 +347,8 @@ const VOICES = {
   hanne: { f: 600, w: 'sine' },
   poelse: { f: 190, w: 'sawtooth' },
   vagt: { f: 180, w: 'square' },
+  gerda: { f: 540, w: 'square' },
+  egon: { f: 175, w: 'triangle' },
 };
 const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];
 function voiceFor(who) {

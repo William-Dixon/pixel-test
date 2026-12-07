@@ -536,6 +536,11 @@ const CALLS = {
     () => 'Adressen er Lærkevej 9.',
     () => '... Ja. Jeg har slået det op to gange. Det er skråt over for din egen hoveddør.',
   ],
+  8: [
+    () => `Krogh. ... ${N()}? Godt. Find dine varme strømper frem.`,
+    () => 'Jeg har ringet til arkivet i Næstved om sag 0718/2006. Der var en dame, der råbte: "ER DER NOGEN, DER RINGER?" Så lagde hun på.',
+    () => 'Bach tror ikke, du finder noget dernede. Jeg vil vide, hvem der stoppede den eftersøgning. Tag toget.',
+  ],
 };
 
 async function phoneHome(scene) {

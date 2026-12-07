@@ -90,6 +90,10 @@ const KAELDER = {
   D: 'KDESK', S: 'KSOFA', B: 'BOXES', E: 'KEXIT',
 };
 
+// ---------- Næstved (day 8) ----------
+const NAESTVED = { ...OUT, A: 'TIMBER', a: 'TIMBER_W', e: 'TIMBER_D', O: 'SCLOCK' };
+const ARKIV = { ...IN, '.': 'FLOOR', ':': 'CONC', W: 'CWALL', Q: 'KARTOTEK', l: 'ARKLAMP', s: 'ARKREOL_T', f: 'ARKREOL' };
+
 export const PLACES = {
   // ✏️ The player's flat: the prologue starts here. The phone call and the dialogue are in content/intro.js.
   hjem: {
@@ -722,6 +726,96 @@ export const PLACES = {
           { id: 'foh', char: 'X', label: 'Lydpult', say: 'Lydpulten midt i salen. Hundredvis af knapper og små blinkende lys.' },
           { id: 'hbar', char: 'r', label: 'Bar', say: 'Øl 85 kr. Også herinde.' },
           { id: 'hbar', char: 'R', label: 'Bar' },
+        ],
+      },
+    },
+  },
+
+  naestved: {
+    name: 'Næstved',
+    areas: {
+      outside: {
+        name: 'Næstved · Torvet ved stationen',
+        outdoor: true,
+        legend: NAESTVED,
+        rows: [
+          'rrrrrrrrRRRRRRRRRRRRrrrrrrrrrr',
+          'bnbObnbnRRRRRRRRRRRRrrrrrrrrrr',
+          'bnbnbnbnSLSLSPQSLSLSAaAaAaAaAa',
+          'bnbDbnbnSLSLS[]SLSLSAaAeAaAeAa',
+          ',,,,,,,,..i..__..i..,,,,,,,,,,',
+          ',,j,,,,,............,,,,j,,,,,',
+          '..............................',
+          '......h...F......F............',
+          '..........J......J...h........',
+          '..o.o.o.o.o.o.o..o.o.o.o.o.o..',
+          ',,,,j,,,,,,,,,,,,,,,,,,,,j,,,,',
+          '~~~~~~~Ww~~~~~~~~~~~~~Vv~~~~~~',
+          '------------------------------',
+          '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+          ',,,,,j,,,,,,,,,,,j,,,,,,,,,j,,',
+          'gttgttgttgttgttgttgttgttgttgtt',
+        ],
+        spawn: { start: { x: 3, y: 5, dir: 'down' }, door: { x: 14, y: 5, dir: 'down' } },
+        doors: [
+          { x: 13, y: 3, w: 2, h: 1, to: 'inside', at: 'door', day: 8, locked: 'Næstved Politistation. På døren hænger et skilt: "Arkivet: ring på." Du har ikke noget at gøre her endnu.' },
+          { x: 3, y: 3, w: 1, h: 1, place: 't_naestved', area: 'platform', at: 'stairs' }, // back to the trains
+        ],
+        marker: { x: 14, y: 2 },
+        glows: ['i', 'j'],
+        objects: [
+          { id: 'sign', char: 'P', label: 'Skilt', say: 'POLITI. Næstved Politistation. Et lille pilskilt peger nedad: "ARKIV".' },
+          { id: 'sign', char: 'Q', label: 'Skilt', say: 'POLITI. Næstved Politistation. Et lille pilskilt peger nedad: "ARKIV".' },
+          { id: 'clock', char: 'O', label: 'Stationsur', say: 'Stationsuret går tre minutter bagud. Det gør toget også, så det går lige op.' },
+          { id: 'timber', char: 'e', label: 'Gammelt hus', say: 'Et bindingsværkshus, så skævt, at døren må være tilpasset i hånden. Der lugter af æbleskiver.' },
+          { id: 'xmastree', char: 'J', label: 'Juletræ', say: 'Et af torvets juletræer. Alle kuglerne hænger på den ene side. Nogen gav op halvvejs.' },
+          { id: 'bench', char: 'h', label: 'Bænk', say: 'En bænk med en lille messingplade: "Til Lotte. Vi venter stadig. 2006."' },
+        ],
+      },
+      inside: {
+        name: 'Arkivet · Næstved Politi',
+        legend: ARKIV,
+        // a maze of shelves (s = top, f = front). The numbers, switches and darkness are in content/day8.js.
+        rows: [
+          '#########################',
+          '#ffffffffffffffffffffsff#',
+          '#::::::::::::::::::::s::#',
+          '#::::::::::::::::::::s::#',
+          '#::s::fffs::sffffff::f::#',
+          '#::s:::::s::s:::::::::::#',
+          '#::s:::::s::s:::::::::::#',
+          '#fff::s::f::sfffffffff::#',
+          '#:::::s:::::s:::::::::::#',
+          '#:::::s:::::s:::::::::::#',
+          '#::f::sffffff::s::s::fff#',
+          '#:::::s::::::::s::s:::::#',
+          '#:::::s::::::::s::s:::::#',
+          '#::sfff::s::f::s::ffff::#',
+          '#::s:::::s:::::s::::::::#',
+          '#::s:::::s:::::s::::::::#',
+          '#::f::sffffffffsffffff::#',
+          '#:::::s::::::::s::::::::#',
+          '#:::::s::::::::s::::::::#',
+          '#::fffs::fffs::f::ffff::#',
+          '#:::::s:::::s:::::::::::#',
+          '#:::::s:::::s:::::::::::#',
+          '##########::#############',
+          '#WWWWWWWWW::WWWWWWWWWWWW#',
+          '#QQQQ.............l.M...#',
+          '#.......................#',
+          '#....DDD................#',
+          '#p....................T.#',
+          '##########EE#############',
+        ],
+        spawn: { door: { x: 10, y: 27, dir: 'up' } },
+        doors: [{ x: 10, y: 28, w: 2, h: 1, to: 'outside', at: 'door' }],
+        objects: [
+          { id: 'kartotek', char: 'Q', label: 'Kartotek', say: 'Et kartotek med hundredvis af små skuffer.' },
+          { id: 'lamp', char: 'l', label: 'Arkitektlampe', say: 'En kraftig arkitektlampe.' },
+          { id: 'desk', char: 'D', label: 'Gerdas skrivebord', say: 'Et skrivebord med en gammel regnemaskine.' },
+          { id: 'coffee', char: 'M', label: 'Kaffeautomat', say: 'Kaffeautomaten tager kun tokroner fra før 1992. Gerda har en skål med dem.' },
+          { id: 'xtree', char: 'T', label: 'Juletræ', say: 'Et lille juletræ, pyntet med papirclips og makuleret papir. Sagsakter fra 1964, hvis man kigger nøje.' },
+          { id: 'plant', char: 'p', label: 'Plante', say: 'En plante, der aldrig har set solen. Den er af plastik. Gerda vander den alligevel.' },
         ],
       },
     },

@@ -17,6 +17,13 @@ const find = (day, key, title = day2.ITEMS[key].title) => ({ day: 2, key, title,
 const TAPE = { day: 7, key: 'tape', title: 'Majas sidste bånd', hold: true, when: (s) => f(s, 'd7_wall') || solved(s, 7),
   pic: '<svg class="find-img" viewBox="0 0 80 50" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="50" fill="#141a26"/><rect x="14" y="8" width="52" height="34" fill="#20242c"/><rect x="18" y="11" width="44" height="10" fill="#f1ead2"/><rect x="21" y="14" width="34" height="1" fill="#22293f"/><rect x="21" y="17" width="26" height="1" fill="#22293f"/><rect x="24" y="24" width="32" height="10" fill="#3a3f4a"/><rect x="27" y="26" width="6" height="6" fill="#c9cdd3"/><rect x="47" y="26" width="6" height="6" fill="#c9cdd3"/><rect x="26" y="38" width="28" height="4" fill="#3a3f4a"/></svg>' };
 
+const D8 = (body) => `<svg class="find-img" viewBox="0 0 80 50" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="50" fill="#141a26"/>${body}</svg>`;
+// day 8: what was left in the suitcase
+const CARBON = { day: 8, key: 'carbon', title: 'Karbonpapir fra 2006', hold: true, when: (s) => f(s, 'd8_s3') || solved(s, 8),
+  pic: D8('<rect x="22" y="4" width="36" height="42" fill="#22306a"/><path d="M27 12h22M27 18h26M27 24h18M27 34h24" stroke="#5f78c8" stroke-width="2"/>') };
+const LEDGER = { day: 8, key: 'ledger', title: 'Kosterprotokollen 2006', hold: true, when: (s) => f(s, 'd8_s3') || solved(s, 8),
+  pic: D8('<rect x="18" y="5" width="44" height="40" fill="#5a2a24"/><rect x="18" y="5" width="6" height="40" fill="#3f1c18"/><rect x="31" y="13" width="24" height="12" fill="#f1ead2"/><path d="M34 17h18M34 21h12" stroke="#3a2a1e"/>') };
+
 export const BOARD_PEOPLE = [
   {
     id: 'maja', name: 'Maja Lund', role: 'Savnet · vært på "Kolde Spor"', portrait: 'maja', pos: [50, 40],
@@ -80,6 +87,7 @@ export const BOARD_PEOPLE = [
       { day: 5, when: (s) => f(s, 'd5_henrik'), text: 'Om Emil: "Der er noget, han ikke vil have, du ved. Hold øje med ham."' },
       { day: 6, when: (s) => f(s, 'd6_henrik'), text: 'Om Sofie: "Spørg, hvem der tjener penge, hvis afsnit 48 alligevel udkommer."' },
       { day: 7, when: (s) => f(s, 'd7_henrik'), text: 'Tvivler på Næstved-arkivet: "Vi vendte hver en sten i 2006." Mener, Torben Kjær er tråden.' },
+      { day: 8, when: (s) => f(s, 'd8_henrik'), text: 'Om stopordren i 2006: "Jeg ledede efterforskningen, men ordren kom oppefra. Jeg var imod."' },
     ],
     items: [],
   },
@@ -93,8 +101,10 @@ export const BOARD_PEOPLE = [
       { day: 2, when: (s) => f(s, 'd2_shelf'), text: 'Kendte Maja: et foto fra 2005 viser dem sammen i Næstved.' },
       { day: 7, when: (s) => solved(s, 7), text: 'Cyklede hjem fra sommerfesten på Sandby Strand d. 15/7-2006 ved ét-tiden (rød cykelhjelm). Forsvandt.' },
       { day: 7, when: (s) => solved(s, 7), text: 'Eftersøgningen søgte kun langs vandet – aldrig ved den gamle lade nord for vejen. Stoppet efter tre døgn.' },
+      { day: 8, when: (s) => f(s, 'd8_s3') || solved(s, 8), text: 'Hendes sag 0718/2006 er slettet i computeren og blev flyttet tre gange på én dag, 20/7-2006. Selve mappen er væk.' },
+      { day: 8, when: (s) => f(s, 'd8_carbon') || solved(s, 8), text: 'Ordren 19/7-2006: "Eftersøgningen indstilles straks. Området nord for landevejen skal IKKE gennemsøges."' },
     ],
-    items: [find(2, 'shelf')],
+    items: [find(2, 'shelf'), CARBON, LEDGER],
   },
   {
     id: 'torben', name: 'Torben Kjær', role: 'Kjær Ejendomme, Næstved', portrait: 'torben', pos: [68, 86],
@@ -108,16 +118,26 @@ export const BOARD_PEOPLE = [
     items: [find(2, 'table')],
   },
   {
+    id: 'rask', name: 'Poul Rask', role: 'Politichef i Næstved, 2006', portrait: null, pos: [32, 86],
+    show: (s) => f(s, 'd8_carbon') || solved(s, 8),
+    facts: [
+      { day: 8, when: () => true, text: 'Hans navn står på ordren, der stoppede eftersøgningen af Lotte: "Politikommissær P. Rask, e.f., tjenestenr. 4471".' },
+      { day: 8, when: (s) => solved(s, 8), text: '400.000 kr. forsvandt fra politiets pengeskab omkring 1/7-2006. Ud for tallet står igen 4471.' },
+    ],
+    items: [],
+  },
+  {
     id: 'greycar', name: 'Manden i den grå bil', role: 'Ukendt', portrait: null, pos: [50, 88],
     show: (s) => f(s, 'd2_greycar') || f(s, 'd3_greycar'),
     facts: [
       { day: 2, when: (s) => f(s, 'd2_greycar'), text: 'Naboen, fru Holm, så en ældre mand sidde i en grå bil og kigge op mod Majas vinduer flere aftener i ugen før.' },
       { day: 3, when: (s) => f(s, 'd3_greycar'), text: 'Pølsemanden Bent: en grå stationcar holdt i busbanen under festen. En ældre mand med telefonen for øret. Kørte kl. 23:41 – lige efter opkaldet.' },
       { day: 4, when: (s) => solved(s, 4), text: 'Grå Volvo stationcar, nummerplade C? 4? ?18. Hentede Maja under banen ved Nørrebro St. kl. 23:54. Ældre mand med gråt hår bag rattet.' },
+      { day: 8, when: (s) => solved(s, 8), text: 'Kasper: Pladen passer ikke på nogen af mændene i Majas liv. Måske står bilen i en andens navn.' },
     ],
     items: [],
   },
 ];
 
 // Extra strings between people (besides everyone → Maja), once both are on the board
-export const BOARD_LINKS = [['lotte', 'torben']];
+export const BOARD_LINKS = [['lotte', 'torben'], ['lotte', 'rask']];

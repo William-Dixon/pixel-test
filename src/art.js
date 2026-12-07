@@ -616,7 +616,18 @@ const TILE_DEFS = [
     R(c, 2, 2, 12, 10, '#7a1f24'); R(c, 2, 2, 12, 1, '#a8323a');
     for (let y = 4; y < 11; y += 3) for (let x = 3; x < 13; x += 3) R(c, x, y, 2, 2, (x + y) % 2 ? '#f2c76b' : '#e9e3d0');
     R(c, 6, 7, 2, 2, '#3e8f5a'); }],
+
+  // ---------- Næstved (day 8): half-timbered houses, the station clock, Gerda's card index and lamp ----------
+  ['TIMBER', (c) => timber(c)],
+  ['TIMBER_W', (c) => { timber(c); R(c, 4, 4, 8, 8, '#3a2418'); R(c, 5, 5, 6, 6, '#f2c76b'); R(c, 5, 5, 6, 1, '#ffe4a1'); R(c, 7, 5, 1, 6, '#3a2418'); R(c, 5, 8, 6, 1, '#3a2418'); }],
+  ['TIMBER_D', (c) => { timber(c); R(c, 4, 2, 8, 14, '#3a2418'); R(c, 5, 3, 6, 13, '#3f6b45'); R(c, 6, 4, 4, 3, '#f2c76b'); R(c, 9, 9, 1, 1, '#d9c27a'); }],
+  ['SCLOCK', (c) => { wall(c, WALLS.brick); R(c, 3, 2, 10, 11, '#1b1d24'); R(c, 4, 3, 8, 9, '#f1ead2'); R(c, 7, 4, 1, 4, '#1b1d24'); R(c, 7, 7, 3, 1, '#1b1d24'); }],
+  ['KARTOTEK', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 0, 0, 16, 15, '#6a4426'); R(c, 0, 0, 16, 1, '#8a5f3a'); for (let y = 2; y < 14; y += 4) for (let x = 1; x < 16; x += 5) { R(c, x, y, 4, 3, '#8a5f3a'); R(c, x + 1, y, 2, 1, '#f1ead2'); R(c, x + 1, y + 2, 2, 1, '#d9b45e'); } }],
+  ['ARKREOL', (c) => { R(c, 0, 0, 16, 16, '#2f362f'); R(c, 0, 0, 16, 2, '#78857a'); for (let x = 0; x < 16; x += 4) { R(c, x, 3, 3, 5, ['#b89a66', '#a5855a', '#c9b88c', '#8a5a4a'][x / 4]); R(c, x, 10, 3, 5, ['#8f7a56', '#c9b88c', '#a5855a', '#9c8f7a'][x / 4]); } R(c, 0, 8, 16, 1, '#5f6b60'); R(c, 0, 15, 16, 1, '#4b564d'); }],
+  ['ARKREOL_T', (c) => { R(c, 0, 0, 16, 16, '#56625a'); R(c, 0, 0, 16, 1, '#667268'); R(c, 0, 0, 1, 16, '#667268'); R(c, 15, 0, 1, 16, '#465048'); R(c, 4, 4, 8, 7, '#8f7a56'); R(c, 4, 4, 8, 2, '#a5855a'); }],
+  ['ARKLAMP', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 1, 8, 14, 6, '#7a5536'); R(c, 1, 8, 14, 1, '#8d6542'); R(c, 1, 14, 14, 1, '#4f3622'); R(c, 11, 2, 1, 7, '#c9cdd3'); R(c, 6, 1, 6, 1, '#c9cdd3'); R(c, 3, 1, 5, 3, '#3f8a4a'); R(c, 3, 4, 5, 1, '#fff2a8'); R(c, 2, 9, 7, 3, '#ffe9a0'); R(c, 10, 9, 3, 1, '#c9cdd3'); }],
 ];
+function timber(c) { R(c, 0, 0, 16, 16, '#d8b878'); speckle(c, ['#c9a868', '#e3c68a'], 14, 81); R(c, 0, 0, 16, 2, '#4a2e1e'); R(c, 0, 14, 16, 2, '#4a2e1e'); R(c, 0, 0, 2, 16, '#4a2e1e'); R(c, 14, 0, 2, 16, '#4a2e1e'); }
 
 export const TILE = {};
 TILE_DEFS.forEach(([name], i) => { TILE[name] = i; });
@@ -636,6 +647,7 @@ export const SOLID = [
   'ARENA', 'ARENA_LIT', 'POSTER', 'GARDEROBE', 'MERCH', 'FOYERWALL',
   'ROPE', 'POSTER2', 'HALLWALL', 'SEATS_A', 'SEATS_B', 'STAGE', 'STAGE_EDGE', 'LEDWALL', 'SPEAKER', 'BARRIER', 'FOH', 'RIG', 'RIG_LAMPS', 'SEAT_L', 'SEAT_R', 'GATE', 'MIRROR', 'DOCK', 'CATER',
   'CWALL', 'FOAM', 'RWALL', 'RWALL_X', 'BOXES', 'KDESK', 'KSOFA',
+  'TIMBER', 'TIMBER_W', 'TIMBER_D', 'SCLOCK', 'KARTOTEK', 'ARKLAMP', 'ARKREOL', 'ARKREOL_T',
   'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_STABLE_L', 'F_STABLE_R', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
   ...TRANSIT_SOLID,
 ].map((n) => TILE[n]);
@@ -740,6 +752,9 @@ export const PEOPLE = {
   guitar: { skin: '#f0c6a0', hair: '#141414', top: '#8a3340', topDark: '#6d2832', bottom: '#16171c' },
   bass: { skin: '#a8714e', hair: '#e9ecef', top: '#2b3d5c', topDark: '#22314a', bottom: '#16171c', long: true },
   drums: { skin: '#e9c09b', hair: '#c4782e', top: '#16171c', topDark: '#0e0f12', bottom: '#16171c' },
+  // day 8: Gerda in the archive, Egon who sells Christmas trees in Næstved
+  gerda: { skin: '#f0d0b4', hair: '#b8582e', top: '#7a6a2e', topDark: '#5f5224', bottom: '#4a3a4a', glasses: true, accent: '#c0453f' },
+  egon: { skin: '#e3b48f', hair: '#9a3a32', top: '#3f5a3a', topDark: '#30462c', bottom: '#4a3a2a', accent: '#e9e3d0' },
   keys: { skin: '#6e4a32', hair: '#141414', top: '#5f8a63', topDark: '#4a6e4d', bottom: '#16171c', long: true },
 };
 
