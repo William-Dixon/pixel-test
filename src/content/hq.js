@@ -19,7 +19,7 @@ export const ORDERS = {
   norrebro: 'Kasper fra IT tager med dig til Nørrebro St. Han sidder ved sin plads – uden vindue. Overvågningen lyver ikke – men den kan være svær at læse.',
   riget: 'Kæresten, Emil, siger, han var på arbejde. Tjek det på Rigshospitalet.',
   arena: 'Sofie var til koncert i Royal Arena dagen efter. Jeg vil vide, hvorfor hun gik tidligt.',
-  laerkevej: 'Hassan har fundet et kælderrum på Lærkevej. Tag derud.',
+  laerkevej: 'Hassan har fundet låsen til nøglen "K": et kælderrum på Lærkevej 9. Ja, din egen gade. Tag derud.',
   naestved: 'Næstved. Arkivet fra 2006. Bach siger, det er spild af tid. Jeg siger, du tager derned.',
   sandby: 'Sandby. Der hvor det hele begyndte i 2006.',
 };

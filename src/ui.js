@@ -9,6 +9,8 @@ const root = document.getElementById('ui');
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 export const ui = {
+  held: null, // the find she's holding: { key, title, pic } (from the board, not saved)
+  canHold: false, // true while she's walking around (not behind the main menu)
   busy: false, // true while dialogue or a modal is open → game input paused
 
   init() {
@@ -26,13 +28,25 @@ export const ui = {
     this.help = el('div', 'help', 'Piletaster / WASD: gå &nbsp;·&nbsp; E / mellemrum: tal &amp; undersøg &nbsp;·&nbsp; T: tavle &nbsp;·&nbsp; Esc: menu');
     this.dialog = el('div', 'dialog hidden');
     this.toastEl = el('div', 'toast hidden');
-    root.append(this.hud, this.prompt, this.help, this.dialog, this.toastEl);
+    this.heldEl = el('div', 'held hidden');
+    root.append(this.hud, this.heldEl, this.prompt, this.help, this.dialog, this.toastEl);
     this.setHudVisible(false);
   },
 
-  setHudVisible(v) { this.hud.style.display = this.help.style.display = v ? '' : 'none'; },
+  setHudVisible(v) { this.hud.style.display = this.help.style.display = this.heldEl.style.display = v ? '' : 'none'; },
   setHud(left) { this.hudLeft.innerHTML = left; },
   showPrompt(text) { if (text) { this.prompt.innerHTML = text; this.prompt.classList.remove('hidden'); } else this.prompt.classList.add('hidden'); },
+
+  // take a find out (or put it away: null)
+  hold(item) {
+    this.held = item; const h = this.heldEl;
+    h.classList.toggle('hidden', !item); h.innerHTML = '';
+    if (!item) return;
+    sfx('click');
+    h.append(el('div', 'held-pic', item.pic || ''), el('div', 'held-txt', `<span>I hånden</span>${item.title}`));
+    const b = el('button', 'btn small ghost', 'Læg væk'); b.onclick = () => { if (!this.busy) this.hold(null); }; h.append(b);
+    this.toast('Gå hen til det, du vil bruge beviset på, og tryk <b>E</b>', 4500);
+  },
 
   toast(text, ms = 3500) {
     this.toastEl.innerHTML = text; this.toastEl.classList.remove('hidden');

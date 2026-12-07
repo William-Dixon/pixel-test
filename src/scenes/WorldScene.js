@@ -310,7 +310,8 @@ export class WorldScene extends Phaser.Scene {
     const fx = p.x + dx * 12, fy = p.y + 3 + dy * 12;
     let best = null, bd = 13;
     for (const it of this.interactables) {
-      const dd = Math.hypot(it.x - fx, it.y - fy);
+      let dd = Math.hypot(it.x - fx, it.y - fy);
+      if (it.dog && ui.held) { if (dd >= 13) continue; dd = 12.9; } // holding a find: the dog mustn't get in the way
       if (dd < bd) { bd = dd; best = it; }
     }
     this.focus = best;

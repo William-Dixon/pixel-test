@@ -530,13 +530,19 @@ const CALLS = {
     () => 'Som aftalt i går: Majas lejlighed på Mågevej. Patruljen fra Station Nørrebro holder vagt derude.',
     () => 'Folk efterlader altid spor derhjemme. Find dem, før nogen andre gør.',
   ],
+  7: [
+    () => `Krogh. ... ${N()}? Sid ned, hvis du ikke allerede gør det.`,
+    () => 'Nøglen fra Majas jakke, den med "K" på. Hassan har fundet låsen. Et kælderrum, lejet af en "M. Sander". Maja Sander Lund.',
+    () => 'Adressen er Lærkevej 9.',
+    () => '... Ja. Jeg har slået det op to gange. Det er skråt over for din egen hoveddør.',
+  ],
 };
 
 async function phoneHome(scene) {
   const n = unlockedDays(), d = currentDay();
   let info = null;
   if (d > 24) info = 'Din telefon. Sagen er opklaret. Krogh har sendt en enkelt sms: "Tak." Det er det længste, hun nogensinde har skrevet.';
-  else if (d <= n) info = `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. Tag på Rigspolitiet – metroen går fra Nørrebro St.`;
+  else if (d <= n) info = `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. ${d === 7 ? 'Det er lige udenfor: Lærkevej 9.' : 'Tag på Rigspolitiet – metroen går fra Nørrebro St.'}`;
   else if (!BUILT.has(d) || !hasCode(d)) info = `Din telefon. Ingen nye opkald. Kapitel ${d} er ikke klar endnu.`;
   if (!friendsUnlocked()) { // before day 3: only Krogh in the phone
     if (info) { await ui.say(null, info); return; }
@@ -588,18 +594,19 @@ async function kroghCall(scene, d) {
   const lines = CALLS[d] ? CALLS[d].map((f) => f())
     : [`Krogh. ... ${N()}? Godt, du ringer.`, ORDERS[loc] || `Næste kapitel: ${DAYS[d].title}. ${DAYS[d].sub}.`];
   await ui.talk(lines.map((t) => [BOSS, t, 'birgitte']));
-  const c = await ui.choose(BOSS, 'Kom forbi Rigspolitiet først, så får du detaljerne.', ['Jeg er på vej.', 'Lige om lidt.'], 'birgitte');
+  const next = d === 7; // day 7 is on her own street: no need to go to Rigspolitiet first
+  const c = await ui.choose(BOSS, next ? 'Du behøver ikke komme forbi Rigspolitiet. Bare gå ud ad døren.' : 'Kom forbi Rigspolitiet først, så får du detaljerne.', [next ? 'Jeg går derover nu.' : 'Jeg er på vej.', 'Lige om lidt.'], 'birgitte');
   if (c === 0) {
-    await ui.say(BOSS, 'Godt. Jeg venter.', 'birgitte');
+    await ui.say(BOSS, next ? 'Godt. Hassan holder på gaden. Og tag en lommelygte med.' : 'Godt. Jeg venter.', 'birgitte');
     sfx('hangup');
     scene.leaving = true; scene.playing = false; ui.showPrompt(null); scene.player.setVelocity(0);
     sfx('door');
     scene.cameras.main.fadeOut(600, 0, 0, 0);
-    scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => window.dispatchEvent(new Event('code-opened')));
+    scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => window.dispatchEvent(new CustomEvent('code-opened', { detail: next ? { place: 'laerkevej', area: 'outside', at: 'home' } : null })));
   } else {
     await ui.say(BOSS, 'Fint. Men ikke for længe – sagen bliver ikke varmere af at vente.', 'birgitte');
     sfx('hangup');
-    ui.toast(`🔓 Kapitel ${d} · ${DAYS[d].title} er åbent. Tag på Rigspolitiet, når du er klar.`, 6000);
+    ui.toast(`🔓 Kapitel ${d} · ${DAYS[d].title} er åbent. ${next ? 'Gå ud på Lærkevej' : 'Tag på Rigspolitiet'}, når du er klar.`, 6000);
   }
 }
 
@@ -635,6 +642,16 @@ async function sofa(scene) {
 // ---------- coming home later ----------
 async function interactHome(id, scene) {
   if (id === 'william_home') {
+    // ✏️ day 7: Maja's secret basement is on their own street
+    if (currentDay() === 7 && unlockedDays() >= 7 && !state.flags.d7_william) {
+      state.flags.d7_william = true; save();
+      await ui.talk([
+        [ME, 'Vent … HER på vejen? Maja Lund har siddet i en kælder HER PÅ VEJEN?', 'william_home'],
+        [ME, 'Jeg har sagt "godmorgen" til en kvinde med høretelefoner hver dag i et halvt år. Jeg troede, hun var DJ.', 'william_home'],
+        [ME, 'Pas på dig selv dernede, ikke? Jeg kan se kældertrappen fra vinduet. Jeg holder vagt. Med en kop te.', 'william_home'],
+      ]);
+      return true;
+    }
     const line = talkedTonight ? HOME_EXTRA[(extraI = (extraI + 1) % HOME_EXTRA.length)] : HOME_LINES[today() - 1];
     talkedTonight = true;
     await ui.say(ME, line(), 'william_home');

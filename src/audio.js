@@ -268,6 +268,10 @@ export function ambience(name, fade = 1.2) {
 
 // ================= effects =================
 const SFX = {
+  // day 7: a heavy lock springs open · the power comes on · a red string is pulled tight
+  unlock(t) { const g = gainTo(sfxBus); env(g, t, 0.2, 0.002, 0.12); noise(t, 0.14, lp(900, g)); const g2 = gainTo(sfxBus); env(g2, t + 0.07, 0.16, 0.002, 0.2); osc('triangle', 150, t + 0.07, t + 0.35, g2); },
+  power(t) { const g = gainTo(lp(700, sfxBus)); env(g, t, 0.12, 0.08, 0.9); const o = osc('sawtooth', 50, t, t + 1.1, g); o.frequency.linearRampToValueAtTime(100, t + 0.4); },
+  string(t) { INST.pluck(57, t, 0.5, sfxBus, 1.6); INST.pluck(64, t + 0.08, 0.5, sfxBus, 1.2); },
   click(t) { const g = gainTo(sfxBus); env(g, t, 0.05, 0.002, 0.04); osc('square', 1200, t, t + 0.06, lp(2500, g)); },
   wrong(t) { const g = gainTo(sfxBus); env(g, t, 0.07, 0.005, 0.2); osc('square', 130, t, t + 0.24, lp(800, g)); }, // a low 'nope' buzz
   // a little marimba ringtone
@@ -305,6 +309,16 @@ const SFX = {
   // a level is solved
   solved(t) { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].forEach((c, i) => c.forEach((m) => INST.keys(m, t + i * 0.16, 0.4, sfxBus, 0.9))); },
 };
+// day 7: tape hiss while tuning Maja's last tape (0 = silent, 1 = all noise)
+let hiss = null;
+export function tapeNoise(level) {
+  if (!ctx || ctx.state !== 'running') return;
+  if (!hiss) {
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = 0.5; hiss = ctx.createGain(); hiss.gain.value = 0;
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.connect(f); f.connect(hiss); hiss.connect(sfxBus); s.start();
+  }
+  hiss.gain.setTargetAtTime(settings.muted ? 0 : level * 0.09, ctx.currentTime, 0.08);
+}
 export function sfx(name) {
   if (!ctx || ctx.state !== 'running' || settings.muted || !SFX[name]) return;
   SFX[name](ctx.currentTime + 0.01);

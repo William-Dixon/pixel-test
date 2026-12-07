@@ -9,7 +9,13 @@ import * as day2 from './day2.js';
 
 const solved = (s, d) => !!s.solved[d];
 const f = (s, k) => !!s.flags[k];
-const find = (day, key) => ({ day: 2, key, title: day2.ITEMS[key].title, pic: day2.PICS[key], when: (s) => f(s, `d2_${key}`) || solved(s, 2) });
+// key: what a day script sees when she takes the item out (useEvidence in dayN.js)
+const NOT_A_THING = ['desk']; // finds that can't be held (an empty space)
+const find = (day, key, title = day2.ITEMS[key].title) => ({ day: 2, key, title, hold: !NOT_A_THING.includes(key), pic: day2.PICS[key], when: (s) => f(s, `d2_${key}`) || solved(s, 2) });
+
+// day 7: the hidden cassette
+const TAPE = { day: 7, key: 'tape', title: 'Majas sidste bånd', hold: true, when: (s) => f(s, 'd7_wall') || solved(s, 7),
+  pic: '<svg class="find-img" viewBox="0 0 80 50" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="50" fill="#141a26"/><rect x="14" y="8" width="52" height="34" fill="#20242c"/><rect x="18" y="11" width="44" height="10" fill="#f1ead2"/><rect x="21" y="14" width="34" height="1" fill="#22293f"/><rect x="21" y="17" width="26" height="1" fill="#22293f"/><rect x="24" y="24" width="32" height="10" fill="#3a3f4a"/><rect x="27" y="26" width="6" height="6" fill="#c9cdd3"/><rect x="47" y="26" width="6" height="6" fill="#c9cdd3"/><rect x="26" y="38" width="28" height="4" fill="#3a3f4a"/></svg>' };
 
 export const BOARD_PEOPLE = [
   {
@@ -27,9 +33,11 @@ export const BOARD_PEOPLE = [
       { day: 3, when: (s) => solved(s, 3), text: 'Gik alene ned i metroen ved Rådhuspladsen kl. 23:45 – Cityringen kører direkte til Nørrebro St.' },
       { day: 4, when: (s) => solved(s, 4), text: 'Kl. 23:54 satte hun sig selv ind på passagersædet i en grå Volvo stationcar under banen på Nørrebrogade. Hun kendte føreren.' },
       { day: 7, when: (s) => solved(s, 7), text: 'Havde et hemmeligt studie i en kælder på Lærkevej, lejet som "M. Sander". Hendes originaloptagelse "INTERVIEW – L." er stjålet.' },
+      { day: 7, when: (s) => solved(s, 7), text: 'Indbruddet i kælderen: ruden slået ind udefra lørdag nat. Grå uldfibre – uldhandsker, som på trusselsbrevet.' },
+      { day: 7, when: (s) => solved(s, 7), text: 'Hendes sidste bånd: "Der findes en kopi. Den ligger, hvor jeg lærte at stille spørgsmål … så stol ikke på –" Klik.' },
       { day: 7, when: (s) => f(s, 'd7_code'), text: 'Efterlod en kodet seddel på væggen: "Hvis du kan læse det her, ved du, hvor jeg gemmer det."' },
     ],
-    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats'), find(2, 'night'), find(2, 'sofa')],
+    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats', 'Nøgle mærket "K"'), find(2, 'night'), find(2, 'sofa'), TAPE],
   },
   {
     id: 'emil', name: 'Emil Holt', role: 'Kæreste · læge på Rigshospitalet', portrait: 'emil', pos: [16, 20],

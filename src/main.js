@@ -161,14 +161,15 @@ window.addEventListener('prolog-done', async () => {
   await enterEvening(null);
 });
 
-async function enterEvening(testDay) {
+async function enterEvening(testDay, dest = null) {
   const d = currentDay(), n = unlockedDays();
   if (d <= n && d <= 24 && BUILT.has(d) && !state.seenIntro[d]) {
     await ui.dayCard(d, ACTS[DAYS[d].act], DAYS[d].title, DAYS[d].sub);
     state.seenIntro[d] = true; save();
   }
 
-  if (testDay && PLACES[DAYS[testDay].loc]) startAt({ place: DAYS[testDay].loc, area: 'outside', at: 'start' });
+  if (dest) startAt(dest);
+  else if (testDay && PLACES[DAYS[testDay].loc]) startAt({ place: DAYS[testDay].loc, area: 'outside', at: 'start' });
   else if (!state.solved[1]) startAt({ place: 'rigspolitiet', area: 'outside', at: 'start' });
   else startAt({ place: 'rigspolitiet', area: 'inside', at: 'hq' });
 
@@ -177,7 +178,7 @@ async function enterEvening(testDay) {
 }
 
 // a code was accepted on the phone at home: straight to the new chapter (day card → Rigspolitiet)
-window.addEventListener('code-opened', async () => { ui.setHudVisible(false); await enterEvening(null); });
+window.addEventListener('code-opened', async (e) => { ui.setHudVisible(false); await enterEvening(null, e.detail); });
 
 // Re-check every minute (markers above doors)
 setInterval(() => {

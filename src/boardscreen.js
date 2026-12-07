@@ -1,6 +1,7 @@
 // The investigation board: people pinned to a cork board with red string.
 // Click a person to see what we know and the finds connected to them.
-// The old clue notes live on a second tab.
+// All the finds together are on the "Beviser" tab, and the clue notes on "Noter".
+// In the game, finds have a "Tag frem" button: she then holds it in her hand (ui.hold) and uses it with E.
 import { ui } from './ui.js';
 import { state } from './state.js';
 import { portraitDataURL } from './art.js';
@@ -9,6 +10,7 @@ import { BOARD_PEOPLE, BOARD_LINKS } from './content/board.js';
 const tilt = (id) => ((id.charCodeAt(0) * 7 + id.length * 13) % 9) - 4; // a stable little tilt per card
 
 export function openBoard() {
+  const canUse = ui.canHold && !document.querySelector('.menu'); // not from the main menu
   const people = BOARD_PEOPLE.filter((p) => p.show(state));
   const byId = Object.fromEntries(people.map((p) => [p.id, p]));
   const lines = [
@@ -26,10 +28,12 @@ export function openBoard() {
     ? state.clues.map((c, i) => `<div class="note" style="--r:${((i * 37) % 9) - 4}deg"><div class="pin"></div><div class="note-day">Dag ${c.day}</div><b>${c.title}</b><p>${c.text}</p></div>`).join('')
     : '<p class="empty">Ingen noter endnu.</p>';
 
+  const finds = people.flatMap((p) => p.items).filter((x) => x.when(state));
+  const itemHtml = (x) => `<div class="b2-item">${x.pic || ''}<div>${x.title}</div>${canUse && x.hold ? `<button class="btn small b2-use" data-key="${x.key}">${ui.held?.key === x.key ? 'Læg væk' : 'Tag frem'}</button>` : ''}</div>`;
   const m = ui.modal(`
     <h2>Efterforskningstavle</h2>
     <div class="sub">Sag: Forsvindingen af Maja Lund · Efterforsker: ${state.name || '–'}</div>
-    <div class="b2-tabs"><button class="cf-tab on" data-tab="people">Personer</button><button class="cf-tab" data-tab="notes">Noter (${state.clues.length})</button></div>
+    <div class="b2-tabs"><button class="cf-tab on" data-tab="people">Personer</button><button class="cf-tab" data-tab="finds">Beviser (${finds.length})</button><button class="cf-tab" data-tab="notes">Noter (${state.clues.length})</button></div>
     <div class="b2" data-pane="people">
       <div class="b2-cork">
         <svg class="b2-strings" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -39,6 +43,7 @@ export function openBoard() {
       </div>
       <div class="b2-detail"><p class="b2-hint">Klik på en person for at se, hvad vi ved – og hvilke beviser der hører til.</p></div>
     </div>
+    <div class="b2-finds" data-pane="finds" style="display:none">${finds.length ? finds.map(itemHtml).join('') : '<p class="b2-hint">Ingen beviser endnu.</p>'}</div>
     <div class="cork" data-pane="notes" style="display:none">${notes}</div>
     <div class="row"><button class="btn close">Luk [T]</button></div>`, 'board2');
 
@@ -56,7 +61,7 @@ export function openBoard() {
       <h4>Det ved vi</h4>
       ${facts.length ? `<ul class="b2-facts">${facts.map((x) => `<li><span class="b2-day">Dag ${x.day}</span>${x.text}</li>`).join('')}</ul>` : '<p class="b2-hint">Ingenting endnu.</p>'}
       <h4>Beviser</h4>
-      ${items.length ? `<div class="b2-items">${items.map((x) => `<div class="b2-item">${x.pic || ''}<div>${x.title}</div></div>`).join('')}</div>` : '<p class="b2-hint">Ingen beviser knyttet til personen endnu.</p>'}`;
+      ${items.length ? `<div class="b2-items">${items.map(itemHtml).join('')}</div>` : '<p class="b2-hint">Ingen beviser knyttet til personen endnu.</p>'}`;
   };
   box.querySelectorAll('.b2-card').forEach((c) => {
     c.onclick = () => show(c.dataset.id);
@@ -67,6 +72,12 @@ export function openBoard() {
     box.querySelectorAll('[data-pane]').forEach((pane) => { pane.style.display = pane.dataset.pane === t.dataset.tab ? '' : 'none'; });
   });
   show('maja');
+  // "Tag frem": put the board away and hold the find
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.b2-use'); if (!b) return;
+    const it = finds.find((x) => x.key === b.dataset.key);
+    close(); ui.hold(ui.held?.key === it.key ? null : it);
+  });
 
   const close = () => { window.removeEventListener('keydown', key); m.close(); };
   const key = (e) => { if (['KeyT', 'Escape'].includes(e.code)) close(); };

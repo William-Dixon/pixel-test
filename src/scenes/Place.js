@@ -118,6 +118,9 @@ export class Place extends WorldScene {
       ambience(amb !== 'under' && amb !== 'arena' && snowing() ? `${amb}Snow` : amb);
     }
 
+    ui.canHold = !data.title; // "Tag frem" on the investigation board
+    this.addHeld();
+
     if (data.title) { // backdrop behind the main menu
       this.playing = false; cam.stopFollow(); cam.centerOn(W / 2, 8 * TS);
       return;
@@ -216,7 +219,17 @@ export class Place extends WorldScene {
       const name = LOC_NAMES[target.place] || 'Stedet';
       return this.blocked(`<b>${name}</b><br><br>Du går op ad trappen og kigger dig omkring. Der er ikke noget for dig her endnu – sagen fører dig hertil på en senere dag.`);
     }
+    // a day script can guard a door (day 7: the padlock on Maja's basement)
+    if (this.content?.gated?.(door)) return this.throughGate(target);
     this.go(target);
+  }
+
+  async throughGate(target) {
+    this.leaving = true; this.playing = false; ui.showPrompt(null);
+    this.player.setVelocity(0);
+    if (await this.content.gate(this)) return this.go(target);
+    this.player.setPosition(this.lastSafe.x, this.lastSafe.y + 4);
+    this.leaving = false; this.playing = true;
   }
 
   async blocked(html) {
@@ -242,6 +255,8 @@ export class Place extends WorldScene {
     if (obj?.travel) { await this.travel(); return; }
     let handled = false;
     if (this.companion && it.id === this.companion.id) { await this.companion.talk(); handled = true; }
+    // ✏️ E while holding a find: a day script can react with useEvidence(key, targetId, api) → true if it did something
+    if (!handled && ui.held) handled = !!(await this.content?.useEvidence?.(ui.held.key, it.id, { startLevel: () => this.runLevel(), area: this.areaId, scene: this }));
     if (!handled && this.placeId === 'rigspolitiet') handled = await hq.interact(it.id, { day: this.day, area: this.areaId });
     if (!handled && this.content) handled = (await this.content.interact(it.id, { startLevel: () => this.runLevel(), area: this.areaId, scene: this })) !== false;
     if (!handled) handled = await concert.interact(it.id, this);
@@ -250,6 +265,29 @@ export class Place extends WorldScene {
       if (o) await ui.say(null, o.say);
     }
     if (it.npc) it.npc.setFrame(['down', 'left', 'right', 'up'].indexOf(it.npc.baseDir) * 3);
+  }
+
+  // the find in her hand: a tiny picture that follows her
+  addHeld() {
+    const draw = (key, fn) => {
+      if (this.textures.exists(key)) return;
+      const t = this.textures.createCanvas(key, 9, 9), g = t.getContext();
+      fn((x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }); t.refresh();
+    };
+    draw('held_key', (r) => { r(0, 2, 5, 5, '#3a2a10'); r(1, 2, 3, 5, '#f2c94e'); r(0, 3, 5, 3, '#f2c94e'); r(2, 4, 1, 1, '#3a2a10'); r(5, 4, 4, 1, '#f2c94e'); r(6, 5, 1, 2, '#f2c94e'); r(8, 5, 1, 2, '#f2c94e'); });
+    draw('held_tape', (r) => { r(0, 1, 9, 7, '#0b0d12'); r(1, 2, 7, 2, '#f1ead2'); r(2, 5, 2, 2, '#c9cdd3'); r(5, 5, 2, 2, '#c9cdd3'); });
+    draw('held_paper', (r) => { r(1, 0, 7, 9, '#3a3527'); r(2, 1, 5, 7, '#f7f1de'); r(3, 2, 3, 1, '#8a7a5a'); r(3, 4, 3, 1, '#8a7a5a'); r(3, 6, 2, 1, '#c0302a'); });
+    const spr = this.add.image(0, 0, 'held_paper').setVisible(false);
+    const SIDE = { down: [5, 4], up: [5, 2], left: [-6, 4], right: [6, 4] };
+    const tick = () => {
+      const p = this.player, h = ui.held;
+      spr.setVisible(!!h && !!p && ui.canHold); if (!h || !p) return;
+      const [dx, dy] = SIDE[p.dir] || SIDE.down;
+      spr.setTexture({ coats: 'held_key', tape: 'held_tape' }[h.key] || 'held_paper');
+      spr.setPosition(Math.round(p.x) + dx, Math.round(p.y) + dy).setDepth(p.depth + (p.dir === 'up' ? -0.00005 : 0.00005));
+    };
+    this.events.on('postupdate', tick);
+    this.events.once('shutdown', () => this.events.off('postupdate', tick));
   }
 
   // the metro map / departure board

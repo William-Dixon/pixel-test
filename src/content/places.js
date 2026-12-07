@@ -757,7 +757,7 @@ export const PLACES = {
         marker: { x: 20.5, y: 4 },
         glows: ['j'],
         objects: [
-          { id: 'steps', char: '_', label: 'Kældertrappe', say: 'En smal trappe ned til kælderen. Det lugter af fugt og gammelt papir.' },
+          { id: 'steps', char: '_', label: 'Kældertrappe', say: 'En smal trappe ned til kælderen på Lærkevej 9. Det lugter af fugt og gammelt papir.' },
           { id: 'policecar', char: 'U', label: 'Politibil', say: 'En patruljevogn holder parkeret i gaden. Der er ingen i den.' }, // day7.js: Hassan's car
           { id: 'policecar', char: 'u', label: 'Politibil' },
           { id: 'bin', char: 'm', label: 'Skraldespand', say: 'En skraldespand. Nogen har smidt en hel bunke gamle aviser fra 2006 ud. Interessant – men gennemblødte.' },
