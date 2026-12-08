@@ -446,7 +446,7 @@ function table() {
 
 // ---------- 7. The torn photo: drag 20 pieces back into the frame ----------
 // The picture (200×150 units): Maja and Emil on the beach at Skagen.
-const PHOTO = `<svg viewBox="0 0 200 150" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+export const PHOTO = `<svg viewBox="0 0 200 150" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
   <rect width="200" height="150" fill="#f1ead2"/>
   <g transform="translate(6 6) scale(0.94)">
   <rect width="200" height="34" fill="#7fa8cf"/><rect y="34" width="200" height="18" fill="#93b8da"/><rect y="52" width="200" height="12" fill="#b3cde3"/>

@@ -1168,3 +1168,48 @@ canvas.pix, img.pix { width: 100%; height: 100%; image-rendering: pixelated; dis
 .d8-plan { display: block; width: 100%; max-height: 60vh; font-family: VT323, monospace; }
 .d8-legend { margin: 8px 0 0; font-size: 19px; color: var(--muted); }
 .d8-legend span { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #ff9a3a; }
+
+/* ---------- evidence close-ups (content/evidence.js) ---------- */
+.b2-look { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: zoom-in; }
+.b2-look span, .b2-look em { display: block; }
+.b2-look em { font-style: normal; color: var(--amber); font-size: 16px; }
+.b2-look:hover .find-img, .b2-look:focus-visible .find-img { border-color: var(--amber); }
+.b2-look:hover em { text-decoration: underline; }
+.ev-back { z-index: 110; }
+.modal.ev { width: min(900px, 96vw); max-height: 96vh; }
+.ev-art > svg { display: block; width: 100%; max-height: 56vh; }
+.ev-art svg text { font-family: 'VT323', monospace; }
+.ev-art svg g[font-family] text { font-family: inherit; }
+.ev-art svg .pen text, .ev-hand, .ev-bizcard i { font-family: 'Patrick Hand', cursive; }
+.ev-text { font-size: 22px; line-height: 1.2; margin: 14px 0 0; }
+.ev-text b { color: var(--amber); font-weight: normal; }
+.ev-cap { color: var(--muted); text-align: center; margin: 10px 0 0; }
+.ev-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ev-cal, .ev-news, .ev-bizcard, .ev-script, .ev-hand { background: #f1ead2; color: #1b1d24; }
+.ev-cal { padding-bottom: 8px; }
+.ev-cal h3 { margin: 0 0 6px; padding: 4px 12px; background: var(--red); color: #f1ead2; font-weight: normal; font-size: 26px; }
+.ev-cal div { display: flex; gap: 12px; padding: 4px 12px; font-size: 24px; }
+.ev-cal b { flex: none; width: 96px; font-weight: normal; color: #6a6252; }
+.ev-cal s { color: #8d8571; }
+.ev-cal mark, .ev-news mark { background: #f7df8a; color: inherit; }
+.ev-news { background: #e9ddb0; padding: 14px 20px; font: 21px/1.4 Georgia, serif; }
+.ev-news small { color: #5a5240; border-bottom: 1px solid #777; display: block; font-size: 16px; }
+.ev-news h3 { margin: 8px 0; font-size: 30px; line-height: 1.1; }
+.ev-news p { margin: 0 0 8px; }
+.ev-news u { text-decoration: underline 3px #2a5fd1; text-underline-offset: 3px; font-weight: bold; }
+.ev-news mark { background: none; border: 3px solid #c0302a; border-radius: 50%; padding: 0 6px; }
+.ev-polaroid { width: 250px; margin: 14px auto 0; background: #f6f2e6; color: #444; padding: 10px 10px 6px; text-align: center; }
+.ev-polaroid svg { display: block; width: 100%; }
+.ev-polaroid span { font: 20px/1.4 'Patrick Hand', cursive; }
+.ev-bizcard { min-height: 190px; padding: 12px 18px; display: flex; flex-direction: column; gap: 4px; font-size: 24px; }
+.ev-bizcard small, .ev-hand small, .ev-script small { font-family: 'VT323', monospace; font-size: 17px; color: #6a6252; display: block; }
+.ev-bizcard b { font-size: 40px; font-weight: normal; margin-top: 12px; }
+.ev-bizcard i { font-size: 32px; line-height: 1.2; font-style: normal; color: #1c2f7a; }
+.ev-photo { position: relative; width: min(560px, 100%, 66vh); margin: 0 auto; aspect-ratio: 4 / 3; }
+.ev-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ev-hand { margin-top: 12px; padding: 10px 18px; font-size: 28px; line-height: 1.2; color: #1c2f7a; }
+.ev-hand.card { background: #c9ac7c; color: #3a2a1e; }
+.ev-script { padding: 14px 20px; font: 21px/1.4 'Courier New', monospace; }
+.ev-script h3 { margin: 0 0 4px; font-size: 24px; }
+.ev-pages { display: flex; justify-content: space-between; margin-top: 8px; }
+@media (max-width: 620px) { .ev-pair { grid-template-columns: 1fr; } .ev .d8-book td { white-space: normal; font-size: 17px; padding: 4px; } .ev .d8-book { padding: 6px; overflow-x: auto; } }

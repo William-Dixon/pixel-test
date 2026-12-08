@@ -444,7 +444,7 @@ function kartotek(k) {
 }
 
 // ---------- the carbon paper: turn it the right way and light through it ----------
-const ORDER = [
+export const ORDER = [
   [40, 'NÆSTVED POLITI', 22], [70, '19. juli 2006            J.nr. 0718/2006', 17], [100, 'Vedr.: Lotte Kjær, 17 år', 17],
   [136, 'Eftersøgningen indstilles straks.', 19], [160, 'Området nord for landevejen skal', 19], [184, 'IKKE gennemsøges.', 19],
   [226, 'Politikommissær P. Rask', 19],
@@ -531,7 +531,7 @@ export const LEDGER = [
     ['31/8', 'Kontant bøde', 500, null, 876750],
   ] },
 ];
-const kr = (n) => (n == null ? '' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
+export const kr = (n) => (n == null ? '' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
 function ledger() {
   return game('Kosterprotokollen 2006', 'Alle penge, politiet passede på. <b>Ét sted passer tallene ikke. Bladr, og klik på linjen.</b>', '<div class="d8-book"></div><div class="d8-nav"><button class="btn small ghost prev">◀ Bladr</button><button class="btn small ghost next">Bladr ▶</button></div><div class="d8-form" hidden></div>', (box, { say, win }) => {
     const book = box.querySelector('.d8-book'), form = box.querySelector('.d8-form'); let p = 0, wrong = 0, hit = false;

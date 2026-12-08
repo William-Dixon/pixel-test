@@ -1,0 +1,74 @@
+// ✏️ The big, readable version of every find on the board ("Se nærmere", opened from boardscreen.js).
+// One entry per find key (see items in board.js): (s) => { html, text }. s = the saved state.
+// Nothing here may give away a puzzle she hasn't solved yet.
+import { ITEMS } from './day2.js';
+import { PHOTO } from './day2mini.js';
+import { LEDGER, ORDER, kr } from './day8.js';
+
+const cal = (h, rows) => `<div class="ev-cal"><h3>${h}</h3>${rows.map(([d, t]) => `<div><b>${d}</b><span>${t}</span></div>`).join('')}</div>`;
+const knit = Array.from({ length: 5 }, (_, r) => Array.from({ length: 6 }, (_, c) => `<path d="M${488 + c * 12} ${300 + r * 10}l6 7l6 -7"/>`).join('')).join('');
+
+const ART = {
+  calendar: () => `<div class="ev-pair">${cal('NOVEMBER 2026', [['Lør 21/11', '◯ S. 14'], ['Tir 24/11', '✚ 9:30'], ['Ons 25/11', '★ klip afs. 48'], ['Fre 27/11', '<s>visket ud</s>'], ['Søn 29/11', '☎ mor'], ['Man 30/11', '♪ Sofie 20']])}
+    ${cal('DECEMBER 2026', [['Aftryk', '<mark>◯ T. 21 – Sandby</mark>'], ['Tir 1/12', '⚡ E.'], ['Ons 2/12', '★ afs. 48 UDE!!'], ['Lør 12/12', '♪ julefrokost']])}</div>
+    <p class="ev-cap">★ optagelse · ◯ hemmeligt møde · ⚡ svær snak · ♪ fest · ✚ læge · ☎ ring til</p>`,
+
+  desk: () => `<svg viewBox="0 0 600 300"><rect width="600" height="300" fill="#2b3444"/><rect y="110" width="600" height="190" fill="#4a3526"/><rect y="110" width="600" height="8" fill="#664a34"/>
+    <path d="M0 170h600M0 235h600" stroke="#422e20" stroke-width="3"/>
+    <rect x="120" y="140" width="230" height="130" rx="6" fill="#5b4330" stroke="#e7e2d4" stroke-width="3" stroke-dasharray="10 8"/><text x="235" y="198" text-anchor="middle" font-size="26" fill="#e7e2d4">Her stod laptoppen</text><text x="235" y="226" text-anchor="middle" font-size="20" fill="#c9b79d">(rent felt i støvet)</text>
+    <rect x="480" y="22" width="60" height="64" rx="8" fill="#d8dce2"/><circle cx="499" cy="54" r="5" fill="#333"/><circle cx="521" cy="54" r="5" fill="#333"/>
+    <path d="M510 60V150" stroke="#111" stroke-width="7"/><rect x="474" y="145" width="72" height="42" rx="6" fill="#16181e"/><path d="M474 168C420 168 430 250 372 232" fill="none" stroke="#111" stroke-width="6"/><rect x="354" y="222" width="22" height="14" rx="3" fill="#c9cdd3"/></svg>`,
+
+  coats: () => `<svg viewBox="0 0 600 280"><rect width="600" height="280" fill="#202838"/>
+    <circle cx="130" cy="110" r="52" fill="none" stroke="#d9b44a" stroke-width="24"/><circle cx="130" cy="110" r="61" fill="none" stroke="#f2d98a" stroke-width="3"/>
+    <rect x="186" y="97" width="340" height="28" fill="#d9b44a"/><rect x="186" y="97" width="340" height="6" fill="#f2d98a"/><rect x="186" y="119" width="340" height="6" fill="#a8842c"/>
+    ${[2, 4, 1, 3, 3].map((d, i) => `<rect x="${260 + i * 52}" y="125" width="26" height="${d * 15}" fill="#d9b44a"/>`).join('')}
+    <path d="M110 158q-10 20 0 38" fill="none" stroke="#c9cdd3" stroke-width="4"/><path d="M60 196h110v66h-110z" fill="#ece4cf"/><circle cx="110" cy="206" r="5" fill="#202838"/><text x="115" y="254" text-anchor="middle" font-size="52" fill="#1b1d24">K</text></svg>`,
+
+  shelf: () => `<div class="ev-news"><small>SJÆLLANDSKE · JULI 2006</small><h3>LOTTE (17): EFTERSØGNING INDSTILLET</h3>
+    <p>Eftersøgningen af 17-årige Lotte Kjær fra Næstved blev i går indstillet. Ingen ved, <u>hvem</u> der så hende sidst, efter at hun cyklede hjem fra sommerfesten ved Sandby Strand natten til lørdag.</p>
+    <p>Hundepatruljer og frivillige <u>gav</u> alt, hvad de havde – men kun langs vandet. Efter <mark>tre døgn</mark> kom <u>ordren</u> om at stoppe. »Vi har ingen spor, der peger andre steder hen,« siger politiet. Familien forstår det ikke: »Det er alt for tidligt.«</p></div>
+    <div class="ev-polaroid"><svg viewBox="0 0 136 100" shape-rendering="crispEdges"><rect width="136" height="100" fill="#8fb0cc"/><rect y="72" width="136" height="28" fill="#5c8a54"/>
+      <rect x="58" y="54" width="20" height="28" fill="#c75a5a"/><rect x="59" y="82" width="7" height="14" fill="#33415e"/><rect x="70" y="82" width="7" height="14" fill="#33415e"/><rect x="60" y="36" width="16" height="18" fill="#e3b48f"/><rect x="58" y="32" width="20" height="8" fill="#6b4a2e"/><rect x="56" y="36" width="4" height="22" fill="#6b4a2e"/><rect x="76" y="36" width="4" height="22" fill="#6b4a2e"/><rect x="64" y="43" width="2" height="2" fill="#222"/><rect x="71" y="43" width="2" height="2" fill="#222"/><rect x="65" y="49" width="6" height="2" fill="#a0453f"/>
+      <rect x="60" y="18" width="16" height="14" fill="#f2c76b"/><rect x="52" y="30" width="7" height="14" fill="#33415e"/><rect x="77" y="30" width="7" height="14" fill="#33415e"/><rect x="62" y="6" width="12" height="12" fill="#e9c09b"/><rect x="61" y="3" width="14" height="5" fill="#d9a441"/><rect x="65" y="11" width="2" height="2" fill="#222"/><rect x="70" y="11" width="2" height="2" fill="#222"/><rect x="66" y="15" width="5" height="1" fill="#a0453f"/></svg><span>Lotte &amp; Maja, Næstved 2005</span></div>`,
+
+  night: () => `<svg viewBox="0 0 600 380"><rect width="600" height="380" fill="#f6f2e6"/><path d="M0 127H600M0 253H600" stroke="#d3c9ad" stroke-width="3"/>
+    <g font-family="Georgia, serif" font-style="italic" font-size="33" fill="#1d2a4a"><text x="36" y="72">Lad de døde hvile.</text><text x="36" y="168">Stop afsnit 48, ellers kommer du</text><text x="36" y="212">til at fortryde det.</text><text x="36" y="306">Sidste advarsel. Vær klog.</text></g>
+    <path d="M330 120C370 106 400 138 440 122S500 116 530 132" fill="none" stroke="#85858b" stroke-width="2.5"/><g fill="none" stroke="#a6977a" stroke-width="2">${knit}</g><circle cx="423" cy="304" r="5" fill="#1d2a4a"/><path d="M423 304l12 -5M423 304l7 10M423 304l-5 11" stroke="#1d2a4a" stroke-width="1.5"/>
+    <g font-size="20" fill="#a02a22"><text x="536" y="102" text-anchor="end">gråt hår</text><text x="400" y="346" text-anchor="end">blækklat: fyldepen</text><path d="M404 338L420 314" stroke="#a02a22" stroke-width="2"/><text x="590" y="372" text-anchor="end">mønster: uldhandsker</text></g></svg>`,
+
+  table: () => `<div class="ev-pair"><div class="ev-bizcard"><small>FORSIDE</small><b>TORBEN KJÆR</b><span>Kjær Ejendomme · Næstved</span><span>tlf. 55 72 18 40</span></div><div class="ev-bizcard"><small>BAGSIDE</small><i>Sandby Strand,<br>fre. kl. 21<br>– kom alene</i></div></div>`,
+
+  dresser: () => `<div class="ev-photo">${PHOTO}<svg class="tear" viewBox="0 0 200 150" preserveAspectRatio="none"><path d="M0 38L38 42L80 34L122 43L160 35L200 40M0 76L42 71L78 80L120 72L162 79L200 74M0 112L38 117L82 108L118 116L158 110L200 115M40 0L38 42L42 71L38 117L43 150M81 0L80 34L78 80L82 108L79 150M120 0L122 43L120 72L118 116L122 150M161 0L160 35L162 79L158 110L161 150" fill="none" stroke="#fff" stroke-width="1.6"/></svg></div>
+    <div class="ev-hand"><small>Bagsiden</small>E. – vi bliver nødt til at snakke.<br>Du lover og lover.<br>Jeg kan ikke blive ved sådan her.</div>`,
+
+  sofa: () => `<div class="ev-script"><h3>AFSNIT 48 · "Sandheden om Sandby"</h3><small>side 10</small><p>… En kilde, ingen nogensinde har afhørt. Hendes stemme er det vigtigste, du kommer til at høre i aften. For …</p></div>
+    <div class="ev-hand card"><small>Side 11 er revet af. Aftryk på papbagsiden:</small>… hvem gav ordren om at stoppe eftersøgningen efter tre døgn? Han ved mere, end han si–</div>`,
+
+  tape: () => `<svg viewBox="0 0 600 380"><rect width="600" height="380" fill="#202838"/><rect x="40" y="20" width="520" height="340" rx="18" fill="#2d323c" stroke="#4a5160" stroke-width="4"/><rect x="75" y="50" width="450" height="200" rx="8" fill="#f1ead2"/><rect x="75" y="50" width="450" height="14" fill="#c0453f"/>
+    <g class="pen" font-size="29" fill="#1c2f7a" text-anchor="middle"><text x="300" y="100">TIL DIG, DER FIK VÆGGEN</text><text x="300" y="134">TIL AT HÆNGE SAMMEN</text></g>
+    <rect x="165" y="158" width="270" height="76" rx="38" fill="#15181e"/>${[210, 390].map((x) => `<circle cx="${x}" cy="196" r="28" fill="#e7e2d4"/><circle cx="${x}" cy="196" r="13" fill="#15181e"/><path d="M${x} 168v14M${x} 224v-14M${x - 28} 196h14M${x + 28} 196h-14" stroke="#15181e" stroke-width="5"/>`).join('')}
+    <path d="M140 360l20 -70h280l20 70z" fill="#23272f" stroke="#4a5160" stroke-width="3"/><circle cx="205" cy="325" r="9" fill="#111"/><circle cx="395" cy="325" r="9" fill="#111"/></svg>`,
+
+  carbon: (s) => {
+    const ok = s.flags.d8_carbon || s.solved[8];
+    return `<svg viewBox="0 0 440 280"><rect width="440" height="280" fill="${ok ? '#4964b8' : '#141a38'}"/><path d="M0 92H440M150 0V280M300 0V280" stroke="${ok ? '#4059a8' : '#1d2650'}" stroke-width="2"/>
+      <g ${ok ? '' : 'transform="translate(0 280) scale(1 -1)" opacity=".05"'} font-family="'Courier New', monospace" font-weight="bold" fill="#eef3ff">${ORDER.map(([y, t, z]) => `<text x="26" y="${y}" font-size="${z - 2}" style="white-space:pre">${t}</text>`).join('')}
+      <text x="26" y="256" font-size="17">e.f.</text><path d="M72 254q10 -22 16 -4t12 -8t14 8q10 -20 18 -2t30 -6" fill="none" stroke="#eef3ff" stroke-width="2.4"/><text x="200" y="256" font-size="17">tjenestenr. 4471</text></g></svg>`;
+  },
+
+  // the three pages; the arrows are wired up in boardscreen.js
+  ledger: (s) => `${LEDGER.map((pg, n) => `<div class="d8-book" data-page ${n ? 'hidden' : ''}><div class="d8-pg">Side ${pg.p}</div><table><tr><th>Dato</th><th>Tekst</th><th>Ind</th><th>Ud</th><th>I kassen</th></tr>${pg.rows.map((r, i) => `<tr class="${s.solved[8] && n === 2 && !i ? 'bad' : ''}"><td>${r[0]}</td><td>${r[1]}</td><td>${kr(r[2])}</td><td>${kr(r[3])}</td><td>${kr(r[4])}</td></tr>`).join('')}</table></div>`).join('')}
+    <div class="ev-pages"><button class="btn small ghost" data-turn="-1">◀ Bladr</button><button class="btn small ghost" data-turn="1">Bladr ▶</button></div>`,
+};
+
+const TEXT = {
+  tape: (s) => (s.solved[7] ? 'På båndet siger Maja: <i>"Det er Maja. Hvis du hører det her, så er jeg ikke nået hjem. Originalen er nok væk nu. Men der findes en kopi. <b>Den ligger, hvor jeg lærte at stille spørgsmål.</b> Jeg ved ikke, hvem du er. Men hvad du end gør – så stol ikke på –"</i> Klik.' : 'Et kassettebånd med Majas skrift på etiketten. Det skal afspilles i en båndoptager.'),
+  carbon: (s) => (s.flags.d8_carbon || s.solved[8] ? 'Ordren, der stoppede eftersøgningen af Lotte. Den er dateret <b>19. juli 2006</b>.' : 'Et blåsort ark karbonpapir. Der står noget på det, men skriften vender forkert og er næsten usynlig. <b>Det kræver et meget stærkt lys.</b>'),
+  ledger: (s) => (s.solved[8] ? 'Side 15 slutter med 1.276.250 kr., men side 16 begynder med 876.250 kr. <b>400.000 kr. er forsvundet.</b>' : 'Regnskabet over de penge, politiet passede på i 2006. Passer alle tallene?'),
+};
+
+export function closeUp(key, s) {
+  if (!ART[key]) return null;
+  return { html: ART[key](s), text: TEXT[key] ? TEXT[key](s) : ITEMS[key].text };
+}
