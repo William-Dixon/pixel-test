@@ -46,7 +46,7 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------- the player's dog: walks a few steps behind, along the path the player walked ----------
   addDog() {
-    this.dog = null;
+    this.dog = null; this.dogActive = false; this.hat = null;
     // the scene object is reused for every place: forget any basket/route/trick from the last place
     this.dogRoute = null; this.dogParked = false; this.dogArrive = null; this.dogBusy = false;
     if (!state.dog || !this.textures.exists('dog')) return;
@@ -77,6 +77,8 @@ export class WorldScene extends Phaser.Scene {
 
   updateDog() {
     const d = this.dog; if (!d) return;
+    this.updateHat(d);
+    if (this.dogActive) { this.dogIt.x = d.x; this.dogIt.y = d.y; return; } // day 9: she's playing as the dog
     if (this.dogRoute || this.dogParked) return this.updateDogOwn(d);
     const p = this.player, tr = this.trail;
     const last = tr[tr.length - 1];
@@ -115,6 +117,19 @@ export class WorldScene extends Phaser.Scene {
     }
     d.setDepth(10 + d.y / 1000 - 0.0001);
     this.dogIt.x = d.x; this.dogIt.y = d.y;
+  }
+
+  // the straw hat from the barn (day 9, all five bones)
+  updateHat(d) {
+    if (!state.flags.d9_hat) return;
+    if (!this.textures.exists('strawhat')) {
+      const t = this.textures.createCanvas('strawhat', 10, 5), g = t.getContext();
+      for (const [x, y, w, h, c] of [[2, 0, 6, 3, '#e0bf62'], [2, 2, 6, 1, '#c0302a'], [0, 3, 10, 1, '#f0d584'], [1, 4, 8, 1, '#b3923f']]) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+      t.refresh();
+    }
+    if (!this.hat?.scene) this.hat = this.add.image(0, 0, 'strawhat');
+    const [hx, hy] = { down: [0, -6], up: [0, -6], left: [-4, -6], right: [4, -6] }[d.dir] || [0, -6];
+    this.hat.setPosition(Math.round(d.x + hx), Math.round(d.y + hy)).setDepth(d.depth + 0.00005).setVisible(d.visible);
   }
 
   updateDogOwn(d) {
@@ -295,13 +310,13 @@ export class WorldScene extends Phaser.Scene {
     let vx = 0, vy = 0;
     if (k.left.isDown || k.a.isDown) vx = -1; else if (k.right.isDown || k.d.isDown) vx = 1;
     if (k.up.isDown || k.w.isDown) vy = -1; else if (k.down.isDown || k.s.isDown) vy = 1;
-    const speed = 75;
+    const speed = p.speed || 75;
     const len = Math.hypot(vx, vy) || 1;
     p.setVelocity((vx / len) * speed, (vy / len) * speed);
     if (vx || vy) {
       p.dir = vx < 0 ? 'left' : vx > 0 ? 'right' : vy < 0 ? 'up' : 'down';
       if (Math.abs(vy) && !vx) p.dir = vy < 0 ? 'up' : 'down';
-      p.anims.play(`player-${p.dir}`, true);
+      p.anims.play(`${p.animKey || 'player'}-${p.dir}`, true); // (day 9: she can play as the dog)
     } else { p.anims.stop(); p.setFrame(['down', 'left', 'right', 'up'].indexOf(p.dir) * 3); }
 
     p.setDepth(10 + p.y / 1000);
@@ -310,6 +325,7 @@ export class WorldScene extends Phaser.Scene {
     const fx = p.x + dx * 12, fy = p.y + 3 + dy * 12;
     let best = null, bd = 13;
     for (const it of this.interactables) {
+      if (it.off) continue;
       let dd = Math.hypot(it.x - fx, it.y - fy);
       if (it.dog && ui.held) { if (dd >= 13) continue; dd = 12.9; } // holding a find: the dog mustn't get in the way
       if (dd < bd) { bd = dd; best = it; }

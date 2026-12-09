@@ -1213,3 +1213,16 @@ canvas.pix, img.pix { width: 100%; height: 100%; image-rendering: pixelated; dis
 .ev-script h3 { margin: 0 0 4px; font-size: 24px; }
 .ev-pages { display: flex; justify-content: space-between; margin-top: 8px; }
 @media (max-width: 620px) { .ev-pair { grid-template-columns: 1fr; } .ev .d8-book td { white-space: normal; font-size: 17px; padding: 4px; } .ev .d8-book { padding: 6px; overflow-x: auto; } }
+
+/* ---------- day 9: playing as two ---------- */
+.d9-keys { position: absolute; right: 16px; top: 60px; padding: 7px 12px 5px; background: #0b0f17dd; border: 2px solid var(--line); font-size: 18px; pointer-events: none; }
+.d9-keys .d9-who { color: var(--amber); font-size: 21px; }
+.d9-keys span { display: block; color: #c9c3b2; }
+.d9-keys span b { display: inline-block; min-width: 20px; margin-right: 7px; padding: 0 4px; text-align: center; font-weight: normal; color: #0b0f17; background: #d8d2c2; }
+.d9-keys span.on { color: #8ad1ff; }
+.d9-paws i { font-style: normal; font-size: 13px; opacity: .35; filter: grayscale(1); }
+.d9-paws i.on { opacity: 1; filter: none; }
+.dialog:not(.hidden) ~ .d9-keys, .modal-back ~ .d9-keys, .d9-keys:has(~ .modal-back), .d9-keys:has(~ .menu) { display: none; }
+.d9-crank { position: relative; height: 44px; margin: 18px 0; background: #0a0c14; border: 2px solid #d8d2c2; }
+.d9-crank u { position: absolute; top: 0; bottom: 0; background: #3e8f5a; }
+.d9-crank i { position: absolute; top: -6px; bottom: -6px; width: 6px; margin-left: -3px; background: var(--amber); }

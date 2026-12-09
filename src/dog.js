@@ -70,9 +70,18 @@ async function trickMenu(scene) {
   const shown = known.slice().reverse(); // every trick learned so far (one new per evening), newest first
   const opts = shown.map((t) => (t.i === n - 1 ? `${t.name} <span style="color:#ffd84a">(ny!)</span>` : t.name));
   if (n > 1) opts.push('Overrask mig 🎲');
+  const dance = state.flags.d9_dance ? opts.push('Sejrsdans 💃 <span style="color:#ffd84a">(fra laden)</span>') - 1 : -1; // day 9: the paw meter
   const c = await ui.choose(null, `Hvilket trick? ${D()} kan ${n} ${n === 1 ? 'trick' : 'tricks'}.`, opts);
+  if (c === dance) return sejrsdans(scene);
   const t = c < shown.length ? shown[c] : known[Math.floor(Math.random() * known.length)];
   await doTrick(scene, t);
+}
+
+const DANCE = { kind: 'star', line: () => `I danser jeres sejrsdans. To poter op, én omgang rundt, og et fælles "VUF!". I er nok det bedste makkerpar i dansk politi.` };
+export async function sejrsdans(scene) {
+  const p = scene.player, y = p.y;
+  scene.tweens.add({ targets: p, y: y - 5, duration: 140, yoyo: true, repeat: 3, onComplete: () => p.setPosition(p.x, y) });
+  await doTrick(scene, DANCE);
 }
 
 export async function doTrick(scene, t) {

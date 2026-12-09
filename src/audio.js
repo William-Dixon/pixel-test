@@ -13,7 +13,7 @@ export const settings = { music: 0.55, sfx: 0.8, muted: false };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* ignore */ }
 export function saveSettings() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* ignore */ } applySettings(); }
 
-let ctx = null, master, musicBus, sfxBus, ambBus, noiseBuf, pinkBuf;
+let ctx = null, master, musicLp, musicBus, sfxBus, ambBus, noiseBuf, pinkBuf;
 let wantedTrack = null, wantedAmb = 'none', cur = null, layers = {};
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -29,7 +29,7 @@ function init() {
   comp.threshold.value = -14; comp.ratio.value = 3;
   master.connect(comp).connect(ctx.destination);
   musicBus = ctx.createGain(); sfxBus = ctx.createGain(); ambBus = ctx.createGain();
-  musicBus.connect(master); sfxBus.connect(master); ambBus.connect(master);
+  musicLp = ctx.createBiquadFilter(); musicLp.type = 'lowpass'; musicLp.frequency.value = 20000; musicBus.connect(musicLp).connect(master); sfxBus.connect(master); ambBus.connect(master);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -184,6 +184,11 @@ const TRACKS = {
     bpm: 50, chords: [C(38, [50, 53, 57]), C(37, [49, 53, 56]), C(38, [50, 53, 58]), C(36, [48, 52, 55])],
     pad: 0.6, bass: 'r.......', kick: 'x.x.....', sparkle: 0.05,
   },
+  // day 9: the farm – a plucky little tune for two partners
+  barn: {
+    bpm: 92, chords: [C(43, [55, 59, 62, 67]), C(40, [55, 59, 64, 67]), C(36, [55, 60, 64, 67]), C(38, [54, 57, 62, 66])],
+    pad: 0.5, bass: 'r...f...', arp: '0.2.1.3.', arpInst: 'pluck', arpVel: 0.55, rim: '....x...', sparkle: 0.15,
+  },
   metro: {
     bpm: 66, chords: [C(45, [57, 64, 69]), C(45, [57, 64, 72]), C(43, [55, 62, 67]), C(41, [57, 60, 65])],
     pad: 1.2, bass: 'r...r...', arp: '0.1.2.1.', arpInst: 'pluck', arpVel: 0.4, kick: 'x.......',
@@ -272,6 +277,18 @@ const SFX = {
   unlock(t) { const g = gainTo(sfxBus); env(g, t, 0.2, 0.002, 0.12); noise(t, 0.14, lp(900, g)); const g2 = gainTo(sfxBus); env(g2, t + 0.07, 0.16, 0.002, 0.2); osc('triangle', 150, t + 0.07, t + 0.35, g2); },
   power(t) { const g = gainTo(lp(700, sfxBus)); env(g, t, 0.12, 0.08, 0.9); const o = osc('sawtooth', 50, t, t + 1.1, g); o.frequency.linearRampToValueAtTime(100, t + 0.4); },
   relay(t) { const g = gainTo(sfxBus); env(g, t, 0.22, 0.002, 0.06); noise(t, 0.08, lp(1400, g)); const g2 = gainTo(sfxBus); env(g2, t, 0.1, 0.002, 0.08); osc('square', 110, t, t + 0.09, lp(600, g2)); }, // day 8: the light switch
+  // day 9: sniffing, a heartbeat, the goose, a hen, digging, something heavy, the tractor
+  sniff(t) { [0, 0.13].forEach((d) => { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400; f.connect(sfxBus); const g = gainTo(f); env(g, t + d, 0.07, 0.03, 0.06); noise(t + d, 0.11, g); }); },
+  pulse(t) { [0, 0.2].forEach((d) => { const g = gainTo(sfxBus); env(g, t + d, 0.2, 0.01, 0.14); osc('sine', 55, t + d, t + d + 0.2, g); }); },
+  honk(t) { [0, 0.16].forEach((d) => { const g = gainTo(lp(1500, sfxBus, 4)); env(g, t + d, 0.13, 0.01, 0.12); const o = osc('sawtooth', 420, t + d, t + d + 0.16, g); o.frequency.exponentialRampToValueAtTime(300, t + d + 0.13); }); },
+  cluck(t) { const g = gainTo(lp(2200, sfxBus, 3)); env(g, t, 0.07, 0.005, 0.07); const o = osc('square', 700, t, t + 0.1, g); o.frequency.exponentialRampToValueAtTime(420, t + 0.08); },
+  dig(t) { [0, 0.12, 0.24].forEach((d) => { const g = gainTo(lp(1100, sfxBus)); env(g, t + d, 0.22, 0.01, 0.08); noise(t + d, 0.1, g); }); },
+  slam(t) { const g = gainTo(lp(500, sfxBus)); env(g, t, 0.7, 0.003, 0.4); noise(t, 0.5, g); const g2 = gainTo(sfxBus); env(g2, t, 0.5, 0.003, 0.4); osc('sine', 60, t, t + 0.5, g2); },
+  wood(t) { const g = gainTo(lp(700, sfxBus)); env(g, t, 0.35, 0.004, 0.13); noise(t, 0.2, g); const g2 = gainTo(sfxBus); env(g2, t, 0.12, 0.004, 0.12); osc('triangle', 170, t, t + 0.15, g2); },
+  whistle(t) { const g = gainTo(sfxBus); env(g, t, 0.06, 0.03, 0.4); const o = osc('sine', 1500, t, t + 0.5, g); o.frequency.linearRampToValueAtTime(2300, t + 0.22); o.frequency.linearRampToValueAtTime(1700, t + 0.42); },
+  motor(t) { const g = gainTo(lp(420, sfxBus)); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.3); g.gain.setValueAtTime(0.3, t + 2.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2); for (let i = 0; i < 40; i++) { const n = gainTo(g); env(n, t + i * 0.08, 0.6, 0.005, 0.06); osc('square', 62, t + i * 0.08, t + i * 0.08 + 0.07, n); } },
+  sneeze(t) { const g = gainTo(lp(3000, sfxBus)); env(g, t + 0.18, 0.3, 0.004, 0.12); noise(t + 0.18, 0.16, g); const g2 = gainTo(sfxBus); env(g2, t, 0.05, 0.08, 0.1); const o = osc('triangle', 520, t, t + 0.18, g2); o.frequency.linearRampToValueAtTime(760, t + 0.16); },
+  wind(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(380, t); f.frequency.linearRampToValueAtTime(720, t + 2.2); f.frequency.linearRampToValueAtTime(320, t + 5); f.connect(sfxBus); const g = gainTo(f); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 1.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 5.2); noise(t, 5.3, g); },
   tick(t) { const g = gainTo(sfxBus); env(g, t, 0.05, 0.001, 0.03); osc('square', 1900, t, t + 0.035, lp(3000, g)); },
   step(t) { const g = gainTo(sfxBus); env(g, t, 0.45, 0.004, 0.16); noise(t, 0.2, lp(420, g)); const g2 = gainTo(sfxBus); env(g2, t, 0.25, 0.004, 0.14); osc('sine', 70, t, t + 0.18, g2); },
   string(t) { INST.pluck(57, t, 0.5, sfxBus, 1.6); INST.pluck(64, t + 0.08, 0.5, sfxBus, 1.2); },
@@ -322,6 +339,11 @@ export function tapeNoise(level) {
   }
   hiss.gain.setTargetAtTime(settings.muted ? 0 : level * 0.09, ctx.currentTime, 0.08);
 }
+// day 9: the dog's nose – the music goes far away
+export function muffle(on) { if (ctx) musicLp.frequency.setTargetAtTime(on ? 260 : 20000, ctx.currentTime, 0.15); }
+// one bell note (the milk buckets in the barn)
+export function pianoNote(m) { if (ctx && ctx.state === 'running' && !settings.muted) { const t = ctx.currentTime + 0.02; INST.keys(m, t, 3, sfxBus, 2.2); INST.keys(m + 12, t + 0.01, 3, sfxBus, 0.8); } }
+export function note(m) { if (ctx && ctx.state === 'running' && !settings.muted) INST.bell(m, ctx.currentTime + 0.01, 0.5, sfxBus, 2); }
 export function sfx(name) {
   if (!ctx || ctx.state !== 'running' || settings.muted || !SFX[name]) return;
   SFX[name](ctx.currentTime + 0.01);
@@ -348,6 +370,7 @@ const VOICES = {
   poelse: { f: 190, w: 'sawtooth' },
   vagt: { f: 180, w: 'square' },
   gerda: { f: 540, w: 'square' },
+  inger: { f: 470, w: 'triangle' },
   egon: { f: 175, w: 'triangle' },
 };
 const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];

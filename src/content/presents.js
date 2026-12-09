@@ -10,7 +10,7 @@ export const PRESENTS = {
   6: { title: 'Gave #6 · Når det brænder på', text: 'Sofie prøvede at slippe væk, da det begyndte at brænde på. Gaven gør det modsatte. Den venter på dig derhjemme: en trofast makker, der aldrig flygter, når det brænder på – og som gladelig tager varmen for dig. 🔥' },
   7: { title: 'Gave #7 · Kælderen', text: 'Nogle gange ligger det, man leder efter, tættere på, end man tror. Majas hemmelighed lå på din egen vej – og din gave ligger endnu tættere på. Spørg din partner derhjemme. 💝' },
   8: { title: 'Gave #8 · Arkivet', text: 'I et godt arkiv forsvinder ingenting. Det venter bare på, at den rigtige person kommer og leder. Det gør din gave også. Spørg din partner derhjemme. 💝' },
-  9: { title: 'Gave #9', text: 'Skriv hint til gave 9 her.' },
+  9: { title: 'Gave #9 · Laden', text: 'Nogle ting finder man kun, når man er to om det. Du har en god makker på fire ben – og en på to, der venter derhjemme med din gave. Spørg din partner. 💝' },
   10: { title: 'Gave #10', text: 'Skriv hint til gave 10 her.' },
   11: { title: 'Gave #11', text: 'Skriv hint til gave 11 her.' },
   12: { title: 'Gave #12', text: 'Skriv hint til gave 12 her.' },

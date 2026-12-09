@@ -21,7 +21,7 @@ export const ORDERS = {
   arena: 'Sofie var til koncert i Royal Arena dagen efter. Jeg vil vide, hvorfor hun gik tidligt.',
   laerkevej: 'Hassan har fundet låsen til nøglen "K": et kælderrum på Lærkevej 9. Ja, din egen gade. Tag derud.',
   naestved: 'Næstved. Arkivet fra 2006. Bach siger, det er spild af tid. Jeg siger, du tager derned.',
-  sandby: 'Sandby. Der hvor det hele begyndte i 2006.',
+  sandby: 'Sandby. Ordren sagde: ikke nord for landevejen. Så det er dér, vi leder.',
 };
 
 function tonightDay() {

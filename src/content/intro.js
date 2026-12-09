@@ -541,6 +541,11 @@ const CALLS = {
     () => 'Jeg har ringet til arkivet i Næstved om sag 0718/2006. Der var en dame, der råbte: "ER DER NOGEN, DER RINGER?" Så lagde hun på.',
     () => 'Bach tror ikke, du finder noget dernede. Jeg vil vide, hvem der stoppede den eftersøgning. Tag toget.',
   ],
+  9: [
+    () => `Krogh. ... ${N()}? Jeg har stirret på den ordre hele natten. "Området nord for landevejen skal IKKE gennemsøges."`,
+    () => 'Så jeg har kigget på et kort. Nord for landevejen i Sandby er der marker, en gås og én gammel lade.',
+    () => `Ingen har ledt dér i tyve år. Nu gør vi. Og tag ${D()} med. Jeg har på fornemmelsen, at du får brug for en god næse.`,
+  ],
 };
 
 async function phoneHome(scene) {

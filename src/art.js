@@ -626,7 +626,38 @@ const TILE_DEFS = [
   ['ARKREOL', (c) => { R(c, 0, 0, 16, 16, '#2f362f'); R(c, 0, 0, 16, 2, '#78857a'); for (let x = 0; x < 16; x += 4) { R(c, x, 3, 3, 5, ['#b89a66', '#a5855a', '#c9b88c', '#8a5a4a'][x / 4]); R(c, x, 10, 3, 5, ['#8f7a56', '#c9b88c', '#a5855a', '#9c8f7a'][x / 4]); } R(c, 0, 8, 16, 1, '#5f6b60'); R(c, 0, 15, 16, 1, '#4b564d'); }],
   ['ARKREOL_T', (c) => { R(c, 0, 0, 16, 16, '#56625a'); R(c, 0, 0, 16, 1, '#667268'); R(c, 0, 0, 1, 16, '#667268'); R(c, 15, 0, 1, 16, '#465048'); R(c, 4, 4, 8, 7, '#8f7a56'); R(c, 4, 4, 8, 2, '#a5855a'); }],
   ['ARKLAMP', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 1, 8, 14, 6, '#7a5536'); R(c, 1, 8, 14, 1, '#8d6542'); R(c, 1, 14, 14, 1, '#4f3622'); R(c, 11, 2, 1, 7, '#c9cdd3'); R(c, 6, 1, 6, 1, '#c9cdd3'); R(c, 3, 1, 5, 3, '#3f8a4a'); R(c, 3, 4, 5, 1, '#fff2a8'); R(c, 2, 9, 7, 3, '#ffe9a0'); R(c, 10, 9, 3, 1, '#c9cdd3'); }],
+  // ---------- Sandby (day 9): the snowy farm, the barn, the tunnels and the cellar ----------
+  ['SNOW', (c) => snow(c)],
+  ['SNOWPATH', (c) => { R(c, 0, 0, 16, 16, '#a9b3c2'); speckle(c, ['#98a2b3', '#b8c2d0', '#8d8577'], 22, 92); }],
+  ['STREE', (c) => { snow(c); R(c, 7, 12, 2, 4, '#3b2a1e'); R(c, 5, 1, 6, 3, '#1d4a35'); R(c, 3, 4, 10, 4, '#1d4a35'); R(c, 1, 8, 14, 4, '#16352a'); R(c, 6, 0, 4, 2, '#eef3fa'); R(c, 4, 4, 5, 1, '#eef3fa'); R(c, 2, 8, 6, 1, '#eef3fa'); R(c, 10, 8, 3, 1, '#dfe7f2'); }],
+  ['SHEDGE', (c) => { snow(c); R(c, 0, 3, 16, 12, '#173a2b'); speckle(c, ['#225440'], 10, 93); R(c, 0, 1, 16, 4, '#eef3fa'); R(c, 0, 15, 16, 1, '#8d99ab'); }],
+  ['FENCE', (c) => { snow(c); R(c, 0, 5, 16, 2, '#6a4a33'); R(c, 0, 10, 16, 2, '#6a4a33'); R(c, 3, 2, 3, 13, '#7d5a3e'); R(c, 11, 2, 3, 13, '#7d5a3e'); R(c, 3, 1, 3, 2, '#f4f8fd'); R(c, 11, 1, 3, 2, '#f4f8fd'); R(c, 0, 4, 16, 1, '#eef3fa'); }],
+  ['SROOF', (c) => { R(c, 0, 0, 16, 16, '#d5deea'); speckle(c, ['#e6edf6', '#c4cfde'], 18, 94); R(c, 0, 15, 16, 1, '#aab6c7'); }],
+  ['BARN', (c) => barn(c)],
+  ['BARN_W', (c) => { barn(c); R(c, 4, 3, 8, 9, '#e9e3d0'); R(c, 5, 4, 6, 7, '#f2c76b'); R(c, 7, 4, 1, 7, '#e9e3d0'); }],
+  ['BARN_D', (c) => { R(c, 0, 0, 16, 16, '#4a2a22'); for (let x = 0; x < 16; x += 4) R(c, x, 0, 1, 16, '#351d18'); R(c, 0, 3, 16, 2, '#e9e3d0'); R(c, 0, 12, 16, 2, '#e9e3d0'); R(c, 7, 8, 2, 2, '#1b1d24'); }],
+  ['SLAMP', (c) => { snow(c); R(c, 7, 4, 2, 11, '#1e2128'); R(c, 5, 1, 6, 3, '#1e2128'); R(c, 6, 2, 4, 2, '#ffe7a0'); R(c, 5, 0, 6, 1, '#f4f8fd'); }],
+  ['BTOP', (c) => { R(c, 0, 0, 16, 16, '#2c1d15'); R(c, 0, 0, 16, 1, '#3a271c'); speckle(c, ['#35231a'], 8, 95); }],
+  ['BWALL', (c) => bwall(c)],
+  ['BWALL_W', (c) => { bwall(c); R(c, 3, 3, 10, 8, '#2c1d15'); R(c, 4, 4, 8, 6, '#8fb0cc'); R(c, 7, 4, 1, 6, '#2c1d15'); }],
+  ['BFLOOR', (c) => bfloor(c)],
+  ['STRAW', (c) => { R(c, 0, 0, 16, 16, '#a98a45'); speckle(c, ['#c4a55a', '#8f7236', '#dabf74'], 40, 97); }],
+  ['STALL', (c) => { bfloor(c); R(c, 0, 1, 16, 14, '#6b4a30'); R(c, 0, 1, 16, 2, '#8a6544'); R(c, 5, 3, 1, 12, '#523722'); R(c, 11, 3, 1, 12, '#523722'); R(c, 0, 14, 16, 2, '#3a271c'); }],
+  ['BBARS', (c) => { bfloor(c); R(c, 0, 1, 16, 2, '#8a6544'); for (let x = 1; x < 16; x += 4) R(c, x, 2, 2, 13, '#8c919c'); R(c, 0, 14, 16, 2, '#523722'); }],
+  ['PIT', (c) => { R(c, 0, 0, 16, 16, '#0d0a09'); speckle(c, ['#17110e'], 10, 98); R(c, 0, 0, 2, 3, '#4d3524'); R(c, 13, 8, 3, 2, '#4d3524'); R(c, 6, 13, 3, 3, '#241811'); }],
+  ['LOFT', (c) => { R(c, 0, 0, 16, 16, '#8a6a45'); for (let y = 3; y < 16; y += 4) R(c, 0, y, 16, 1, '#745737'); speckle(c, ['#c4a55a', '#dabf74'], 12, 99); }],
+  ['LOFTEDGE', (c) => { R(c, 0, 0, 16, 16, '#3f2b1d'); R(c, 0, 0, 16, 4, '#9a7850'); R(c, 0, 4, 16, 1, '#2c1d15'); R(c, 3, 5, 3, 11, '#5a3e29'); R(c, 11, 5, 3, 11, '#5a3e29'); }],
+  ['BEXIT', (c) => { bfloor(c); R(c, 1, 3, 14, 10, '#8f7236'); R(c, 2, 4, 12, 8, '#c4a55a'); }],
+  ['SWALL', (c) => { R(c, 0, 0, 16, 16, '#4a4d52'); [[0, 0, 7, 4], [8, 0, 8, 4], [0, 5, 4, 5], [5, 5, 7, 5], [13, 5, 3, 5], [0, 11, 8, 4], [9, 11, 7, 4]].forEach(([x, y, w, h], i) => R(c, x, y, w, h, ['#6b6f75', '#62666d', '#757a81'][i % 3])); }],
+  ['SWALL_W', (c) => { R(c, 0, 0, 16, 16, '#62666d'); R(c, 2, 2, 12, 9, '#33363b'); R(c, 3, 3, 10, 7, '#b9c9dc'); R(c, 7, 3, 1, 7, '#33363b'); R(c, 0, 14, 16, 2, '#4a4d52'); }],
+  ['EARTH', (c) => { R(c, 0, 0, 16, 16, '#4f3f31'); speckle(c, ['#5b4a3a', '#443528', '#675544'], 26, 101); }],
+  ['TUNW', (c) => { R(c, 0, 0, 16, 16, '#2b2018'); speckle(c, ['#362920', '#221811', '#4a4038'], 18, 102); }],
+  ['TUNF', (c) => { R(c, 0, 0, 16, 16, '#6b543d'); speckle(c, ['#775f46', '#5d4833'], 20, 103); }],
 ];
+function snow(c) { R(c, 0, 0, 16, 16, '#cdd7e4'); speckle(c, ['#dbe4ef', '#bfcbdb', '#e8eef6'], 20, 91); }
+function barn(c) { R(c, 0, 0, 16, 16, '#7a2f2a'); for (let x = 0; x < 16; x += 4) R(c, x, 0, 1, 16, '#5f2320'); R(c, 0, 0, 16, 1, '#8f3d36'); }
+function bwall(c) { R(c, 0, 0, 16, 16, '#5a3f2b'); for (let x = 0; x < 16; x += 4) R(c, x, 0, 1, 16, '#452f20'); R(c, 0, 0, 16, 2, '#6f5038'); R(c, 0, 13, 16, 3, '#3a271c'); }
+function bfloor(c) { R(c, 0, 0, 16, 16, '#6f5640'); for (let y = 3; y < 16; y += 4) R(c, 0, y, 16, 1, '#5f4834'); speckle(c, ['#a98a45', '#b89a55', '#7b614a'], 10, 96); }
 function timber(c) { R(c, 0, 0, 16, 16, '#d8b878'); speckle(c, ['#c9a868', '#e3c68a'], 14, 81); R(c, 0, 0, 16, 2, '#4a2e1e'); R(c, 0, 14, 16, 2, '#4a2e1e'); R(c, 0, 0, 2, 16, '#4a2e1e'); R(c, 14, 0, 2, 16, '#4a2e1e'); }
 
 export const TILE = {};
@@ -647,6 +678,7 @@ export const SOLID = [
   'ARENA', 'ARENA_LIT', 'POSTER', 'GARDEROBE', 'MERCH', 'FOYERWALL',
   'ROPE', 'POSTER2', 'HALLWALL', 'SEATS_A', 'SEATS_B', 'STAGE', 'STAGE_EDGE', 'LEDWALL', 'SPEAKER', 'BARRIER', 'FOH', 'RIG', 'RIG_LAMPS', 'SEAT_L', 'SEAT_R', 'GATE', 'MIRROR', 'DOCK', 'CATER',
   'CWALL', 'FOAM', 'RWALL', 'RWALL_X', 'BOXES', 'KDESK', 'KSOFA',
+  'STREE', 'SHEDGE', 'FENCE', 'SROOF', 'BARN', 'BARN_W', 'SLAMP', 'BTOP', 'BWALL', 'BWALL_W', 'STALL', 'BBARS', 'PIT', 'LOFTEDGE', 'SWALL', 'SWALL_W', 'TUNW',
   'TIMBER', 'TIMBER_W', 'TIMBER_D', 'SCLOCK', 'KARTOTEK', 'ARKLAMP', 'ARKREOL', 'ARKREOL_T',
   'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_STABLE_L', 'F_STABLE_R', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
   ...TRANSIT_SOLID,
@@ -754,6 +786,7 @@ export const PEOPLE = {
   drums: { skin: '#e9c09b', hair: '#c4782e', top: '#16171c', topDark: '#0e0f12', bottom: '#16171c' },
   // day 8: Gerda in the archive, Egon who sells Christmas trees in Næstved
   gerda: { skin: '#f0d0b4', hair: '#b8582e', top: '#7a6a2e', topDark: '#5f5224', bottom: '#4a3a4a', glasses: true, accent: '#c0453f' },
+  inger: { skin: '#eec8a8', hair: '#d8d4cc', top: '#3f5f8a', topDark: '#304a6c', bottom: '#4a4038', accent: '#c0453f' },
   egon: { skin: '#e3b48f', hair: '#9a3a32', top: '#3f5a3a', topDark: '#30462c', bottom: '#4a3a2a', accent: '#e9e3d0' },
   keys: { skin: '#6e4a32', hair: '#141414', top: '#5f8a63', topDark: '#4a6e4d', bottom: '#16171c', long: true },
 };

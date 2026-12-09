@@ -10,6 +10,7 @@
 //   (e.g. day1.js) can override it.
 import { TILE } from '../art.js';
 import { flag } from '../state.js';
+import { SANDBY } from './sandby.js';
 import { STATION_PLACES } from './stations.js';
 
 const lit = (k) => (x, y) => TILE[`${((x * 7 + y * 13) % 5) < 3 ? 'WINL' : 'WIND'}_${k}`];
@@ -888,7 +889,7 @@ export const PLACES = {
   },
 };
 
-Object.assign(PLACES, STATION_PLACES);
+Object.assign(PLACES, STATION_PLACES, { sandby: SANDBY });
 
 export function tileFor(legend, ch, x, y) {
   const t = legend[ch];

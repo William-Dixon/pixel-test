@@ -16,8 +16,8 @@ export function weather() {
 export const snowing = () => ['snow', 'heavy'].includes(weather()); // (no rain sound then)
 
 // rain, sleet or snow falling over an outdoor area
-export function addWeather(scene) {
-  const w = weather();
+export function addWeather(scene, force) {
+  const w = force || weather();
   if (w === 'rain' || w === 'sleet') scene.addRain();
   if (w === 'rain') return;
   if (!scene.textures.exists('snowflake')) {

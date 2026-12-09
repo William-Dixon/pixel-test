@@ -39,4 +39,4 @@ export const LOC_NAMES = {
 };
 
 // Days that have content built so far.
-export const BUILT = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
+export const BUILT = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]);

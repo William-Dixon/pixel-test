@@ -24,6 +24,15 @@ const CARBON = { day: 8, key: 'carbon', title: 'Karbonpapir fra 2006', hold: tru
 const LEDGER = { day: 8, key: 'ledger', title: 'Kosterprotokollen 2006', hold: true, when: (s) => f(s, 'd8_s3') || solved(s, 8),
   pic: D8('<rect x="18" y="5" width="44" height="40" fill="#5a2a24"/><rect x="18" y="5" width="6" height="40" fill="#3f1c18"/><rect x="31" y="13" width="24" height="12" fill="#f1ead2"/><path d="M34 17h18M34 21h12" stroke="#3a2a1e"/>') };
 
+// day 9: buried under the barn
+const BAND = { day: 9, key: 'band', title: 'Pengebånd fra politiet', hold: true, when: (s) => f(s, 'd9_helmet') || solved(s, 9),
+  pic: D8('<rect x="10" y="18" width="60" height="14" fill="#e3d6b4"/><rect x="10" y="18" width="60" height="3" fill="#3f6b8a"/><rect x="10" y="29" width="60" height="3" fill="#3f6b8a"/><rect x="28" y="23" width="24" height="4" fill="#22262e"/>') };
+const HELMET = { day: 9, key: 'helmet', title: 'Lottes røde cykelhjelm', hold: true, when: (s) => f(s, 'd9_helmet') || solved(s, 9),
+  pic: D8('<rect x="24" y="12" width="32" height="6" fill="#d8322c"/><rect x="18" y="18" width="44" height="14" fill="#c0282a"/><rect x="28" y="16" width="4" height="12" fill="#5a1214"/><rect x="38" y="14" width="4" height="14" fill="#5a1214"/><rect x="48" y="16" width="4" height="12" fill="#5a1214"/><rect x="24" y="32" width="2" height="10" fill="#222"/><rect x="54" y="32" width="2" height="10" fill="#222"/>') };
+
+const WOOL = { day: 9, key: 'wool', title: 'Grå uld fra hegnet', hold: true, when: (s) => f(s, 'd9_wool') || solved(s, 9),
+  pic: D8('<path d="M22 30q6-14 18-8q10-10 18 2q8 4 2 12q-6 6-16 2q-10 6-18-2q-8-2-4-6z" fill="#9a9da4"/><path d="M30 26q6 4 12 0M40 32q6 3 12-1" stroke="#7d8088" stroke-width="2" fill="none"/><path d="M8 18h64M8 34h64" stroke="#55585f" stroke-width="2"/>') };
+
 export const BOARD_PEOPLE = [
   {
     id: 'maja', name: 'Maja Lund', role: 'Savnet · vært på "Kolde Spor"', portrait: 'maja', pos: [50, 40],
@@ -102,9 +111,10 @@ export const BOARD_PEOPLE = [
       { day: 7, when: (s) => solved(s, 7), text: 'Cyklede hjem fra sommerfesten på Sandby Strand d. 15/7-2006 ved ét-tiden (rød cykelhjelm). Forsvandt.' },
       { day: 7, when: (s) => solved(s, 7), text: 'Eftersøgningen søgte kun langs vandet – aldrig ved den gamle lade nord for vejen. Stoppet efter tre døgn.' },
       { day: 8, when: (s) => f(s, 'd8_s3') || solved(s, 8), text: 'Hendes sag 0718/2006 er slettet i computeren og blev flyttet tre gange på én dag, 20/7-2006. Selve mappen er væk.' },
+      { day: 9, when: (s) => f(s, 'd9_helmet') || solved(s, 9), text: 'Hendes røde cykelhjelm lå gravet ned under den gamle lade i Sandby, nord for landevejen. Hendes vej hjem endte dér.' },
       { day: 8, when: (s) => f(s, 'd8_carbon') || solved(s, 8), text: 'Ordren 19/7-2006: "Eftersøgningen indstilles straks. Området nord for landevejen skal IKKE gennemsøges."' },
     ],
-    items: [find(2, 'shelf'), CARBON, LEDGER],
+    items: [find(2, 'shelf'), CARBON, LEDGER, BAND, HELMET, WOOL],
   },
   {
     id: 'torben', name: 'Torben Kjær', role: 'Kjær Ejendomme, Næstved', portrait: 'torben', pos: [68, 86],
@@ -123,6 +133,7 @@ export const BOARD_PEOPLE = [
     facts: [
       { day: 8, when: () => true, text: 'Hans navn står på ordren, der stoppede eftersøgningen af Lotte: "Politikommissær P. Rask, e.f., tjenestenr. 4471".' },
       { day: 8, when: (s) => solved(s, 8), text: '400.000 kr. forsvandt fra politiets pengeskab omkring 1/7-2006. Ud for tallet står igen 4471.' },
+      { day: 9, when: (s) => solved(s, 9), text: 'De forsvundne penge har været gravet ned under laden i Sandby – dér, hvor ordren sagde, at man ikke måtte lede.' },
     ],
     items: [],
   },

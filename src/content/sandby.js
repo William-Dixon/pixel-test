@@ -1,0 +1,130 @@
+// ✏️ SANDBY (day 9): the farmyard and the old barn north of the road. The puzzles are in content/day9.js.
+// Characters: see the legends. Doors that open during the level, plates, crates etc. are added by day9.js.
+const FARM = { '.': 'SNOW', p: 'SNOWPATH', T: 'STREE', H: 'SHEDGE', f: 'FENCE', R: 'SROOF', B: 'BARN', W: 'BARN_W', D: 'BARN_D', b: 'WALL_brick', n: 'WINL_brick', d: 'DOOR_brick', '~': 'ROAD', '-': 'ROAD_H', j: 'SLAMP' };
+const BARN = { '#': 'BTOP', w: 'BWALL', i: 'BWALL_W', '.': 'BFLOOR', '|': 'STALL', '%': 'BBARS', s: 'STALL', ',': 'STRAW', o: 'PIT', l: 'LOFT', e: 'LOFTEDGE', E: 'BEXIT' };
+const CELLAR = { '#': 'BTOP', w: 'SWALL', i: 'SWALL_W', '.': 'EARTH', '|': 'SWALL', E: 'BEXIT' };
+const TUNNEL = { '#': 'TUNW', '.': 'TUNF' };
+const inside = { music: 'barn', amb: 'insideSnow' };
+
+// the tunnel maze: S start, X the bolt, a/A b/B c/C = the two spots of each sliding hatch
+export const MAZE = [
+  '#########################',
+  '#S......#...#...........#',
+  '#######a#.#b#####.#####.#',
+  '#.....#...#.....#...#...#',
+  '#####.#########.#####B#.#',
+  '#...#.....#...#A..#...#.#',
+  '#.#.#####.#.#.###.#.###.#',
+  '#.#.......#.#...#.#.#.C.#',
+  '#.#########.#.#.#.#.#.###',
+  '#...#...#...#.#.#..c#.#.#',
+  '#.#.#.#.#.###.#######.#.#',
+  '#.#...#.....#..........X#',
+  '#########################',
+];
+
+export const SANDBY = {
+  name: 'Sandby',
+  areas: {
+    outside: {
+      name: 'Sandby · Gården nord for landevejen', outdoor: true, weather: 'snow', amb: 'city', music: 'barn', legend: FARM,
+      rows: [
+        'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+        'T......RRRRRRRRRRRRRR......T.....T',
+        'T......RRRRRRRRRRRRRR...........TT',
+        'T......RRRRRRRRRRRRRR....RRRRRR..T',
+        'T......BWBBBBDDBBBBWB....RRRRRR..T',
+        'T......BBBBBBDDBBBBBB....bnbdbn..T',
+        'T............pp.............p....T',
+        'T..........j.pp.............p....T',
+        'T............ppppppppppppppppp...T',
+        'T............pp..................T',
+        'T............pp.................TT',
+        'T............pp..............TTTTT',
+        'fffffffffffffppfffffffffffffffffff',
+        'T............pp..................T',
+        'T..HHH.......pp.................TT',
+        'T..HHH.......pp..................T',
+        'T............pp.............j....T',
+        'T............ppppppppppppppppppppp',
+        'T.............pppppppppppppppppppp',
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+        '----------------------------------',
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+      ],
+      spawn: { start: { x: 30, y: 17, dir: 'left' }, barn: { x: 13, y: 7, dir: 'down' }, window: { x: 13, y: 8, dir: 'down' } },
+      doors: [
+        { x: 13, y: 5, w: 2, h: 1, to: 'stald', at: 'door' },
+        { x: 33, y: 17, w: 1, h: 2, place: 't_sandby', area: 'platform', at: 'stairs' },
+      ],
+      marker: { x: 14, y: 4 }, glows: ['j'],
+      objects: [{ id: 'housedoor', char: 'd', label: 'Ingers dør', say: 'Ingers dør. Der er en måtte, hvor der står "VELKOMMEN (ikke gåsen)".' }],
+    },
+    stald: {
+      name: 'Laden · Stalden', ...inside, legend: BARN,
+      rows: [
+        '##########################',
+        '#wwwwwwwwwwwwwwwwwwwwwwww#',
+        '#......|....|............#',
+        '#......|....|............E',
+        '#......%....|............E',
+        '#......|....|............#',
+        '#......|....|......ssssss#',
+        '#......||||||......s,,,,s#',
+        '#...........|......s,,,,s#',
+        '#..................,,,,,s#',
+        '#..................,,,,,s#',
+        '#...........|......ssssss#',
+        '###EE#####################',
+      ],
+      spawn: { door: { x: 3, y: 10, dir: 'up' }, right: { x: 23, y: 4, dir: 'left' } },
+      doors: [{ x: 3, y: 12, w: 2, h: 1, to: 'outside', at: 'barn' }, { x: 25, y: 3, w: 1, h: 2, to: 'maskin', at: 'door' }],
+      objects: [],
+    },
+    maskin: {
+      name: 'Laden · Maskinhallen', ...inside, legend: BARN,
+      rows: [
+        '##################################',
+        '#wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww#',
+        '#.......oo.......|.....|lllllllll#',
+        '#.......oo.......|.....|lllllllll#',
+        '#.......oo.......|.....|lllllllll#',
+        '#.......oo.......|.....|eeeeeeeee#',
+        'E.......oo.......|.....|.........#',
+        'E.......oo.......|.....|.........#',
+        '#.......oo.......|.....|.........#',
+        '#.......oo.......|.....|.........#',
+        '#.......oo.......|...............#',
+        '#.......oo.......|...............#',
+        '#.......oo.......|.....|.........#',
+        '##################################',
+      ],
+      spawn: { door: { x: 2, y: 6, dir: 'right' }, hatch: { x: 30, y: 10, dir: 'down' } },
+      doors: [{ x: 0, y: 6, w: 1, h: 2, to: 'stald', at: 'right' }],
+      objects: [],
+    },
+    gange: {
+      name: 'Rottegangene under gulvet', music: 'suspense', amb: 'under', legend: TUNNEL,
+      rows: MAZE, spawn: { start: { x: 1, y: 1, dir: 'down' } }, doors: [], objects: [],
+    },
+    kaelder: {
+      name: 'Laden · Kælderen', music: 'suspense', amb: 'insideSnow', legend: CELLAR,
+      rows: [
+        '########################',
+        '#wwwwwwwwwwwwwwwwwwwwiw#',
+        '#......|.....|....|....#',
+        '#......|..........|....#',
+        '#......|.....|....|....#',
+        '#......|.....|....|....#',
+        '#......|.....|....|....#',
+        '#......|.....|....|....#',
+        '#......|.....|....|....#',
+        '#............|.........#',
+        '#......|.....|....|....#',
+        '#......|.....|....|....#',
+        '########################',
+      ],
+      spawn: { ladder: { x: 2, y: 10, dir: 'up' } }, doors: [], objects: [],
+    },
+  },
+};
