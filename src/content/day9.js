@@ -358,7 +358,7 @@ function drawTextures() {
 const DECO = {
   outside: [['d9_snowbale', 3, 3, 1], ['d9_snowbale', 4, 3, 1], ['d9_snowbale', 3, 4, 1], ['d9_snowman', 27, 15, 1], ['d9_woodpile', 31, 6, 1], ['d9_woodpile', 32, 6, 1],
     ['d9_mailbox', 32, 16, 1], ['d9_sled', 22, 18], ['d9_wreath', 29, 5], ['d9_birdhouse', 9, 3, 1], ['d9_cart', 18, 9, 1]],
-  stald: [['d9_bale', 1, 2, 1], ['d9_bale', 2, 2, 1], ['d9_bale', 1, 3, 1], ['d9_wheelbarrow', 1, 6, 1], ['d9_trough', 1, 9, 1], ['d9_sack', 5, 11, 1], ['d9_sack', 6, 11, 1],
+  stald: [['d9_bale', 1, 2, 1], ['d9_bale', 2, 2, 1], ['d9_bale', 1, 3, 1], ['d9_wheelbarrow', 1, 11, 1], ['d9_trough', 1, 9, 1], ['d9_sack', 5, 11, 1], ['d9_sack', 6, 11, 1],
     ['d9_pitchfork', 2, 1], ['d9_rake', 3, 1], ['d9_harness', 5, 1], ['d9_horseshoe', 9, 1], ['d9_saddle', 10, 1], ['d9_pitchfork', 14, 1], ['d9_shovel', 15, 1],
     ['d9_coil', 18, 1], ['d9_horseshoe', 21, 1], ['d9_lantern', 23, 1], ['d9_web', 24, 2], ['d9_web', 13, 2]],
   maskin: [['d9_bench', 4, 2, 1], ['d9_bench2', 5, 2, 1], ['d9_drum', 1, 12, 1], ['d9_drum2', 2, 12, 1], ['d9_tyres', 13, 2, 1], ['d9_jerry', 16, 12, 1], ['d9_sack', 18, 12, 1],
