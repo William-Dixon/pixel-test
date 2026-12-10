@@ -62,12 +62,15 @@ const ART = {
 
   wool: () => `<svg viewBox="0 0 600 300"><rect width="600" height="300" fill="#202838"/><path d="M0 90H600M0 210H600" stroke="#55585f" stroke-width="6"/><g stroke="#55585f" stroke-width="5"><path d="M280 76l20 28M300 76l-20 28M420 196l20 28M440 196l-20 28"/></g><path d="M220 150q20-60 80-34q50-40 90 8q40 20 8 60q-30 30-80 10q-50 26-90-8q-40-10-8-36z" fill="#9a9da4"/><path d="M250 140q30 20 60 0M300 170q30 14 60-4M270 196q20 8 40 0" stroke="#7d8088" stroke-width="5" fill="none"/><path d="M300 116l-10-26" stroke="#9a9da4" stroke-width="4"/></svg>`,
 
+  diary: () => `<svg viewBox="0 0 600 320"><rect width="600" height="320" fill="#202838"/><g transform="rotate(-3 300 160)"><rect x="170" y="30" width="260" height="260" fill="#2c4e8a"/><rect x="170" y="30" width="22" height="260" fill="#1c335c"/><rect x="225" y="70" width="170" height="64" fill="#e9e3d0"/><text x="310" y="98" text-anchor="middle" font-size="26" fill="#1c2f7a" class="pen">Lotte K.</text><text x="310" y="124" text-anchor="middle" font-size="20" fill="#1c2f7a" class="pen">sommer 2006</text><text x="310" y="200" text-anchor="middle" font-size="34" fill="#e9e3d0" class="pen">PRIVAT!!!</text><g stroke="#e9e3d0" stroke-width="3" fill="none"><path d="M240 240h18v18h-18zM270 240l9 18 9-18M300 258v-18h18M330 240h18v18"/></g></g></svg>`,
+
   // the three pages; the arrows are wired up in boardscreen.js
   ledger: (s) => `${LEDGER.map((pg, n) => `<div class="d8-book" data-page ${n ? 'hidden' : ''}><div class="d8-pg">Side ${pg.p}</div><table><tr><th>Dato</th><th>Tekst</th><th>Ind</th><th>Ud</th><th>I kassen</th></tr>${pg.rows.map((r, i) => `<tr class="${s.solved[8] && n === 2 && !i ? 'bad' : ''}"><td>${r[0]}</td><td>${r[1]}</td><td>${kr(r[2])}</td><td>${kr(r[3])}</td><td>${kr(r[4])}</td></tr>`).join('')}</table></div>`).join('')}
     <div class="ev-pages"><button class="btn small ghost" data-turn="-1">◀ Bladr</button><button class="btn small ghost" data-turn="1">Bladr ▶</button></div>`,
 };
 
 const TEXT = {
+  diary: () => 'Lottes dagbog fra sommeren 2006. Torben gav den til Maja, og hun gemte den i strandhus 15. <b>Siderne er skrevet med små tegn i stedet for bogstaver. Lotte skrev i kode.</b>',
   wool: () => 'En dusk grå uld, der sad fast i pigtråden, hvor fodsporene gik over hegnet ved laden. <b>Samme slags grå uldfibre som på trusselsbrevet og ved kældervinduet på Lærkevej.</b>',
   band: () => 'Den slags papirbånd, politiet satte om beslaglagte penge. Det lå gravet ned under laden. <b>De 400.000 kr. fra kosterlageret har ligget her.</b>',
   helmet: () => 'Lotte havde den på, da hun cyklede hjem fra Sandby Strand natten til den 15. juli 2006. <b>Den lå under laden, gravet ned i det samme hul som pengene.</b>',

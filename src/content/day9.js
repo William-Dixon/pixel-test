@@ -187,7 +187,7 @@ function hudBox() {
   S.box.innerHTML = `<div class="d9-who">${dog && !S.above ? `🐾 ${D()}` : `🔎 ${N()}`}</div>${maze
     ? key('Q', S.above ? `Bliv til ${D()}` : 'Se ned oppefra') + (S.above ? key('1 2 3', 'Flyt lem') : '')
     : S.dogOnly ? '' : key('Q', dog ? `Bliv til ${N()}` : `Bliv til ${D()}`)}${dog && !S.above ? key('F', 'Snusesyn', S.sniff) : maze ? '' : key('R', S.scene.dogParked ? `Fløjt ad ${D()}` : '"Bliv!"')}
-    <div class="d9-paws" title="Makkerskab">${Array.from({ length: TEAM.length }, (_, i) => `<i class="${i < n ? 'on' : ''}">🐾</i>`).join('')}</div>`;
+    <div class="d9-paws" ${DAY9_AREAS.includes(S.area) ? '' : 'hidden'} title="Makkerskab">${Array.from({ length: TEAM.length }, (_, i) => `<i class="${i < n ? 'on' : ''}">🐾</i>`).join('')}</div>`;
 }
 function paws() {
   hudBox();
@@ -202,6 +202,10 @@ function bark() {
   S.barkT = S.scene.time.now;
   if (S.goose && dist(S.goose, d) < 110 && S.goose.mode === 'guard') gooseChase();
 }
+
+const DAY9_AREAS = ['outside', 'stald', 'maskin', 'gange', 'kaelder'];
+// the two-player controls, for another day's script (day 10)
+export const duo = { get S() { return S; }, obj, img, at, solid, pop, isDog: () => isDog(), dirt, happy, shakeOff, switchTo, setSniff, px, near, dist, wait, tween, tex };
 
 // ================= the dog is alive =================
 const dogOk = () => S?.d?.scene && S.d.visible;
@@ -403,7 +407,9 @@ const POSTS = { outside: [[9, 9], [21, 10], [24, 15]], stald: [[14, 6]], maskin:
 const BONES = { outside: [[30, 9], [20, 14]], stald: [[17, 7]], maskin: [[30, 3]], kaelder: [[16, 6]] };
 const order = (tab, area, i) => { let n = 0; for (const [a, l] of Object.entries(tab)) { if (a === area) return n + i; n += l.length; } return 0; };
 
-export function onEnter(area, scene) {
+// setup: another day's own area that also wants the two-player controls (day 10's beach)
+export function onEnter(area, scene, setup) {
+  if (!setup && !['outside', 'stald', 'maskin', 'gange', 'kaelder'].includes(area)) return; // (day 10's beach has its own script)
   const z = scene.player;
   S = { scene, area, z, d: null, who: 'z', sniff: false, objs: [], gaps: new Set(), hens: null, goose: null, bones: [], ribbons: () => [], zSafe: { x: z.x, y: z.y }, found: new Set() };
   const me = S;
@@ -425,7 +431,7 @@ export function onEnter(area, scene) {
   (BONES[area] || []).forEach(([x, y], i) => { const f = `d9_bone${order(BONES, area, i)}`; S.bones.push({ x, y, f }); obj(f, x, y, 'Noget, der dufter', { who: 'dog', when: () => S.sniff && !flag(f) }); });
   decorate(area);
   S.zIt = obj('d9_zille', 0, 0, N(), { who: 'dog', when: () => z.visible });
-  ({ outside, stald, maskin, gange, kaelder })[area]();
+  (setup || ({ outside, stald, maskin, gange, kaelder })[area])();
   S.keys = scene.input.keyboard.addKeys({ q: 'Q', f: 'F', r: 'R', one: 'ONE', two: 'TWO', three: 'THREE' }, false);
   hudBox();
   const step = (time, delta) => { if (S === me) tick(time, Math.min(60, delta)); };
@@ -949,6 +955,7 @@ const TXT = {
 const CRATE_Z = ['', 'Tre støvler og et fuglebur.', '', '', '', 'Tolv numre af "Svin & Avl" fra 1987.'];
 
 export async function interact(id, { scene, startLevel }) {
+  if (!S) return false;
   if (!S || S.scene !== scene) return false;
   const dog = isDog();
   const say = (t) => ui.say(dog ? `${D()} 🐾` : null, t);

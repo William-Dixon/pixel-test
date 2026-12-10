@@ -546,6 +546,11 @@ const CALLS = {
     () => 'Så jeg har kigget på et kort. Nord for landevejen i Sandby er der marker, en gås og én gammel lade.',
     () => `Ingen har ledt dér i tyve år. Nu gør vi. Og tag ${D()} med. Jeg har på fornemmelsen, at du får brug for en god næse.`,
   ],
+  10: [
+    () => `Krogh. ${N()}, teknikerne er stadig ude ved laden. Men jeg tænker på P-pladsen ved Sandby Strand.`,
+    () => 'Det var der, Maja mødtes med Torben fredag den 27. Tre dage før hun forsvandt. Hvad gav han hende? Hvem så dem?',
+    () => 'Tag toget til Sandby og gå vest ad landevejen ned til stranden. Der ligger en kiosk. Kiosker ved alt.',
+  ],
 };
 
 async function phoneHome(scene) {

@@ -628,6 +628,14 @@ const TILE_DEFS = [
   ['ARKLAMP', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 1, 8, 14, 6, '#7a5536'); R(c, 1, 8, 14, 1, '#8d6542'); R(c, 1, 14, 14, 1, '#4f3622'); R(c, 11, 2, 1, 7, '#c9cdd3'); R(c, 6, 1, 6, 1, '#c9cdd3'); R(c, 3, 1, 5, 3, '#3f8a4a'); R(c, 3, 4, 5, 1, '#fff2a8'); R(c, 2, 9, 7, 3, '#ffe9a0'); R(c, 10, 9, 3, 1, '#c9cdd3'); }],
   // ---------- Sandby (day 9): the snowy farm, the barn, the tunnels and the cellar ----------
   ['SNOW', (c) => snow(c)],
+  ['SAND', (c) => sand(c)],
+  ['SHORE', (c) => { sand(c); R(c, 0, 9, 16, 7, '#8a9aa8'); R(c, 0, 8, 16, 2, '#eef3fa'); R(c, 3, 12, 5, 1, '#dfe7f2'); R(c, 10, 14, 4, 1, '#dfe7f2'); }],
+  ['PLINE', (c) => { R(c, 0, 0, 16, 16, '#2a2e38'); speckle(c, ['#30343f', '#3b4558'], 14, 113); R(c, 7, 0, 2, 16, '#c9cdd3'); }],
+  ['JETTY', (c) => plank(c)],
+  ['KIOSK', (c) => kiosk(c)],
+  ['KIOSK_W', (c) => { kiosk(c); R(c, 1, 3, 14, 9, '#4a2a1a'); R(c, 2, 4, 12, 7, '#ffd98a'); R(c, 1, 9, 14, 3, '#c9a25a'); R(c, 1, 1, 14, 2, '#c0302a'); R(c, 3, 1, 2, 2, '#e9e3d0'); R(c, 7, 1, 2, 2, '#e9e3d0'); R(c, 11, 1, 2, 2, '#e9e3d0'); }],
+  ['KIOSK_C', (c) => { kiosk(c); R(c, 4, 2, 8, 14, '#3f6b8a'); R(c, 5, 3, 6, 6, '#ffd98a'); R(c, 9, 10, 1, 2, '#e0b83f'); }],
+  ['HUT_R', hut('#c0453f', '#9a332f')], ['HUT_B', hut('#3f6b8a', '#2c4e66')], ['HUT_G', hut('#4a8f5a', '#376a43')], ['HUT_Y', hut('#e0b83f', '#b8932c')],
   ['SNOWPATH', (c) => { R(c, 0, 0, 16, 16, '#a9b3c2'); speckle(c, ['#98a2b3', '#b8c2d0', '#8d8577'], 22, 92); }],
   ['STREE', (c) => { snow(c); R(c, 7, 12, 2, 4, '#3b2a1e'); R(c, 5, 1, 6, 3, '#1d4a35'); R(c, 3, 4, 10, 4, '#1d4a35'); R(c, 1, 8, 14, 4, '#16352a'); R(c, 6, 0, 4, 2, '#eef3fa'); R(c, 4, 4, 5, 1, '#eef3fa'); R(c, 2, 8, 6, 1, '#eef3fa'); R(c, 10, 8, 3, 1, '#dfe7f2'); }],
   ['SHEDGE', (c) => { snow(c); R(c, 0, 3, 16, 12, '#173a2b'); speckle(c, ['#225440'], 10, 93); R(c, 0, 1, 16, 4, '#eef3fa'); R(c, 0, 15, 16, 1, '#8d99ab'); }],
@@ -654,6 +662,11 @@ const TILE_DEFS = [
   ['TUNW', (c) => { R(c, 0, 0, 16, 16, '#2b2018'); speckle(c, ['#362920', '#221811', '#4a4038'], 18, 102); }],
   ['TUNF', (c) => { R(c, 0, 0, 16, 16, '#6b543d'); speckle(c, ['#775f46', '#5d4833'], 20, 103); }],
 ];
+// day 10: the beach
+function sand(c) { R(c, 0, 0, 16, 16, '#c9c0ae'); speckle(c, ['#d8d0c0', '#b8ae9a', '#e8eef6', '#eef3fa'], 24, 111); }
+function plank(c) { R(c, 0, 0, 16, 16, '#6b4a30'); for (let x = 0; x < 16; x += 4) R(c, x, 0, 1, 16, '#4d3524'); R(c, 0, 0, 16, 1, '#8a6544'); speckle(c, ['#eef3fa'], 6, 112); }
+function kiosk(c) { R(c, 0, 0, 16, 16, '#e9e3d0'); for (let y = 0; y < 16; y += 4) R(c, 0, y, 16, 1, '#c9c2ad'); R(c, 0, 13, 16, 3, '#3f6b8a'); }
+function hut(col, dark) { return (c) => { R(c, 0, 0, 16, 16, col); for (let x = 0; x < 16; x += 3) R(c, x, 0, 1, 16, dark); R(c, 4, 4, 8, 12, dark); R(c, 5, 5, 6, 11, col); R(c, 9, 10, 1, 2, '#22252b'); }; }
 function snow(c) { R(c, 0, 0, 16, 16, '#cdd7e4'); speckle(c, ['#dbe4ef', '#bfcbdb', '#e8eef6'], 20, 91); }
 function barn(c) { R(c, 0, 0, 16, 16, '#7a2f2a'); for (let x = 0; x < 16; x += 4) R(c, x, 0, 1, 16, '#5f2320'); R(c, 0, 0, 16, 1, '#8f3d36'); }
 function bwall(c) { R(c, 0, 0, 16, 16, '#5a3f2b'); for (let x = 0; x < 16; x += 4) R(c, x, 0, 1, 16, '#452f20'); R(c, 0, 0, 16, 2, '#6f5038'); R(c, 0, 13, 16, 3, '#3a271c'); }
@@ -678,6 +691,7 @@ export const SOLID = [
   'ARENA', 'ARENA_LIT', 'POSTER', 'GARDEROBE', 'MERCH', 'FOYERWALL',
   'ROPE', 'POSTER2', 'HALLWALL', 'SEATS_A', 'SEATS_B', 'STAGE', 'STAGE_EDGE', 'LEDWALL', 'SPEAKER', 'BARRIER', 'FOH', 'RIG', 'RIG_LAMPS', 'SEAT_L', 'SEAT_R', 'GATE', 'MIRROR', 'DOCK', 'CATER',
   'CWALL', 'FOAM', 'RWALL', 'RWALL_X', 'BOXES', 'KDESK', 'KSOFA',
+  'KIOSK', 'KIOSK_W', 'KIOSK_C', 'HUT_R', 'HUT_B', 'HUT_G', 'HUT_Y',
   'STREE', 'SHEDGE', 'FENCE', 'SROOF', 'BARN', 'BARN_W', 'SLAMP', 'BTOP', 'BWALL', 'BWALL_W', 'STALL', 'BBARS', 'PIT', 'LOFTEDGE', 'SWALL', 'SWALL_W', 'TUNW',
   'TIMBER', 'TIMBER_W', 'TIMBER_D', 'SCLOCK', 'KARTOTEK', 'ARKLAMP', 'ARKREOL', 'ARKREOL_T',
   'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_STABLE_L', 'F_STABLE_R', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
@@ -786,6 +800,13 @@ export const PEOPLE = {
   drums: { skin: '#e9c09b', hair: '#c4782e', top: '#16171c', topDark: '#0e0f12', bottom: '#16171c' },
   // day 8: Gerda in the archive, Egon who sells Christmas trees in Næstved
   gerda: { skin: '#f0d0b4', hair: '#b8582e', top: '#7a6a2e', topDark: '#5f5224', bottom: '#4a3a4a', glasses: true, accent: '#c0453f' },
+  // day 10: the kiosk at Sandby Strand. ✏️ Janne and Louis (Jasmina's mom and brother): tweak their looks here
+  ruth: { skin: '#eec8a8', hair: '#c0453f', top: '#3f6b8a', topDark: '#2c4e66', bottom: '#e9e3d0', accent: '#e9e3d0', long: true },
+  bent: { skin: '#e9b896', hair: '#e9ecef', top: '#e9e3d0', topDark: '#c9c2ad', bottom: '#e9e3d0', accent: '#3f6b8a' },
+  grethe: { skin: '#f0d0b4', hair: '#c8c8d0', top: '#d87a9a', topDark: '#b8607e', bottom: '#d87a9a', long: true, glasses: true },
+  soren: { skin: '#d9a888', hair: '#3a2a1e', top: '#3f5f8a', topDark: '#304a6c', bottom: '#3f5f8a', accent: '#e0b83f' },
+  janne: { skin: '#e3b48f', hair: '#6b4325', top: '#3d7a80', topDark: '#2e6066', bottom: '#2a2a35', long: true, accent: '#c9a25a', glasses: true }, // brown hair, lighter skin than Jasmina, glasses
+  louis: { skin: '#c68a5c', hair: '#141010', top: '#2b5c3d', topDark: '#22492f', bottom: '#2c3e5c' }, // like Jasmina, short black hair
   inger: { skin: '#eec8a8', hair: '#d8d4cc', top: '#3f5f8a', topDark: '#304a6c', bottom: '#4a4038', accent: '#c0453f' },
   egon: { skin: '#e3b48f', hair: '#9a3a32', top: '#3f5a3a', topDark: '#30462c', bottom: '#4a3a2a', accent: '#e9e3d0' },
   keys: { skin: '#6e4a32', hair: '#141414', top: '#5f8a63', topDark: '#4a6e4d', bottom: '#16171c', long: true },

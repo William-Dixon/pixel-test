@@ -184,6 +184,11 @@ const TRACKS = {
     bpm: 50, chords: [C(38, [50, 53, 57]), C(37, [49, 53, 56]), C(38, [50, 53, 58]), C(36, [48, 52, 55])],
     pad: 0.6, bass: 'r.......', kick: 'x.x.....', sparkle: 0.05,
   },
+  // day 10: the kiosk – fast, bouncy, a bit of a panic
+  kiosk: {
+    bpm: 128, chords: [C(41, [53, 57, 60, 64]), C(43, [55, 59, 62, 65]), C(45, [57, 60, 64, 67]), C(43, [55, 59, 62, 67])],
+    pad: 0.35, bass: 'r.f.r.f.', arp: '0123210.', arpInst: 'pluck', arpVel: 0.6, rim: '..x...x.', sparkle: 0.2,
+  },
   // day 9: the farm – a plucky little tune for two partners
   barn: {
     bpm: 92, chords: [C(43, [55, 59, 62, 67]), C(40, [55, 59, 64, 67]), C(36, [55, 60, 64, 67]), C(38, [54, 57, 62, 66])],
@@ -289,6 +294,9 @@ const SFX = {
   motor(t) { const g = gainTo(lp(420, sfxBus)); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.3); g.gain.setValueAtTime(0.3, t + 2.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2); for (let i = 0; i < 40; i++) { const n = gainTo(g); env(n, t + i * 0.08, 0.6, 0.005, 0.06); osc('square', 62, t + i * 0.08, t + i * 0.08 + 0.07, n); } },
   sneeze(t) { const g = gainTo(lp(3000, sfxBus)); env(g, t + 0.18, 0.3, 0.004, 0.12); noise(t + 0.18, 0.16, g); const g2 = gainTo(sfxBus); env(g2, t, 0.05, 0.08, 0.1); const o = osc('triangle', 520, t, t + 0.18, g2); o.frequency.linearRampToValueAtTime(760, t + 0.16); },
   wind(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(380, t); f.frequency.linearRampToValueAtTime(720, t + 2.2); f.frequency.linearRampToValueAtTime(320, t + 5); f.connect(sfxBus); const g = gainTo(f); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 1.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 5.2); noise(t, 5.3, g); },
+  sizzle(t) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3500; f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.07, 0.02, 0.5); noise(t, 0.55, g); },
+  coin(t) { [0, 0.07].forEach((d, i) => { const g = gainTo(sfxBus); env(g, t + d, 0.12, 0.003, 0.16); osc('square', [1320, 1760][i], t + d, t + d + 0.18, g); }); },
+  pour(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(1400, t + 0.8); f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.1, 0.05, 0.6); noise(t, 0.85, g); },
   tick(t) { const g = gainTo(sfxBus); env(g, t, 0.05, 0.001, 0.03); osc('square', 1900, t, t + 0.035, lp(3000, g)); },
   step(t) { const g = gainTo(sfxBus); env(g, t, 0.45, 0.004, 0.16); noise(t, 0.2, lp(420, g)); const g2 = gainTo(sfxBus); env(g2, t, 0.25, 0.004, 0.14); osc('sine', 70, t, t + 0.18, g2); },
   string(t) { INST.pluck(57, t, 0.5, sfxBus, 1.6); INST.pluck(64, t + 0.08, 0.5, sfxBus, 1.2); },
@@ -371,6 +379,8 @@ const VOICES = {
   vagt: { f: 180, w: 'square' },
   gerda: { f: 540, w: 'square' },
   inger: { f: 470, w: 'triangle' },
+  ruth: { f: 400, w: 'triangle' }, bent: { f: 150, w: 'square' }, grethe: { f: 520, w: 'triangle' }, soren: { f: 200, w: 'square' },
+  janne: { f: 420, w: 'triangle' }, louis: { f: 260, w: 'square' },
   egon: { f: 175, w: 'triangle' },
 };
 const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];

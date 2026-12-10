@@ -46,7 +46,7 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------- the player's dog: walks a few steps behind, along the path the player walked ----------
   addDog() {
-    this.dog = null; this.dogActive = false; this.hat = null;
+    this.dog = null; this.dogActive = false; this.hat = null; this.scarf = null;
     // the scene object is reused for every place: forget any basket/route/trick from the last place
     this.dogRoute = null; this.dogParked = false; this.dogArrive = null; this.dogBusy = false;
     if (!state.dog || !this.textures.exists('dog')) return;
@@ -121,6 +121,16 @@ export class WorldScene extends Phaser.Scene {
 
   // the straw hat from the barn (day 9, all five bones)
   updateHat(d) {
+    if (state.flags.d10_scarf) {
+      if (!this.textures.exists('scarf')) {
+        const t = this.textures.createCanvas('scarf', 10, 5), g = t.getContext();
+        for (const [x, y, w, h, c] of [[1, 0, 8, 2, '#c0302a'], [2, 0, 1, 2, '#f4f1ea'], [5, 0, 1, 2, '#f4f1ea'], [6, 2, 2, 3, '#c0302a'], [6, 4, 2, 1, '#f4f1ea']]) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+        t.refresh();
+      }
+      if (!this.scarf?.scene) this.scarf = this.add.image(0, 0, 'scarf');
+      const [sx, sy] = { down: [0, -1], up: [0, -1], left: [-3, -1], right: [3, -1] }[d.dir] || [0, -1];
+      this.scarf.setPosition(Math.round(d.x + sx), Math.round(d.y + sy)).setDepth(d.depth + 0.00004).setVisible(d.visible).setFlipX(d.dir === 'left');
+    }
     if (!state.flags.d9_hat) return;
     if (!this.textures.exists('strawhat')) {
       const t = this.textures.createCanvas('strawhat', 10, 5), g = t.getContext();

@@ -30,6 +30,8 @@ const BAND = { day: 9, key: 'band', title: 'Pengebånd fra politiet', hold: true
 const HELMET = { day: 9, key: 'helmet', title: 'Lottes røde cykelhjelm', hold: true, when: (s) => f(s, 'd9_helmet') || solved(s, 9),
   pic: D8('<rect x="24" y="12" width="32" height="6" fill="#d8322c"/><rect x="18" y="18" width="44" height="14" fill="#c0282a"/><rect x="28" y="16" width="4" height="12" fill="#5a1214"/><rect x="38" y="14" width="4" height="14" fill="#5a1214"/><rect x="48" y="16" width="4" height="12" fill="#5a1214"/><rect x="24" y="32" width="2" height="10" fill="#222"/><rect x="54" y="32" width="2" height="10" fill="#222"/>') };
 
+const DIARY = { day: 10, key: 'diary', title: 'Lottes dagbog (i kode)', hold: true, when: (s) => f(s, 'd10_diary') || solved(s, 10),
+  pic: D8('<rect x="22" y="8" width="36" height="38" fill="#2c4e8a"/><rect x="22" y="8" width="4" height="38" fill="#1c335c"/><rect x="30" y="16" width="22" height="8" fill="#e9e3d0"/><path d="M32 30h4M38 30h3M44 30h5M32 36h6M41 36h4" stroke="#e9e3d0" stroke-width="2"/>') };
 const WOOL = { day: 9, key: 'wool', title: 'Grå uld fra hegnet', hold: true, when: (s) => f(s, 'd9_wool') || solved(s, 9),
   pic: D8('<path d="M22 30q6-14 18-8q10-10 18 2q8 4 2 12q-6 6-16 2q-10 6-18-2q-8-2-4-6z" fill="#9a9da4"/><path d="M30 26q6 4 12 0M40 32q6 3 12-1" stroke="#7d8088" stroke-width="2" fill="none"/><path d="M8 18h64M8 34h64" stroke="#55585f" stroke-width="2"/>') };
 
@@ -114,7 +116,7 @@ export const BOARD_PEOPLE = [
       { day: 9, when: (s) => f(s, 'd9_helmet') || solved(s, 9), text: 'Hendes røde cykelhjelm lå gravet ned under den gamle lade i Sandby, nord for landevejen. Hendes vej hjem endte dér.' },
       { day: 8, when: (s) => f(s, 'd8_carbon') || solved(s, 8), text: 'Ordren 19/7-2006: "Eftersøgningen indstilles straks. Området nord for landevejen skal IKKE gennemsøges."' },
     ],
-    items: [find(2, 'shelf'), CARBON, LEDGER, BAND, HELMET, WOOL],
+    items: [find(2, 'shelf'), CARBON, LEDGER, BAND, HELMET, WOOL, DIARY],
   },
   {
     id: 'torben', name: 'Torben Kjær', role: 'Kjær Ejendomme, Næstved', portrait: 'torben', pos: [68, 86],
@@ -124,6 +126,7 @@ export const BOARD_PEOPLE = [
       { day: 2, when: (s) => f(s, 'd2_table'), text: 'Maja havde en aftale med ham: "Sandby Strand, fre. kl. 21 – kom alene".' },
       { day: 2, when: (s) => f(s, 'd2_calendar'), text: 'I Majas kalender, fredag 27. nov (visket ud): "◯ T. 21 – Sandby" (◯ = hemmeligt møde).' },
       { day: 7, when: (s) => solved(s, 7), text: 'Mødtes med Maja på P-pladsen ved Sandby Strand fredag 27/11 kl. 21. "Han vil kun mødes i mørke."' },
+      { day: 10, when: (s) => f(s, 'd10_torben') || solved(s, 10), text: 'Lottes stedfar. Græd og gav Maja Lottes dagbog fra 2006. Vil ikke sige, hvor han var mandag 30/11.' },
     ],
     items: [find(2, 'table')],
   },

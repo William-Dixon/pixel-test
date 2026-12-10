@@ -5,6 +5,7 @@ const BARN = { '#': 'BTOP', w: 'BWALL', i: 'BWALL_W', '.': 'BFLOOR', '|': 'STALL
 const CELLAR = { '#': 'BTOP', w: 'SWALL', i: 'SWALL_W', '.': 'EARTH', '|': 'SWALL', E: 'BEXIT' };
 const TUNNEL = { '#': 'TUNW', '.': 'TUNF' };
 const inside = { music: 'barn', amb: 'insideSnow' };
+const BEACH = { '.': 'SAND', ',': 'SHORE', '~': 'WATER', T: 'STREE', a: 'ROAD', l: 'PLINE', R: 'SROOF', K: 'KIOSK', k: 'KIOSK_W', c: 'KIOSK_C', h: 'HUT_R', b: 'HUT_B', g: 'HUT_G', y: 'HUT_Y', j: 'SLAMP', '=': 'JETTY', f: 'FENCE' };
 
 // the tunnel maze: S start, X the bolt, a/A b/B c/C = the two spots of each sliding hatch
 export const MAZE = [
@@ -52,8 +53,9 @@ export const SANDBY = {
         '----------------------------------',
         '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
       ],
-      spawn: { start: { x: 30, y: 17, dir: 'left' }, barn: { x: 13, y: 7, dir: 'down' }, window: { x: 13, y: 8, dir: 'down' } },
+      spawn: { start: { x: 30, y: 17, dir: 'left' }, strand: { x: 1, y: 20, dir: 'right' }, barn: { x: 13, y: 7, dir: 'down' }, window: { x: 13, y: 8, dir: 'down' } },
       doors: [
+        { x: 0, y: 19, w: 1, h: 3, to: 'strand', at: 'farm', day: 10, locked: 'Vejen fortsætter mod vest til Sandby Strand. Ikke i aften.' },
         { x: 13, y: 5, w: 2, h: 1, to: 'stald', at: 'door' },
         { x: 33, y: 17, w: 1, h: 2, place: 't_sandby', area: 'platform', at: 'stairs' },
       ],
@@ -101,6 +103,35 @@ export const SANDBY = {
       ],
       spawn: { door: { x: 2, y: 6, dir: 'right' }, hatch: { x: 30, y: 10, dir: 'down' } },
       doors: [{ x: 0, y: 6, w: 1, h: 2, to: 'stald', at: 'right' }],
+      objects: [],
+    },
+    // day 10: Sandby Strand – the car park, Ruth's kiosk, the beach huts and the jetty
+    strand: {
+      name: 'Sandby Strand', outdoor: true, weather: 'snow', amb: 'city', music: 'kiosk', legend: BEACH,
+      rows: [
+        'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaTTTTTTTT',
+        'aaaaalaaalaaalaaalaaalaaaaa.....jT',
+        'aaaaalaaalaaalaaalaaalaaaaa......T',
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaa......T',
+        'Taaaaaaaaaaaaaaaaaaaaaaaaaa......T',
+        'T.....j.....RRRRRRR..............T',
+        'T...........RRRRRRR...RRRRRRRRRRRT',
+        'T...........KkkcKkK...hbgyhbgyhb.T',
+        'T................................T',
+        'T................................T',
+        'T.....j..........................T',
+        'T................................T',
+        'T................................T',
+        ',,,,,,,==,,,,,,,,,,,,,,,,,,,,,,,,,',
+        '~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~',
+        '~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~',
+        '~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~',
+        '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+      ],
+      spawn: { farm: { x: 1, y: 3, dir: 'right' } },
+      doors: [{ x: 0, y: 1, w: 1, h: 4, to: 'outside', at: 'strand' }],
+      marker: { x: 15, y: 8 }, glows: ['j'],
       objects: [],
     },
     gange: {
