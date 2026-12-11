@@ -8,6 +8,7 @@
 import Phaser from 'phaser';
 import { ui } from '../ui.js';
 import { state, save, currentDay, openDay } from '../state.js';
+import { photoDue, photosSeen, showNewPhotos, showAlbum } from './photos.js';
 import { unlockedDays } from '../time.js';
 import { DAYS, BUILT } from './days.js';
 import { ORDERS } from './hq.js';
@@ -425,6 +426,17 @@ export function onEnter(_area, scene) {
     startWilliam(scene);
     for (const id of guests) { scene.npcWander(id, 1); if (FRIEND[id].kid) scene.npc(id)?.setScale(0.82); } // friends/family still over from earlier this evening
     scene.time.delayedCall(500, () => { sfx('wuf'); ui.toast(`Hjemme igen. ${D()} logrer og løber hen til sin kurv.`, 4000); });
+    // ✏️ pictures from friends and family (content/photos.js): the phone buzzes when there are new ones
+    if (photoDue().length) scene.time.delayedCall(4800, () => {
+      const n = photoDue().length;
+      if (!n) return;
+      const x = 15 * TS + 8, y = 4 * TS + 6;
+      const glow = scene.addGlow(x, y, 0.55, 0.0, 0xe08ac0);
+      scene.tweens.add({ targets: glow, alpha: 0.7, yoyo: true, repeat: 5, duration: 400, onComplete: () => glow.destroy() });
+      sfx('ring'); scene.cameras.main.shake(100, 0.001);
+      const who = photoDue()[n - 1].chat;
+      ui.toast(n === 1 ? `📱 Bip! En ny besked fra ${who} med et billede. Din telefon ligger på sofabordet.` : `📱 Bip bip! ${n} nye beskeder med billeder. Din telefon ligger på sofabordet.`, 5500);
+    });
     // ✏️ the dog trots in through the front door, up the hall, into the living room and curls up in its basket by the sofa
     scene.time.delayedCall(700, () => scene.dogGoTo([[14, 10], [8, 10], [8, 5], [13, 5], [13, 6]], () => {
       const z = () => {
@@ -551,9 +563,15 @@ const CALLS = {
     () => 'Det var der, Maja mødtes med Torben fredag den 27. Tre dage før hun forsvandt. Hvad gav han hende? Hvem så dem?',
     () => 'Tag toget til Sandby og gå vest ad landevejen ned til stranden. Der ligger en kiosk. Kiosker ved alt.',
   ],
+  11: [
+    () => `Krogh. ${N()}, Kasper har siddet med Lottes dagbog hele natten. Han siger, det er "en slags tegneserie". Han har givet op.`,
+    () => 'Lottes mor, Susanne Kjær, bor stadig i Næstved. Det skæve bindingsværkshus ved torvet, med den grønne dør. Hun har ikke rørt Lottes værelse siden 2006.',
+    () => 'Hvis nogen kan læse den dagbog, så er det hende. Eller værelset. Tag dagbogen med. Og hunden.',
+  ],
 };
 
 async function phoneHome(scene) {
+  if (photoDue().length) await showNewPhotos();
   const n = unlockedDays(), d = currentDay();
   let info = null;
   if (d > 24) info = 'Din telefon. Sagen er opklaret. Krogh har sendt en enkelt sms: "Tak." Det er det længste, hun nogensinde har skrevet.';
@@ -568,9 +586,11 @@ async function phoneHome(scene) {
     if (!info) { opts.push('📞 Ring til Krogh med dagens kode'); acts.push('krogh'); }
     opts.push(FRIENDS.some((f) => guests.has(f.id)) ? '👥 Vennerne fra taget' : '👥 Ring til vennerne fra taget'); acts.push('friends');
     if (familyUnlocked()) { opts.push(FAMILY.some((f) => guests.has(f.id)) ? '❤️ Familien' : '❤️ Ring til familien'); acts.push('family'); }
+    if (photosSeen().length) { opts.push(`🖼️ Billeder (${photosSeen().length})`); acts.push('photo'); }
     opts.push('Læg telefonen'); acts.push(null);
     const a = acts[await ui.choose(null, info || `📱 Din telefon. Under "Favoritter": <b>Krogh · Rigspolitiet</b> – og gruppen <b>"Taget 🌃"</b>${familyUnlocked() ? ' og <b>"Familien ❤️"</b>' : ''}.`, opts)];
     if (a === 'friends' || a === 'family') { await callFriends(scene, a); return; }
+    if (a === 'photo') { await showAlbum(); return; }
     if (a !== 'krogh') return;
   }
   for (;;) {
@@ -654,6 +674,52 @@ async function sofa(scene) {
   scene.events.once('shutdown', () => scene.events.off('update', stand));
 }
 
+// ✏️ KISS / HUG WILLIAM: E on William → a little choice. They turn to each other, hearts float up.
+const KISS_LINES = [
+  () => `Et kys. Det smager lidt af te og de gode småkager.`,
+  () => `${ME} kysser dig på panden. Så på munden. Så på næsen, for en sikkerheds skyld.`,
+  () => `Et langt kys. ${D()} kigger diskret væk.`,
+  () => `"Det var dagens bedste del," siger ${ME}. "Og jeg har spist småkager i dag."`,
+  () => `Et kys. ${ME} smiler som en, der lige har vundet i lotto.`,
+  () => `${ME}: "Mere af det, tak." Så får han et til.`,
+];
+const HUG_LINES = [
+  () => `Et langt kram. ${ME} dufter af uldtrøje og hjem.`,
+  () => `${ME} løfter dig lidt op fra gulvet. Bare lidt. Han er stærk i aften.`,
+  () => `I står og krammer længe. ${D()} vil også være med og presser sig ind imellem jer.`,
+  () => `"Du er god til det her," siger ${ME}. "Til alt det her."`,
+];
+let cuddleI = { kiss: -1, hug: -1 };
+async function cuddle(scene, kind) {
+  const p = scene.player, w = scene.npcs?.getChildren().find((c) => c.key === 'william_home');
+  if (!p || !w) return;
+  ui.busy = true;
+  const F = { down: 0, left: 3, right: 6, up: 9 };
+  const toW = Math.abs(w.x - p.x) > Math.abs(w.y - p.y) ? (w.x < p.x ? 'left' : 'right') : (w.y < p.y ? 'up' : 'down');
+  const back = { left: 'right', right: 'left', up: 'down', down: 'up' }[toW];
+  const wasFrame = w.frame.name, wasDir = w.baseDir;
+  p.anims.stop(); p.setFrame(F[toW]); p.dir = toW;
+  w.anims.stop(); w.setFrame(F[back]);
+  // lean in, a little hop, and back
+  const dx = Math.sign(w.x - p.x) * 3, dy = Math.sign(w.y - p.y) * 3;
+  await new Promise((res) => scene.tweens.add({ targets: p, x: p.x + dx, y: p.y + dy, duration: 260, yoyo: true, hold: kind === 'kiss' ? 900 : 1300, ease: 'Sine.easeInOut', onYoyo: () => {}, onComplete: res,
+    onStart: () => scene.time.delayedCall(240, () => {
+      sfx(kind === 'kiss' ? 'kiss' : 'heart');
+      scene.cameras.main.flash(260, 255, 190, 210, false);
+      const mx = (p.x + w.x) / 2, my = Math.min(p.y, w.y) - 10;
+      for (let i = 0; i < (kind === 'kiss' ? 6 : 4); i++) {
+        const h = scene.add.image(mx + (Math.random() * 14 - 7), my, 'heart').setDepth(45).setScale(0.6 + Math.random() * 0.5);
+        scene.tweens.add({ targets: h, y: my - 22 - Math.random() * 16, x: h.x + (Math.random() * 12 - 6), alpha: 0, delay: i * 140, duration: 1300, onComplete: () => h.destroy() });
+      }
+      if (kind === 'hug' && scene.dog) scene.tweens.add({ targets: scene.dog, y: scene.dog.y - 5, duration: 140, yoyo: true, repeat: 1 });
+    }) }));
+  w.setFrame(wasFrame); w.baseDir = wasDir;
+  ui.busy = false;
+  const L = kind === 'kiss' ? KISS_LINES : HUG_LINES;
+  cuddleI[kind] = (cuddleI[kind] + 1) % L.length;
+  ui.toast(`${kind === 'kiss' ? '💋' : '🤗'} ${L[cuddleI[kind]]()}`, 4500);
+}
+
 // ---------- coming home later ----------
 async function interactHome(id, scene) {
   if (id === 'william_home') {
@@ -669,7 +735,8 @@ async function interactHome(id, scene) {
     }
     const line = talkedTonight ? HOME_EXTRA[(extraI = (extraI + 1) % HOME_EXTRA.length)] : HOME_LINES[today() - 1];
     talkedTonight = true;
-    await ui.say(ME, line(), 'william_home');
+    const c = await ui.choose(ME, line(), ['💋 Kys William', '🤗 Giv ham et kram', 'Fortsæt'], 'william_home');
+    if (c < 2) await cuddle(scene, c === 0 ? 'kiss' : 'hug');
     return true;
   }
   if (id === 'xtree') { await ui.say(null, treeText()); return true; }

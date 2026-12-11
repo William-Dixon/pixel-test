@@ -23,6 +23,7 @@ import * as day7 from '../content/day7.js';
 import * as day8 from '../content/day8.js';
 import * as day9 from '../content/day9.js';
 import * as day10 from '../content/day10.js';
+import * as day11 from '../content/day11.js';
 import * as intro from '../content/intro.js';
 import { addWeather, addLights, snowing } from '../weather.js';
 import { dogMenu, announceTrick } from '../dog.js';
@@ -32,7 +33,7 @@ import * as concert from '../concert.js';
 const SCRIPTS = { hjem: intro };
 
 // Script per day: { NPCS: { outside: [], inside: [] }, interact, level, CLUE, afterSolve, afterBag }
-export const CONTENT = { 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10 };
+export const CONTENT = { 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10, 11: day11 };
 
 // Today's chapter if it happens here, otherwise the latest solved chapter here (for revisits)
 export function dayAt(place) {

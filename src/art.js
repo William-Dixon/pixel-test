@@ -621,6 +621,7 @@ const TILE_DEFS = [
   ['TIMBER', (c) => timber(c)],
   ['TIMBER_W', (c) => { timber(c); R(c, 4, 4, 8, 8, '#3a2418'); R(c, 5, 5, 6, 6, '#f2c76b'); R(c, 5, 5, 6, 1, '#ffe4a1'); R(c, 7, 5, 1, 6, '#3a2418'); R(c, 5, 8, 6, 1, '#3a2418'); }],
   ['TIMBER_D', (c) => { timber(c); R(c, 4, 2, 8, 14, '#3a2418'); R(c, 5, 3, 6, 13, '#3f6b45'); R(c, 6, 4, 4, 3, '#f2c76b'); R(c, 9, 9, 1, 1, '#d9c27a'); }],
+  ['TIMBER_O', (c) => { timber(c); R(c, 4, 2, 8, 14, '#3a2418'); R(c, 5, 3, 6, 13, '#3f6b45'); R(c, 6, 4, 4, 3, '#f2c76b'); R(c, 9, 9, 1, 1, '#d9c27a'); }],  // day 11: Susanne Kjær's front door (the same door, but you can walk into it)
   ['SCLOCK', (c) => { wall(c, WALLS.brick); R(c, 3, 2, 10, 11, '#1b1d24'); R(c, 4, 3, 8, 9, '#f1ead2'); R(c, 7, 4, 1, 4, '#1b1d24'); R(c, 7, 7, 3, 1, '#1b1d24'); }],
   ['KARTOTEK', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 0, 0, 16, 15, '#6a4426'); R(c, 0, 0, 16, 1, '#8a5f3a'); for (let y = 2; y < 14; y += 4) for (let x = 1; x < 16; x += 5) { R(c, x, y, 4, 3, '#8a5f3a'); R(c, x + 1, y, 2, 1, '#f1ead2'); R(c, x + 1, y + 2, 2, 1, '#d9b45e'); } }],
   ['ARKREOL', (c) => { R(c, 0, 0, 16, 16, '#2f362f'); R(c, 0, 0, 16, 2, '#78857a'); for (let x = 0; x < 16; x += 4) { R(c, x, 3, 3, 5, ['#b89a66', '#a5855a', '#c9b88c', '#8a5a4a'][x / 4]); R(c, x, 10, 3, 5, ['#8f7a56', '#c9b88c', '#a5855a', '#9c8f7a'][x / 4]); } R(c, 0, 8, 16, 1, '#5f6b60'); R(c, 0, 15, 16, 1, '#4b564d'); }],
@@ -801,6 +802,8 @@ export const PEOPLE = {
   // day 8: Gerda in the archive, Egon who sells Christmas trees in Næstved
   gerda: { skin: '#f0d0b4', hair: '#b8582e', top: '#7a6a2e', topDark: '#5f5224', bottom: '#4a3a4a', glasses: true, accent: '#c0453f' },
   // day 10: the kiosk at Sandby Strand. ✏️ Janne and Louis (Jasmina's mom and brother): tweak their looks here
+  // day 11: Lotte's mother (and Maja's aunt)
+  susanne: { skin: '#f0c6a0', hair: '#9a8270', top: '#6a5a8a', topDark: '#554870', bottom: '#3a3a48', long: true, glasses: true, accent: '#d9d4c4' },
   ruth: { skin: '#eec8a8', hair: '#c0453f', top: '#3f6b8a', topDark: '#2c4e66', bottom: '#e9e3d0', accent: '#e9e3d0', long: true },
   bent: { skin: '#e9b896', hair: '#e9ecef', top: '#e9e3d0', topDark: '#c9c2ad', bottom: '#e9e3d0', accent: '#3f6b8a' },
   grethe: { skin: '#f0d0b4', hair: '#c8c8d0', top: '#d87a9a', topDark: '#b8607e', bottom: '#d87a9a', long: true, glasses: true },

@@ -92,7 +92,9 @@ const KAELDER = {
 };
 
 // ---------- Næstved (day 8) ----------
-const NAESTVED = { ...OUT, A: 'TIMBER', a: 'TIMBER_W', e: 'TIMBER_D', O: 'SCLOCK' };
+const NAESTVED = { ...OUT, A: 'TIMBER', a: 'TIMBER_W', e: 'TIMBER_D', f: 'TIMBER_O', O: 'SCLOCK' };
+// day 11: Susanne Kjær's house (Lotte's mother) – the living room and Lotte's room upstairs
+const KJAER = { ...HJEM, c: 'CARPET', '_': 'STEPS' };
 const ARKIV = { ...IN, '.': 'FLOOR', ':': 'CONC', W: 'CWALL', Q: 'KARTOTEK', l: 'ARKLAMP', s: 'ARKREOL_T', f: 'ARKREOL' };
 
 export const PLACES = {
@@ -743,7 +745,7 @@ export const PLACES = {
           'rrrrrrrrRRRRRRRRRRRRrrrrrrrrrr',
           'bnbObnbnRRRRRRRRRRRRrrrrrrrrrr',
           'bnbnbnbnSLSLSPQSLSLSAaAaAaAaAa',
-          'bnbDbnbnSLSLS[]SLSLSAaAeAaAeAa',
+          'bnbDbnbnSLSLS[]SLSLSAaAfAaAeAa',
           ',,,,,,,,..i..__..i..,,,,,,,,,,',
           ',,j,,,,,............,,,,j,,,,,',
           '..............................',
@@ -757,10 +759,11 @@ export const PLACES = {
           ',,,,,j,,,,,,,,,,,j,,,,,,,,,j,,',
           'gttgttgttgttgttgttgttgttgttgtt',
         ],
-        spawn: { start: { x: 3, y: 5, dir: 'down' }, door: { x: 14, y: 5, dir: 'down' } },
+        spawn: { start: { x: 3, y: 5, dir: 'down' }, door: { x: 14, y: 5, dir: 'down' }, kjaer: { x: 23, y: 4, dir: 'down' } },
         doors: [
           { x: 13, y: 3, w: 2, h: 1, to: 'inside', at: 'door', day: 8, locked: 'Næstved Politistation. På døren hænger et skilt: "Arkivet: ring på." Du har ikke noget at gøre her endnu.' },
           { x: 3, y: 3, w: 1, h: 1, place: 't_naestved', area: 'platform', at: 'stairs' }, // back to the trains
+          { x: 23, y: 3, w: 1, h: 1, to: 'stue', at: 'door', day: 11, locked: 'Et skævt bindingsværkshus. På dørskiltet står der "S. &amp; T. Kjær". Ingen lukker op.' }, // day 11: Susanne's house
         ],
         marker: { x: 14, y: 2 },
         glows: ['i', 'j'],
@@ -768,6 +771,7 @@ export const PLACES = {
           { id: 'sign', char: 'P', label: 'Skilt', say: 'POLITI. Næstved Politistation. Et lille pilskilt peger nedad: "ARKIV".' },
           { id: 'sign', char: 'Q', label: 'Skilt', say: 'POLITI. Næstved Politistation. Et lille pilskilt peger nedad: "ARKIV".' },
           { id: 'clock', char: 'O', label: 'Stationsur', say: 'Stationsuret går tre minutter bagud. Det gør toget også, så det går lige op.' },
+          { id: 'kjaerdoor', char: 'f', label: 'S. & T. Kjær', say: 'Et skævt bindingsværkshus med grøn dør. På dørskiltet: "S. &amp; T. Kjær".' },
           { id: 'timber', char: 'e', label: 'Gammelt hus', say: 'Et bindingsværkshus, så skævt, at døren må være tilpasset i hånden. Der lugter af æbleskiver.' },
           { id: 'xmastree', char: 'J', label: 'Juletræ', say: 'Et af torvets juletræer. Alle kuglerne hænger på den ene side. Nogen gav op halvvejs.' },
           { id: 'bench', char: 'h', label: 'Bænk', say: 'En bænk med en lille messingplade: "Til Lotte. Vi venter stadig. 2006."' },
@@ -818,6 +822,58 @@ export const PLACES = {
           { id: 'xtree', char: 'T', label: 'Juletræ', say: 'Et lille juletræ, pyntet med papirclips og makuleret papir. Sagsakter fra 1964, hvis man kigger nøje.' },
           { id: 'plant', char: 'p', label: 'Plante', say: 'En plante, der aldrig har set solen. Den er af plastik. Gerda vander den alligevel.' },
         ],
+      },
+      // day 11: Susanne Kjær's living room. The stairs (top right) lead up to Lotte's room.
+      stue: {
+        name: 'Hos Susanne Kjær · Næstved',
+        legend: KJAER,
+        rows: [
+          '##############',
+          '#WWwWWWWWwWWW#',
+          '#OO,,,{},,,X_#',
+          '#,,,,,,,,,,x_#',
+          '#,,,,RRRR,,,,#',
+          '#p,,,RtuR,,,,#',
+          '#,,,,ssss,,,,#',
+          '#Q,,,,,,,,,K,#',
+          '######EE######',
+        ],
+        spawn: { door: { x: 6, y: 7, dir: 'up' }, stairs: { x: 12, y: 4, dir: 'down' } },
+        doors: [
+          { x: 6, y: 8, w: 2, h: 1, to: 'outside', at: 'kjaer' },
+          { x: 12, y: 2, w: 1, h: 2, to: 'vaerelse', at: 'stairs' },
+        ],
+        objects: [
+          { id: 'k_shelf', char: 'O', label: 'Reol', say: 'Fotoalbum på rad og række. 1989, 1990, 1991 … og så stopper de i 2006.' },
+          { id: 'k_tv', char: '{', label: 'Fjernsyn', say: 'Fjernsynet er slukket. Der ligger en fjernbetjening med tape om.' },
+          { id: 'k_tv', char: '}', label: 'Fjernsyn' },
+          { id: 'k_tree', char: 'X', label: 'Juletræ', say: 'Et lille kunstigt juletræ. Øverst sidder en hjemmelavet stjerne af pap. Der står "LOTTE 3.B" på bagsiden.' },
+          { id: 'k_tree', char: 'x', label: 'Juletræ' },
+          { id: 'k_table', char: 't', label: 'Sofabord', say: 'To kaffekopper. Den ene er urørt. Susanne har vist dækket op til to.' },
+          { id: 'k_table', char: 'u', label: 'Sofabord' },
+          { id: 'k_coats', char: 'Q', label: 'Knagerækken', say: 'En dunjakke, en paraply og en gammel grøn uniformsjakke med et Hjemmeværns-mærke på ærmet.' },
+          { id: 'k_dresser', char: 'K', label: 'Kommode', say: 'En kommode med billeder i sølvrammer. Lotte på en hest. Lotte med tandbøjle. Lotte og en lille pige med fletninger: Maja.' },
+          { id: 'k_plant', char: 'p', label: 'Plante', say: 'En julestjerne. Den har det bedre end de fleste julestjerner.' },
+        ],
+      },
+      // day 11: Lotte's room, untouched since 2006
+      vaerelse: {
+        name: 'Lottes værelse',
+        legend: KJAER,
+        rows: [
+          '############',
+          '#WWkWwWWkWW#',
+          '#YN,,,,,,AA#',
+          '#y,,,,,,,,,#',
+          '#,,,RRRR,,,#',
+          '#,,,RRRR,,O#',
+          '#DD,,,,,,,K#',
+          '#_,,,,,,,,p#',
+          '############',
+        ],
+        spawn: { stairs: { x: 2, y: 7, dir: 'right' } },
+        doors: [{ x: 1, y: 7, w: 1, h: 1, to: 'stue', at: 'stairs' }],
+        objects: [],
       },
     },
   },

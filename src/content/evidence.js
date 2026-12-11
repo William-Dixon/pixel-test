@@ -70,7 +70,7 @@ const ART = {
 };
 
 const TEXT = {
-  diary: () => 'Lottes dagbog fra sommeren 2006. Torben gav den til Maja, og hun gemte den i strandhus 15. <b>Siderne er skrevet med små tegn i stedet for bogstaver. Lotte skrev i kode.</b>',
+  diary: (s) => (s.solved[11] || s.flags.d11_p3 ? 'Lottes dagbog, knækket med hendes egen nøgle. <b>8/7: "En mand i uniform gravede et hul ved laden og lagde en taske ned i det."</b> 14/7: "I morgen er der fest på stranden. På vejen hjem cykler jeg forbi laden og ser efter, hvad der er i tasken." Resten af bogen er tom.' : 'Lottes dagbog fra sommeren 2006. Torben gav den til Maja, og hun gemte den i strandhus 15. <b>Siderne er skrevet med små tegn i stedet for bogstaver. Lotte skrev i kode.</b>'),
   wool: () => 'En dusk grå uld, der sad fast i pigtråden, hvor fodsporene gik over hegnet ved laden. <b>Samme slags grå uldfibre som på trusselsbrevet og ved kældervinduet på Lærkevej.</b>',
   band: () => 'Den slags papirbånd, politiet satte om beslaglagte penge. Det lå gravet ned under laden. <b>De 400.000 kr. fra kosterlageret har ligget her.</b>',
   helmet: () => 'Lotte havde den på, da hun cyklede hjem fra Sandby Strand natten til den 15. juli 2006. <b>Den lå under laden, gravet ned i det samme hul som pengene.</b>',

@@ -318,6 +318,9 @@ const SFX = {
     const o = osc('sawtooth', 260, t, t + 0.2, g); o.frequency.exponentialRampToValueAtTime(140, t + 0.15);
     const gn = gainTo(f); env(gn, t, 0.12, 0.005, 0.1); noise(t, 0.12, gn);
   },
+  // day 11: a soft kiss · a pen scratching letters into place
+  kiss(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 3; f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.18, 0.004, 0.05); noise(t, 0.07, g); [79, 83].forEach((m, i) => INST.bell(m, t + 0.18 + i * 0.09, 0.14, sfxBus, 0.6)); },
+  scribble(t) { [0, 0.06, 0.11].forEach((d) => { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3200 + d * 4000; f.connect(sfxBus); const g = gainTo(f); env(g, t + d, 0.05, 0.005, 0.04); noise(t + d, 0.05, g); }); },
   heart(t) { [84, 88, 91].forEach((m, i) => INST.bell(m, t + 0.25 + i * 0.07, 0.2, sfxBus, 0.7)); },
   // the day card / title card: a low boom and a bell
   card(t) { INST.kick(t, sfxBus, 1.2); const g = gainTo(lp(400, sfxBus)); env(g, t, 0.12, 0.3, 2.5); osc('sawtooth', mtof(33), t, t + 3, g); INST.bell(81, t + 0.15, 1, sfxBus, 1); INST.bell(76, t + 0.45, 1, sfxBus, 0.8); },

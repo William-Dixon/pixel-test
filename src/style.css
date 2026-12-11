@@ -1320,3 +1320,109 @@ canvas.pix, img.pix { width: 100%; height: 100%; image-rendering: pixelated; dis
 .d10-wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .d10-wheel b { width: 54px; padding: 6px 0; text-align: center; font-size: 40px; font-weight: normal; color: #1b1d22; background: linear-gradient(#c9cdd3, #f4f1ea 45%, #a7adb8); border: 2px solid #5c6066; }
 .d10-wheel button { width: 54px; background: #2a2e38; border: 2px solid #5c6066; color: #e9e3d0; font: inherit; font-size: 18px; cursor: pointer; }
+
+/* ---------- day 11: Lotte's diary in pigpen code ---------- */
+.modal.d11-diary { width: min(1040px, 97vw); max-height: 97vh; padding: 12px 16px; }
+.d11-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.d11-head h2 { margin: 0; }
+.d11-wrap { display: grid; grid-template-columns: 1fr 236px; gap: 14px; margin-top: 8px; }
+.d11-page { background: #f4eed9; color: #1c2f7a; padding: 10px 16px 14px; border-left: 10px solid #2c4e8a; min-height: 220px;
+  background-image: repeating-linear-gradient(#f4eed9 0 33px, #c9d6ef 33px 34px); box-shadow: inset 0 0 18px #d6caa4; }
+.d11-date { font-family: 'Patrick Hand', cursive; font-size: 20px; color: #a02a22; margin-bottom: 4px; }
+.d11-text { line-height: 1; display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 6px; align-items: flex-end; }
+.d11-w { display: inline-flex; gap: 1px; align-items: flex-end; }
+.d11-g { display: inline-flex; flex-direction: column; align-items: center; width: 24px; cursor: pointer; border-radius: 3px; padding: 1px 0; }
+.d11-g:hover { background: #e3dcc4; }
+.d11-g.sel { background: #ffd84a; box-shadow: 0 0 0 2px #c9a22a; }
+.d11-g.bad b { color: #d03a2a; text-decoration: underline wavy; }
+.d11-g.hinted { animation: d11pop .6s ease 2; }
+@keyframes d11pop { 50% { transform: scale(1.35); background: #9fe0a0; } }
+.d11-g b { font-family: 'Patrick Hand', cursive; font-size: 19px; height: 19px; line-height: 19px; color: #a02a22; min-width: 10px; border-bottom: 1.5px solid #9aa6c4; text-align: center; }
+.d11-p { font-family: 'Patrick Hand', cursive; font-size: 20px; color: #1c2f7a; padding-bottom: 2px; }
+svg.d11-sym { width: 20px; height: 20px; fill: none; stroke: #1c2f7a; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+svg.d11-sym .dot, svg.d11-piece .dot { fill: #1c2f7a; stroke: none; }
+.d11-plain { margin-top: 14px; font-family: 'Patrick Hand', cursive; font-size: 22px; line-height: 1.35; color: #22293f; background: #fffaf0cc; padding: 8px 10px; border: 2px dashed #a02a22; }
+.d11-diary.won .d11-g b { color: #2a7a3a; }
+.d11-key { background: #1b2130; border: 2px solid #3a4458; padding: 8px; }
+.d11-keyt { font-size: 18px; color: #ffd84a; margin-bottom: 4px; } .d11-keyt span { color: var(--muted); font-size: 15px; }
+.d11-pieces { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.d11-kp { background: #f4eed9; padding: 2px 4px 4px; text-align: center; border-radius: 2px; transform: rotate(-1deg); }
+.d11-kp:nth-child(even) { transform: rotate(1.2deg); }
+.d11-kp:last-child { grid-column: 1 / 3; } .d11-kp:last-child svg { max-width: 92px; height: 62px; }
+.d11-kp i { display: block; font-style: normal; color: #6a5a3a; font-size: 13px; }
+.d11-kp.miss { background: #2a3142; border: 2px dashed #56607a; transform: none; color: #8a93a8; min-height: 80px; }
+.d11-kp.miss div { font-size: 40px; line-height: 70px; }
+.d11-kp.miss i { color: #8a93a8; }
+svg.d11-piece { width: 100%; max-width: 96px; display: block; margin: 0 auto; }
+svg.d11-piece .ln, svg.d11-piece .ln path, svg.d11-piece .ln circle { fill: none; stroke: #1c2f7a; stroke-width: 3.2; stroke-linecap: round; }
+svg.d11-piece .ln .dot { fill: #1c2f7a; stroke: none; }
+svg.d11-piece .k rect { fill: transparent; }
+svg.d11-piece .k text { font-family: 'Patrick Hand', cursive; font-size: 26px; fill: #a02a22; text-anchor: middle; pointer-events: none; }
+svg.d11-piece .k.pick { cursor: pointer; }
+svg.d11-piece .k.pick:hover rect { fill: #ffd84a88; }
+.d11-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; min-height: 30px; }
+.d11-status { font-size: 17px; color: var(--muted); } .d11-status b { color: #ffd84a; font-weight: normal; }
+.d11-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.d11-how { background: #232a3a; border-left: 4px solid #ffd84a; padding: 2px 12px; margin-top: 6px; font-size: 15px; }
+.d11-how p { margin: 3px 0 !important; }
+.d11-how p { margin: 6px 0; } .d11-how svg.d11-sym { vertical-align: middle; background: #f4eed9; border-radius: 2px; padding: 1px; width: 22px; height: 22px; }
+.d11-found { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; }
+.d11-found svg.d11-piece { background: #f4eed9; padding: 6px; max-width: 150px; }
+.d11-found b { color: #ffd84a; font-weight: normal; }
+@media (max-width: 760px) { .d11-wrap { grid-template-columns: 1fr; } }
+
+/* day 11: Lotte's cork board close-up */
+.modal.d11-corkm { width: min(1000px, 97vw); max-height: 97vh; padding: 12px 16px; }
+.cork { position: relative; aspect-ratio: 16 / 7.4; margin-top: 8px; border: 14px solid #5a3a22; border-radius: 4px;
+  box-shadow: inset 0 0 30px #6e4a26, 0 4px 0 #2a1a10;
+  background: radial-gradient(circle at 20% 30%, #b98a52 0 1px, transparent 2px) 0 0 / 9px 9px, radial-gradient(circle at 70% 60%, #a8763e 0 1px, transparent 2px) 0 0 / 13px 11px, #c79a62; }
+.cork .ci { position: absolute; cursor: pointer; transition: transform .15s, filter .15s; filter: drop-shadow(2px 3px 2px #0006); color: #22293f; }
+.cork .ci:hover { filter: drop-shadow(3px 6px 4px #0008) brightness(1.06); z-index: 3; }
+.cork .ci.on { outline: 3px solid #ffd84a; outline-offset: 3px; z-index: 4; }
+.cork .ci svg { display: block; width: 100%; height: auto; }
+.cork .pin { position: absolute; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset -2px -2px 0 #0004, 1px 2px 2px #0007; margin-left: -6px; }
+.cork .polaroid { background: #faf8f0; padding: 6% 6% 3%; }
+.cork .polaroid span { display: block; font-family: 'Patrick Hand', cursive; font-size: 15px; text-align: center; margin-top: 3px; }
+.cork .flyer { background: #f2d24a; padding: 8px 10px; text-align: center; font-family: Impact, 'Arial Black', sans-serif; color: #7a2a1a; line-height: 1.05; }
+.cork .flyer small { display: block; font-size: 10px; letter-spacing: 1px; color: #3a2418; }
+.cork .flyer big { display: block; font-size: 34px; color: #c7401a; margin: 4px 0; }
+.cork .flyer div { font-size: 13px; margin-top: 3px; color: #3a2418; }
+.cork .flyer em { display: block; font-family: 'Patrick Hand', cursive; font-style: normal; font-size: 20px; color: #d02a8a; margin-top: 4px; transform: rotate(-4deg); }
+.cork .lcal { background: #f8f6ee; padding: 0 0 6px; font-family: 'Patrick Hand', cursive; }
+.cork .lcal-h { background: #c75a5a; color: #fff; text-align: center; font-size: 17px; letter-spacing: 2px; padding: 2px; }
+.cork .lcal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; padding: 3px 5px 0; }
+.cork .lcal-g b { font-weight: normal; font-size: 12px; color: #8a7a5a; text-align: center; }
+.cork .lcal-g span { min-height: 21px; font-size: 9.5px; line-height: 1; border-top: 1px solid #e3dcc4; position: relative; color: #a02a22; padding-top: 1px; }
+.cork .lcal-g span em { display: block; font-style: normal; font-size: 11px; color: #22293f; }
+.cork .lcal-g span.past::after { content: '✕'; position: absolute; right: 1px; top: -1px; color: #8b8f99; font-size: 11px; }
+.cork .lcal-g span.n b { font-size: 9.5px; color: #d02a8a; font-weight: bold; }
+.cork .ticket { display: flex; background: #3f6bd8; color: #fff; font-family: 'VT323', monospace; border-left: 3px dashed #f1ead2; }
+.cork .ticket > div { flex: 1; padding: 5px 8px; } .cork .ticket b { display: block; font-size: 26px; color: #ffd84a; letter-spacing: 1px; }
+.cork .ticket small { display: block; font-size: 12px; } .cork .ticket span { border-left: 2px dashed #cfe6ff; padding: 6px; font-size: 13px; text-align: center; }
+.cork .list { background: #fff; padding: 6px 10px; font-family: 'Patrick Hand', cursive; font-size: 14px; background-image: repeating-linear-gradient(#fff 0 17px, #c9d6ef 17px 18px); }
+.cork .list b { font-weight: normal; color: #a02a22; } .cork .list ol { margin: 2px 0 0; padding-left: 18px; } .cork .list s { color: #6a6a6a; }
+.cork .note { background: #fff27a; padding: 7px 8px; font-family: 'Patrick Hand', cursive; font-size: 14px; line-height: 1.15; }
+.cork .note i { display: block; text-align: right; }
+.cork .sticky { background: #ff9ad0; padding: 6px; font-family: 'Patrick Hand', cursive; font-size: 13px; line-height: 1.1; text-align: center; }
+.cork-cap { margin-top: 6px; min-height: 50px; font-size: 16px; background: #1b2130; border-left: 4px solid #ffd84a; padding: 6px 12px; position: relative; padding-right: 54px; }
+.cork-cap b { color: #ffd84a; font-weight: normal; } .cork-cap .z { color: #9fd0ff; margin-top: 3px; }
+.cork-cap .cnt { position: absolute; right: 10px; top: 6px; color: var(--muted); font-size: 15px; }
+
+/* Jasmina's message with the beach selfie (start of day 11) */
+.modal.jp-modal { width: auto; padding: 0; background: transparent; border: none; box-shadow: none; }
+.jphone { width: 380px; max-width: 94vw; background: #0d0f14; border: 3px solid #3a3f4c; border-radius: 30px; padding: 10px 12px 14px; box-shadow: 0 10px 40px #000a; }
+.jp-top { display: flex; justify-content: space-between; color: #cfd6e4; font-size: 15px; padding: 0 10px; }
+.jp-head { text-align: center; border-bottom: 1px solid #2a2f3a; padding: 4px 0 6px; } .jp-head b { display: block; color: #fff; font-size: 20px; font-weight: normal; } .jp-head small { color: #8a93a8; font-size: 13px; }
+.jp-chat { display: flex; flex-direction: column; gap: 6px; padding: 10px 2px; max-height: 62vh; overflow-y: auto; }
+.jphone .b { max-width: 82%; padding: 6px 10px; border-radius: 16px; font-size: 17px; line-height: 1.2; }
+.jphone .b.in { background: #2a2f3a; color: #eef1f6; align-self: flex-start; border-bottom-left-radius: 4px; }
+.jphone .b.out { background: #3f7bf0; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.jphone .b.pic { padding: 4px; max-width: 94%; }
+.jphone .b.typing { color: #8a93a8; letter-spacing: 3px; }
+svg.jphoto { display: block; width: 100%; height: auto; border-radius: 12px; image-rendering: pixelated; }
+.jp-btns { display: flex; justify-content: center; gap: 8px; }
+.jp-reply { display: flex; flex-direction: column; gap: 6px; }
+.jphone .jp-who { font-size: 13px; color: #8a93a8; margin: 2px 0 -3px 8px; }
+.jp-album { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 2px; max-height: 62vh; overflow-y: auto; }
+.jp-th { background: #1b2130; border: 1px solid #2a2f3a; border-radius: 10px; padding: 4px; cursor: pointer; color: #cfd6e4; font: inherit; font-size: 13px; }
+.jp-th:hover { border-color: #ffd84a; } .jp-th span { display: block; margin-top: 2px; }
