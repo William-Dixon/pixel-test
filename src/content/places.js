@@ -95,6 +95,8 @@ const KAELDER = {
 const NAESTVED = { ...OUT, A: 'TIMBER', a: 'TIMBER_W', e: 'TIMBER_D', f: 'TIMBER_O', O: 'SCLOCK' };
 // day 11: Susanne Kjær's house (Lotte's mother) – the living room and Lotte's room upstairs
 const KJAER = { ...HJEM, c: 'CARPET', '_': 'STEPS' };
+// day 12: the observation room and the interrogation room upstairs at Næstved Politistation
+const FORHOER = { ...IN, G: 'GLASSWALL', t: 'ITABLE', V: 'MONWALL' };
 const ARKIV = { ...IN, '.': 'FLOOR', ':': 'CONC', W: 'CWALL', Q: 'KARTOTEK', l: 'ARKLAMP', s: 'ARKREOL_T', f: 'ARKREOL' };
 
 export const PLACES = {
@@ -854,6 +856,34 @@ export const PLACES = {
           { id: 'k_coats', char: 'Q', label: 'Knagerækken', say: 'En dunjakke, en paraply og en gammel grøn uniformsjakke med et Hjemmeværns-mærke på ærmet.' },
           { id: 'k_dresser', char: 'K', label: 'Kommode', say: 'En kommode med billeder i sølvrammer. Lotte på en hest. Lotte med tandbøjle. Lotte og en lille pige med fletninger: Maja.' },
           { id: 'k_plant', char: 'p', label: 'Plante', say: 'En julestjerne. Den har det bedre end de fleste julestjerner.' },
+        ],
+      },
+      // day 12: upstairs at Næstved Politistation. Left: the observation room (dark, behind the one-way mirror).
+      // Right: the interrogation room. The door between them is the gap in the wall at the bottom.
+      forhoer: {
+        name: 'Næstved Politistation · 1. sal',
+        legend: FORHOER,
+        rows: [
+          '################',
+          '#WWVWWWW#WWWWWW#',
+          '#.......G......#',
+          '#K......G..t...#',
+          '#.......G......#',
+          '#P......G......#',
+          '#.......#......#',
+          '#M.............#',
+          '#.......#......#',
+          '###EE###########',
+        ],
+        spawn: { door: { x: 3, y: 8, dir: 'up' } },
+        doors: [{ x: 3, y: 9, w: 2, h: 1, to: 'outside', at: 'door' }],
+        objects: [
+          { id: 'f_mirror', char: 'G', label: 'Envejsspejl', say: 'Envejsspejlet. Herfra kan du se ind i forhørslokalet. Derinde ser han kun sig selv.' },
+          { id: 'f_mon', char: 'V', label: 'Skærm', say: 'En skærm med optagelsen fra forhørslokalet. Den røde lampe lyser: REC.' },
+          { id: 'f_cab', char: 'K', label: 'Arkivskab', say: 'Et arkivskab. Øverste skuffe: "FORHØR 2006". Den er tom.' },
+          { id: 'f_pc', char: 'P', label: 'Computer', say: 'Vagtens computer. På skærmen: "Torben Kjær, 58. Anholdt 12/12 kl. 07:40. Sigtet: ingenting endnu."' },
+          { id: 'f_coffee', char: 'M', label: 'Kaffemaskine', say: 'Kaffemaskinen har et skilt: "VIRKER (NÆSTEN)".' },
+          { id: 'f_table', char: 't', label: 'Bordet', say: 'Et gråt bord med en mikrofon og et glas vand.' },
         ],
       },
       // day 11: Lotte's room, untouched since 2006

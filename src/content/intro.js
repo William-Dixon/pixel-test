@@ -563,6 +563,11 @@ const CALLS = {
     () => 'Det var der, Maja mødtes med Torben fredag den 27. Tre dage før hun forsvandt. Hvad gav han hende? Hvem så dem?',
     () => 'Tag toget til Sandby og gå vest ad landevejen ned til stranden. Der ligger en kiosk. Kiosker ved alt.',
   ],
+  12: [
+    () => `Krogh. Vi hentede Torben Kjær i morges. Han sidder på Næstved Politistation, 1. sal, og han er ikke glad.`,
+    () => `Det er dig, der tager forhøret, ${N()}. Henrik Bach har bedt om at måtte sidde med bag spejlet. Han kender sagen bedre end nogen.`,
+    () => 'Tag toget til Næstved. Jeg venter på dig i observationsrummet.',
+  ],
   11: [
     () => `Krogh. ${N()}, Kasper har siddet med Lottes dagbog hele natten. Han siger, det er "en slags tegneserie". Han har givet op.`,
     () => 'Lottes mor, Susanne Kjær, bor stadig i Næstved. Det skæve bindingsværkshus ved torvet, med den grønne dør. Hun har ikke rørt Lottes værelse siden 2006.',

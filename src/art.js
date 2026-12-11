@@ -622,6 +622,9 @@ const TILE_DEFS = [
   ['TIMBER_W', (c) => { timber(c); R(c, 4, 4, 8, 8, '#3a2418'); R(c, 5, 5, 6, 6, '#f2c76b'); R(c, 5, 5, 6, 1, '#ffe4a1'); R(c, 7, 5, 1, 6, '#3a2418'); R(c, 5, 8, 6, 1, '#3a2418'); }],
   ['TIMBER_D', (c) => { timber(c); R(c, 4, 2, 8, 14, '#3a2418'); R(c, 5, 3, 6, 13, '#3f6b45'); R(c, 6, 4, 4, 3, '#f2c76b'); R(c, 9, 9, 1, 1, '#d9c27a'); }],
   ['TIMBER_O', (c) => { timber(c); R(c, 4, 2, 8, 14, '#3a2418'); R(c, 5, 3, 6, 13, '#3f6b45'); R(c, 6, 4, 4, 3, '#f2c76b'); R(c, 9, 9, 1, 1, '#d9c27a'); }],  // day 11: Susanne Kjær's front door (the same door, but you can walk into it)
+  // day 12: the one-way mirror between the observation room and the interrogation room (seen from the dark side)
+  ['GLASSWALL', (c) => { R(c, 0, 0, 16, 16, '#2a2f3a'); R(c, 1, 0, 14, 16, '#1c2a38'); R(c, 2, 0, 12, 16, '#25384a'); R(c, 4, 2, 1, 6, '#4a6a86'); R(c, 6, 1, 1, 3, '#4a6a86'); R(c, 10, 9, 1, 5, '#3a5670'); R(c, 0, 0, 1, 16, '#3a3f4c'); R(c, 15, 0, 1, 16, '#3a3f4c'); }],
+  ['ITABLE', (c) => { R(c, 0, 3, 16, 10, '#8a8f99'); R(c, 0, 3, 16, 2, '#a8adb6'); R(c, 1, 13, 2, 3, '#4a4f58'); R(c, 13, 13, 2, 3, '#4a4f58'); }],
   ['SCLOCK', (c) => { wall(c, WALLS.brick); R(c, 3, 2, 10, 11, '#1b1d24'); R(c, 4, 3, 8, 9, '#f1ead2'); R(c, 7, 4, 1, 4, '#1b1d24'); R(c, 7, 7, 3, 1, '#1b1d24'); }],
   ['KARTOTEK', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 0, 0, 16, 15, '#6a4426'); R(c, 0, 0, 16, 1, '#8a5f3a'); for (let y = 2; y < 14; y += 4) for (let x = 1; x < 16; x += 5) { R(c, x, y, 4, 3, '#8a5f3a'); R(c, x + 1, y, 2, 1, '#f1ead2'); R(c, x + 1, y + 2, 2, 1, '#d9b45e'); } }],
   ['ARKREOL', (c) => { R(c, 0, 0, 16, 16, '#2f362f'); R(c, 0, 0, 16, 2, '#78857a'); for (let x = 0; x < 16; x += 4) { R(c, x, 3, 3, 5, ['#b89a66', '#a5855a', '#c9b88c', '#8a5a4a'][x / 4]); R(c, x, 10, 3, 5, ['#8f7a56', '#c9b88c', '#a5855a', '#9c8f7a'][x / 4]); } R(c, 0, 8, 16, 1, '#5f6b60'); R(c, 0, 15, 16, 1, '#4b564d'); }],
@@ -681,7 +684,7 @@ export const SOLID = [
   'WATER', 'TREE', 'HEDGE', 'ROOF', 'ROOF_FLAT', 'LAMP',
   ...WALL_KEYS.flatMap((k) => [`WALL_${k}`, `WINL_${k}`, `WIND_${k}`, `DOOR_${k}`]),
   'SIGN_L', 'SIGN_R', 'BOLLARD', 'CAR_L', 'CAR_R', 'TAXI_L', 'TAXI_R', 'BIKERACK', 'BENCH', 'LAMP_C', 'RAIL', 'TREE_C',
-  'IWALL_TOP', 'IWALL', 'IWINDOW', 'BOARD', 'DESK', 'DESK_PC', 'CABINET', 'PLANT', 'COFFEE',
+  'IWALL_TOP', 'IWALL', 'IWINDOW', 'BOARD', 'DESK', 'DESK_PC', 'CABINET', 'PLANT', 'COFFEE', 'GLASSWALL', 'ITABLE',
   'PCAR_L', 'PCAR_R', 'RCAR_L', 'RCAR_R', 'BCAR_L', 'BCAR_R', 'GCAR_L', 'GCAR_R', 'TAPE', 'TAPE_S', 'BIN',
   'F_SOFA', 'F_TV', 'F_SHELF', 'F_BED_T', 'F_BED_B', 'F_WARDROBE', 'F_NIGHT', 'F_FRIDGE', 'F_STOVE', 'F_COUNTER',
   'F_TABLE', 'F_CHAIR', 'F_CAL', 'F_COATS', 'F_DESK', 'F_PLANT', 'F_DRESSER',

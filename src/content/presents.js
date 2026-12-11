@@ -13,7 +13,7 @@ export const PRESENTS = {
   9: { title: 'Gave #9 · Laden', text: 'Nogle ting finder man kun, når man er to om det. Du har en god makker på fire ben – og en på to, der venter derhjemme med din gave. Spørg din partner. 💝' },
   10: { title: 'Gave #10 · Kiosken', text: 'Efter en aften bag disken har du fortjent noget varmt og godt. Spørg din partner. ☕' },
   11: { title: 'Gave #11 · Dagbogen', text: 'Nogle hemmeligheder er skrevet i kode. Din gave er ikke – den venter på dig derhjemme. Spørg din partner. 💝' },
-  12: { title: 'Gave #12', text: 'Skriv hint til gave 12 her.' },
+  12: { title: 'Gave #12 · Forhøret', text: 'Ingen kommentarer? Jo, én: din gave venter på dig derhjemme. Spørg din partner. 💝' },
   13: { title: 'Gave #13', text: 'Skriv hint til gave 13 her.' },
   14: { title: 'Gave #14', text: 'Skriv hint til gave 14 her.' },
   15: { title: 'Gave #15', text: 'Skriv hint til gave 15 her.' },
