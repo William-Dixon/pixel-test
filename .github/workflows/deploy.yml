@@ -3,6 +3,7 @@
 #   dev branch  → https://<you>.github.io/sagen/test/        (every built day open, own save, never touches hers)
 #                 https://<you>.github.io/sagen/test-solved/ (every built day already solved)
 #                 https://<you>.github.io/sagen/test-kode/   (like her site: day 1 solved, days open by code)
+#                 https://<you>.github.io/sagen/test-ny/     (new player: creator + prologue, then every built day solved)
 # Push to dev to try new levels; merge dev into main when a day is ready.
 name: Deploy
 
@@ -49,11 +50,12 @@ jobs:
 
       - name: Combine
         run: |
-          mkdir -p site/test site/test-solved site/test-kode
+          mkdir -p site/test site/test-solved site/test-kode site/test-ny
           cp main/dist/index.html site/index.html
           cp dev/dist-test-unsolved/index.html site/test/index.html
           cp dev/dist-test-solved/index.html site/test-solved/index.html
           cp dev/dist-test-code/index.html site/test-kode/index.html
+          cp dev/dist-test-ny/index.html site/test-ny/index.html
           touch site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
