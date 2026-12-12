@@ -21,7 +21,7 @@ function showBuildInfo() {
   const b = __BUILD__;
   const when = new Date(b.time).toLocaleString('da-DK', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const kind = import.meta.env.DEV ? 'LOKAL' : 'TEST';
-  const preset = PRESET === 'solved' ? ' · alt løst' : PRESET === 'code' ? ' · koder' : PRESET === 'ny' ? ' · ny spiller, alt løst' : PREVIEW ? ' · alle dage åbne' : '';
+  const preset = PRESET === 'solved' ? ' · alt løst' : PRESET === 'code' ? ' · koder' : PRESET === 'ny' ? ' · ny spiller, koder' : PREVIEW ? ' · alle dage åbne' : '';
   const el = document.createElement('div');
   el.className = 'build-info';
   el.title = b.subject;
@@ -63,11 +63,9 @@ function solveAllBuilt() {
   save();
 }
 
-// 'New player, all solved' test build (/test-ny/): starts like a brand-new player – story, title,
-// creator (name, looks, dog) and the prologue in the flat. Once the prologue is over, every built day
-// is solved. "nulstil fremskridt" in the menu starts over from the creator.
-const FRESH_SOLVED = PREVIEW && PRESET === 'ny';
-if (FRESH_SOLVED && state.flags.prolog) solveAllBuilt();
+// 'New player' test build (/test-ny/): exactly like her site for a brand-new player – story, title,
+// creator, prologue, day 1 – and every later day opens only with its code (call Krogh from home).
+// No test shortcuts in the menu; "nulstil fremskridt" starts over from the creator.
 
 // 'Codes' test build (/test-kode/): starts where she is – day 1 solved, day 2 waiting for its code.
 // Days only open by calling Krogh with a code, exactly like her site. "nulstil fremskridt" in the menu starts over.
@@ -169,7 +167,6 @@ async function beginPlay(testDay = null) {
 window.addEventListener('prolog-done', async () => {
   ui.setHudVisible(false);
   await interstitial('Kl. 07:20 · Polititorvet');
-  if (FRESH_SOLVED) solveAllBuilt();
   await enterEvening(null);
 });
 

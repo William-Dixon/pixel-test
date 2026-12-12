@@ -5,7 +5,7 @@ import { ui } from './ui.js';
 import { DAYS, ACTS, BUILT, LOC_NAMES } from './content/days.js';
 import { ROUTE } from './content/transit.js';
 import { BOARD_PEOPLE, BOARD_LINKS } from './content/board.js';
-import { unlockedDays, nextUnlock, formatCountdown, unlockTime, PREVIEW, PRESET } from './time.js';
+import { unlockedDays, nextUnlock, formatCountdown, unlockTime, PREVIEW, PRESET, BY_CODE, NO_TEST_SKIP } from './time.js';
 import { personDataURL, portraitDataURL, lookToPalette, dogDataURL } from './art.js';
 import { openBoard } from './boardscreen.js';
 import { characterCreator } from './creator.js';
@@ -16,7 +16,7 @@ const fmtDate = (d) => new Date(unlockTime(d)).toLocaleString('da-DK', { timeZon
 export function dayStatus(d) {
   const n = unlockedDays();
   if (state.solved[d]) return 'solved';
-  if (PREVIEW && BUILT.has(d)) return d === currentDay() ? 'open' : 'test';
+  if (PREVIEW && !NO_TEST_SKIP && BUILT.has(d)) return d === currentDay() ? 'open' : 'test';
   if (d <= n && d === currentDay()) return 'open';
   if (d <= n) return 'waiting'; // unlocked, but an earlier day isn't solved yet
   return 'locked';
@@ -42,7 +42,7 @@ function dayDetailHtml(d) {
     <div class="dd-s">${D.sub} · <span class="dd-st ${st}">${stText}</span></div>
     ${st !== 'solved' ? `<p class="dd-r"><span>Rute:</span> ${ROUTE[D.loc] || '–'}</p>` : ''}
     ${clue ? `<p class="dd-c"><b>${clue.title}</b><br>${clue.text}</p>` : ''}
-    ${PREVIEW && BUILT.has(d) ? `<div class="dd-test"><button class="btn small ghost" data-test="${d}">TEST: spil dagen forfra</button></div>` : ''}`;
+    ${PREVIEW && !NO_TEST_SKIP && BUILT.has(d) ? `<div class="dd-test"><button class="btn small ghost" data-test="${d}">TEST: spil dagen forfra</button></div>` : ''}`;
 }
 
 function boardHtml() {
@@ -148,7 +148,7 @@ export function openMenu({ inGame = false, onLook } = {}) {
     } else if (d <= n) {
       status = `<div class="st-k">I aften · Dag ${d}</div><div class="st-v">${DAYS[d].title}</div><div class="st-w">${DAYS[d].sub}</div><div class="st-r">${ROUTE[DAYS[d].loc] || ''}</div>`;
       btn = started && solvedCount ? 'Fortsæt efterforskningen' : 'Start efterforskningen';
-    } else if (!nx && PREVIEW && PRESET !== 'code') {
+    } else if (!nx && PREVIEW && !BY_CODE) {
       status = '<div class="st-k">Alle byggede kapitler er løst</div><div class="st-w">TEST: vælg en dag i oversigten for at spille den igen.</div>';
       btn = 'Gå på arbejde';
     } else if (!nx) { // ✏️ waiting for the next code
@@ -181,7 +181,7 @@ export function openMenu({ inGame = false, onLook } = {}) {
           <button class="btn ghost" id="snd">🔊 Lyd</button>
           <div class="mn-progress"><div class="mn-bar"><i style="width:${(solvedCount / 24) * 100}%"></i></div><span>${solvedCount} af 24 kapitler løst · nyt kapitel, når du ringer til Krogh med dagens kode</span></div>
         </footer>
-        ${PREVIEW ? '<div class="mn-testbar">TESTVERSION · alle byggede dage er åbne · <a href="#" id="rst">nulstil fremskridt</a></div>' : ''}
+        ${PREVIEW ? `<div class="mn-testbar">TESTVERSION · ${BY_CODE ? 'dagene åbner med koder' : 'alle byggede dage er åbne'} · <a href="#" id="rst">nulstil fremskridt</a></div>` : ''}
       </div>`;
     document.getElementById('ui').append(o);
     o.addEventListener('keydown', (e) => e.stopPropagation());
@@ -204,7 +204,7 @@ export function openMenu({ inGame = false, onLook } = {}) {
       if (!state.name) state.name = 'Tester';
       save(); finish({ action: 'test', day });
     };
-    wireCalendar(o.querySelector('.mn-days'), o.querySelector('.mn-days .mn-detail'), PREVIEW ? onTest : null);
+    wireCalendar(o.querySelector('.mn-days'), o.querySelector('.mn-days .mn-detail'), PREVIEW && !NO_TEST_SKIP ? onTest : null);
 
     const bd = o.querySelector('.mn-board');
     bd.onclick = () => openBoard();

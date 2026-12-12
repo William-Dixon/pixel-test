@@ -14,9 +14,12 @@ export function unlockTime(day) {
 
 // Dev override: ?dag=5 pretends days 1-5 are unlocked (for testing only).
 export const PREVIEW = !!import.meta.env.VITE_PREVIEW; // test build: every built day is open
-export const PRESET = import.meta.env.VITE_PRESET || ''; // test build variant: '' / 'solved' (every built day solved) / 'code' (like her site: days open by code) / 'ny' (new player, then every built day solved)
+export const PRESET = import.meta.env.VITE_PRESET || ''; // test build variant: '' / 'solved' (every built day solved) / 'code' (like her site: days open by code) / 'ny' (brand-new player, days open by code – no test shortcuts)
+// 'code' and 'ny' test builds open days by code like her site; 'ny' also hides the test shortcuts in the menu
+export const BY_CODE = PRESET === 'code' || PRESET === 'ny';
+export const NO_TEST_SKIP = PRESET === 'ny';
 export function devDay() {
-  const d = parseInt(params.get('dag') ?? (PREVIEW && PRESET !== 'code' ? String(Math.max(...BUILT)) : ''), 10);
+  const d = parseInt(params.get('dag') ?? (PREVIEW && !BY_CODE ? String(Math.max(...BUILT)) : ''), 10);
   return Number.isFinite(d) ? Math.max(0, Math.min(TOTAL_DAYS, d)) : null;
 }
 
