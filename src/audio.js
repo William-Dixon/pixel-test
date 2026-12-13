@@ -184,6 +184,15 @@ const TRACKS = {
     bpm: 50, chords: [C(38, [50, 53, 57]), C(37, [49, 53, 56]), C(38, [50, 53, 58]), C(36, [48, 52, 55])],
     pad: 0.6, bass: 'r.......', kick: 'x.x.....', sparkle: 0.05,
   },
+  // day 13: Frederiksberg Centret at Christmas – "Jingle Bells" (public domain, 1857) on bells over a bouncy shopping beat
+  centret: {
+    bpm: 112, chords: [C(43, [55, 59, 62, 67]), C(43, [55, 59, 62, 67]), C(43, [55, 59, 62, 67]), C(43, [55, 59, 62, 67]), C(48, [60, 64, 67, 72]), C(43, [55, 59, 62, 67]), C(45, [57, 61, 64, 69]), C(38, [54, 57, 62, 66])],
+    pad: 0.45, bass: 'r.f.r.f.', arp: '0.2.1.2.', arpInst: 'pluck', arpVel: 0.4, hat: 'x.x.x.x.', rim: '..x...x.', sparkle: 0.35,
+    melInst: 'bell', melVel: 0.55, melody: [
+      [[0, 71, 2], [2, 71, 2], [4, 71, 4]], [[0, 71, 2], [2, 71, 2], [4, 71, 4]], [[0, 71, 2], [2, 74, 2], [4, 67, 3], [7, 69, 1]], [[0, 71, 8]],
+      [[0, 72, 2], [2, 72, 2], [4, 72, 3], [7, 72, 1]], [[0, 72, 2], [2, 71, 2], [4, 71, 2], [6, 71, 1], [7, 71, 1]], [[0, 71, 2], [2, 69, 2], [4, 69, 2], [6, 71, 2]], [[0, 69, 4], [4, 74, 4]],
+    ],
+  },
   // day 10: the kiosk – fast, bouncy, a bit of a panic
   kiosk: {
     bpm: 128, chords: [C(41, [53, 57, 60, 64]), C(43, [55, 59, 62, 65]), C(45, [57, 60, 64, 67]), C(43, [55, 59, 62, 67])],
@@ -296,6 +305,11 @@ const SFX = {
   wind(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(380, t); f.frequency.linearRampToValueAtTime(720, t + 2.2); f.frequency.linearRampToValueAtTime(320, t + 5); f.connect(sfxBus); const g = gainTo(f); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 1.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 5.2); noise(t, 5.3, g); },
   sizzle(t) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3500; f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.07, 0.02, 0.5); noise(t, 0.55, g); },
   coin(t) { [0, 0.07].forEach((d, i) => { const g = gainTo(sfxBus); env(g, t + d, 0.12, 0.003, 0.16); osc('square', [1320, 1760][i], t + d, t + d + 0.18, g); }); },
+  // day 13: scraping frost off a windscreen · rustling wrapping paper · a little beep (an LCD, a scanner) · a camera shutter
+  scrape(t) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2400; f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.06, 0.01, 0.12); noise(t, 0.15, g); },
+  paper(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = 0.7; f.connect(sfxBus); [0, 0.06, 0.14].forEach((d) => { const g = gainTo(f); env(g, t + d, 0.09, 0.004, 0.06); noise(t + d, 0.08, g); }); },
+  beep(t) { const g = gainTo(sfxBus); env(g, t, 0.06, 0.002, 0.08); osc('square', 2200, t, t + 0.09, lp(4000, g)); },
+  shutter(t) { const g = gainTo(sfxBus); env(g, t, 0.14, 0.001, 0.05); noise(t, 0.06, lp(5000, g)); const g2 = gainTo(sfxBus); env(g2, t + 0.08, 0.1, 0.001, 0.05); noise(t + 0.08, 0.06, lp(3000, g2)); },
   pour(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(1400, t + 0.8); f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.1, 0.05, 0.6); noise(t, 0.85, g); },
   tick(t) { const g = gainTo(sfxBus); env(g, t, 0.05, 0.001, 0.03); osc('square', 1900, t, t + 0.035, lp(3000, g)); },
   step(t) { const g = gainTo(sfxBus); env(g, t, 0.45, 0.004, 0.16); noise(t, 0.2, lp(420, g)); const g2 = gainTo(sfxBus); env(g2, t, 0.25, 0.004, 0.14); osc('sine', 70, t, t + 0.18, g2); },
@@ -385,6 +399,8 @@ const VOICES = {
   ruth: { f: 400, w: 'triangle' }, bent: { f: 150, w: 'square' }, grethe: { f: 520, w: 'triangle' }, soren: { f: 200, w: 'square' },
   janne: { f: 420, w: 'triangle' }, louis: { f: 260, w: 'square' },
   egon: { f: 175, w: 'triangle' },
+  bodil: { f: 480, w: 'triangle' }, jonas: { f: 210, w: 'square' }, pernille: { f: 540, w: 'triangle' }, barista: { f: 260, w: 'triangle' },
+  natvagt: { f: 190, w: 'square' }, oskar: { f: 700, w: 'sine' }, mette: { f: 460, w: 'triangle' },
 };
 const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];
 function voiceFor(who) {

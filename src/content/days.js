@@ -14,7 +14,7 @@ export const DAYS = {
   10: { loc: 'sandby', act: 2, title: 'Mødet i mørket', sub: 'Sandby Strand' },
   11: { loc: 'naestved', act: 2, title: 'Dagbogen', sub: 'Næstved' },
   12: { loc: 'naestved', act: 2, title: 'Stedfaren', sub: 'Næstved' },
-  13: { loc: 'frb', act: 3, title: 'Kvitteringen', sub: 'Frederiksberg Centret' },
+  13: { loc: 'frb', act: 3, title: 'Ringen', sub: 'Frederiksberg Centret' },
   14: { loc: 'arena', act: 3, title: 'Indbakken', sub: 'Royal Arena' },
   15: { loc: 'naestved', act: 3, title: 'Alibiet', sub: 'Næstved' },
   16: { loc: 'laerkevej', act: 3, title: 'Koden', sub: 'Lærkevej, København NV' },
@@ -39,4 +39,4 @@ export const LOC_NAMES = {
 };
 
 // Days that have content built so far.
-export const BUILT = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+export const BUILT = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);

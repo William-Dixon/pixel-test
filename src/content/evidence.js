@@ -4,11 +4,13 @@
 import { ITEMS } from './day2.js';
 import { PHOTO } from './day2mini.js';
 import { LEDGER, ORDER, kr } from './day8.js';
+import { receiptKept } from './day13.js';
 
 const cal = (h, rows) => `<div class="ev-cal"><h3>${h}</h3>${rows.map(([d, t]) => `<div><b>${d}</b><span>${t}</span></div>`).join('')}</div>`;
 const knit = Array.from({ length: 5 }, (_, r) => Array.from({ length: 6 }, (_, c) => `<path d="M${488 + c * 12} ${300 + r * 10}l6 7l6 -7"/>`).join('')).join('');
 
 const ART = {
+  receipt: () => `<div class="d13-mini big">${receiptKept()}</div>`,
   calendar: () => `<div class="ev-pair">${cal('NOVEMBER 2026', [['Lør 21/11', '◯ S. 14'], ['Tir 24/11', '✚ 9:30'], ['Ons 25/11', '★ klip afs. 48'], ['Fre 27/11', '<s>visket ud</s>'], ['Søn 29/11', '☎ mor'], ['Man 30/11', '♪ Sofie 20']])}
     ${cal('DECEMBER 2026', [['Aftryk', '<mark>◯ T. 21 – Sandby</mark>'], ['Tir 1/12', '⚡ E.'], ['Ons 2/12', '★ afs. 48 UDE!!'], ['Lør 12/12', '♪ julefrokost']])}</div>
     <p class="ev-cap">★ optagelse · ◯ hemmeligt møde · ⚡ svær snak · ♪ fest · ✚ læge · ☎ ring til</p>`,
@@ -70,6 +72,7 @@ const ART = {
 };
 
 const TEXT = {
+  receipt: (s) => (s.solved[13] ? 'Fra dørlommen i Emils bil. Ringen er købt hos Bodil Guldsmed kl. 22:40 – og graveret 23:41–23:52, mens Maja satte sig ind i Volvoen. <b>Emils alibi holder.</b>' : 'Fra dørlommen i Emils bil, revet i stykker og samlet igen. To stykker er væk under en kaffeplet. <b>30.11 kl. 22:40 · ordre 2611 · en ring, str. 54, med gravering.</b>'),
   diary: (s) => (s.solved[11] || s.flags.d11_p3 ? 'Lottes dagbog, knækket med hendes egen nøgle. <b>8/7: "En mand i uniform gravede et hul ved laden og lagde en taske ned i det."</b> 14/7: "I morgen er der fest på stranden. På vejen hjem cykler jeg forbi laden og ser efter, hvad der er i tasken." Resten af bogen er tom.' : 'Lottes dagbog fra sommeren 2006. Torben gav den til Maja, og hun gemte den i strandhus 15. <b>Siderne er skrevet med små tegn i stedet for bogstaver. Lotte skrev i kode.</b>'),
   wool: () => 'En dusk grå uld, der sad fast i pigtråden, hvor fodsporene gik over hegnet ved laden. <b>Samme slags grå uldfibre som på trusselsbrevet og ved kældervinduet på Lærkevej.</b>',
   band: () => 'Den slags papirbånd, politiet satte om beslaglagte penge. Det lå gravet ned under laden. <b>De 400.000 kr. fra kosterlageret har ligget her.</b>',

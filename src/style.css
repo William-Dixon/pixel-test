@@ -1467,3 +1467,105 @@ svg.jphoto { display: block; width: 100%; height: auto; border-radius: 12px; ima
 .ih-fi { background: #232a3a; color: #eef1f6; border: 2px solid #3a4458; padding: 6px 8px; font: inherit; font-size: 16px; cursor: pointer; text-align: left; }
 .ih-fi.on { border-color: #ffd84a; background: #3a3420; } .ih-fi.on::before { content: '📁 '; }
 @media (max-width: 760px) { .ih-wrap { grid-template-columns: 1fr; } }
+
+/* ---------- day 13 · Frederiksberg Centret ---------- */
+.modal.d13 { width: min(760px, 96vw); }
+.modal.d13.wide { width: min(980px, 97vw); }
+.d13 .cf-feedback { min-height: 26px; margin-top: 8px; font-size: 21px; color: var(--amber); }
+.d13-bar { height: 10px; background: #0b0f17; border: 1px solid var(--line); margin-top: 8px; }
+.d13-bar i { display: block; height: 100%; width: 0; background: var(--amber); transition: width .2s; }
+.d13-bar.t i { width: 100%; background: #c0453f; transition: none; }
+.d13-frost { position: relative; width: 100%; aspect-ratio: 560 / 250; border: 3px solid #2a2f3a; border-radius: 10px 10px 4px 4px; overflow: hidden; }
+.d13-frost > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.d13-frost canvas { cursor: grab; touch-action: none; }
+.d13-car svg { width: 100%; height: auto; display: block; }
+.d13-carin { position: relative; }
+.d13-spot { position: absolute; font-family: inherit; font-size: 18px; background: #f2c76bdd; color: var(--ink); border: 2px solid var(--ink); padding: 1px 8px; cursor: pointer; }
+.d13-spot:hover { background: #fff2a8; }
+.d13-spot.found { background: #3e8f5acc; color: #fff; }
+.d13-spot.found::after { content: ' ✓'; }
+.d13-note { min-height: 60px; margin-top: 10px; font-size: 21px; line-height: 1.2; }
+.d13 .row .d13-count { margin-right: auto; color: var(--muted); align-self: center; }
+.d13-pass { display: inline-flex; flex-direction: column; float: right; margin: 0 0 6px 12px; background: var(--paper); color: var(--paper-ink); padding: 6px 12px; border-top: 6px solid #c0302a; font-size: 18px; }
+.d13-pass b { font-size: 20px; }
+.d13-gps { display: flex; flex-direction: column; background: #0b1a2a; color: #9fd0ff; padding: 6px 10px; margin-bottom: 6px; border: 2px solid #1e3a5a; }
+.d13-box svg { width: 220px; display: block; margin: 0 auto 8px; }
+.d13-jig { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.d13-board { display: grid; grid-template-columns: 120px 120px; grid-template-rows: repeat(6, 60px); background: #1a2436; border: 2px dashed var(--line); }
+.d13-cell { width: 120px; height: 60px; outline: 1px dashed #2e3d5744; }
+.d13-cell.gone { background: radial-gradient(ellipse at 50% 50%, #5a3a22aa 0 45%, transparent 70%); }
+.d13-tray { display: flex; flex-wrap: wrap; gap: 10px; width: min(420px, 90vw); padding: 10px; background: #0b0f17; min-height: 200px; align-content: flex-start; }
+.d13-pc { width: 120px; height: 60px; cursor: grab; box-shadow: 0 2px 6px #000a; touch-action: none; user-select: none; }
+.d13-pc.drag { position: fixed; z-index: 300; cursor: grabbing; box-shadow: 0 8px 20px #000; }
+.d13-pc.ok { box-shadow: none; cursor: default; }
+.d13-split { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.d13-dir { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; min-width: 300px; }
+.d13-shop { display: grid; grid-template-columns: 30px 1fr; text-align: left; font-family: inherit; font-size: 19px; background: #1b2a4a; color: #cfe6ff; border: 2px solid #2b4a8a; padding: 3px 6px; cursor: pointer; }
+.d13-shop span { grid-row: span 2; font-size: 22px; color: var(--amber); }
+.d13-shop small { color: #8fb0d8; }
+.d13-shop.ok { border-color: #5fbf6a; background: #1f4a2e; }
+.d13-shop.no { opacity: .45; }
+.d13-mini svg { width: 180px; height: auto; display: block; box-shadow: 0 4px 14px #000a; }
+.d13-mini.big svg { width: 260px; margin: 0 auto; }
+.d13-sign { display: flex; flex-direction: column; align-items: center; background: var(--paper); color: var(--paper-ink); padding: 14px; transform: rotate(-2deg); width: 300px; margin: 0 auto; border: 4px solid #8b8f99; }
+.d13-sign b { font-size: 40px; color: #c0302a; letter-spacing: 4px; }
+.d13-sign i { font-family: 'Patrick Hand', cursive; font-size: 22px; text-align: center; margin-top: 6px; }
+.d13-wrap { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.d13-gift { display: flex; flex-direction: column; align-items: center; background: #1a2436; padding: 8px 14px; min-width: 230px; }
+.d13-tag { background: var(--paper); color: var(--paper-ink); padding: 2px 10px; transform: rotate(-3deg); margin-bottom: 4px; }
+.d13-step { flex: 1; min-width: 260px; }
+.d13-step p { margin: 0 0 6px; }
+.d13-seq { display: flex; gap: 8px; font-size: 40px; margin-bottom: 8px; }
+.d13-seq span { width: 48px; text-align: center; background: #0b0f17; border: 2px solid var(--line); color: var(--muted); }
+.d13-seq span.now { border-color: var(--amber); color: var(--amber); }
+.d13-seq span.ok { color: #5fbf6a; }
+.d13-pad { display: flex; gap: 6px; }
+.d13-pad .btn { font-size: 26px; width: 52px; }
+.d13-crowd { width: 100%; height: auto; display: block; background: #d9d1be; }
+.d13-who { cursor: pointer; }
+.d13-who:hover rect:first-child { stroke: #f2c76b; stroke-width: 3; }
+.d13-who.no { opacity: .35; }
+.d13-who.ok rect:first-child { stroke: #5fbf6a; stroke-width: 4; }
+.d13-strip { position: relative; display: flex; flex-direction: column; gap: 5px; background: #f1ead2; padding: 6px; width: 140px; min-height: 120px; margin: 0 auto; }
+.d13-strip .jphoto { width: 100%; height: auto; display: block; }
+.d13-count3 { font-size: 90px; text-align: center; color: #c0302a; }
+.d13-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.d13-flash.on { animation: d13flash .6s; }
+@keyframes d13flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.d13-size { width: 300px; max-width: 100%; height: auto; background: #f1ead2; }
+.d13-sticks { display: flex; flex-direction: column; gap: 6px; }
+.d13-sticks .on { background: var(--amber); color: var(--ink); }
+.d13-lcd { display: flex; gap: 12px; align-items: stretch; background: #3a3f4c; padding: 10px; }
+.d13-lcd .scr { flex: 1; background: #1b2a1b; color: #7ad17a; padding: 8px 10px; font-size: 20px; line-height: 1.15; border: 3px solid #0b0f17; }
+.d13-lcd .scr .sel { background: #7ad17a; color: #1b2a1b; }
+.d13-lcd .scr .txt { margin-top: 6px; border-top: 1px dashed #7ad17a66; padding-top: 4px; }
+.d13-lcd .keys { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.d13-peek { margin-top: 8px; color: var(--muted); cursor: pointer; }
+.d13-camwrap { background: #0b0f17; padding: 8px; }
+.d13-cam { width: 100%; max-height: 46vh; display: block; }
+.d13-camwrap .frame { max-width: 600px; margin: 0 auto; }
+.d13-camwrap input { width: 100%; margin: 8px 0 4px; accent-color: #f2c76b; }
+.d13-camrow { display: flex; justify-content: space-between; align-items: center; }
+.d13-camrow .tm { font-size: 28px; color: var(--amber); }
+.d13-saved div { font-size: 20px; }
+.d13-saved b { color: #5fbf6a; margin-right: 6px; }
+.d13-log { width: 100%; border-collapse: collapse; background: var(--paper); color: var(--paper-ink); font-size: 20px; }
+.d13-log th, .d13-log td { border-bottom: 1px solid #c9c2ad; padding: 3px 8px; text-align: left; }
+.d13-log td { font-family: 'Patrick Hand', cursive; }
+.d13-log tr[data-i] { cursor: pointer; }
+.d13-log tr[data-i]:hover { background: #f8f0c8; }
+.d13-log tr.ok { background: #bfe3c0; }
+.d13-log tr.no { opacity: .4; }
+.d13-tl .line { display: flex; flex-wrap: wrap; gap: 6px; min-height: 80px; padding: 8px; background: #0b0f17; border: 2px dashed var(--line); margin-bottom: 10px; }
+.d13-tl .cards { display: flex; flex-wrap: wrap; gap: 6px; }
+.d13-card { display: flex; flex-direction: column; width: 170px; text-align: left; font-family: inherit; font-size: 17px; background: var(--paper); color: var(--paper-ink); border: 0; border-top: 5px solid #3f6b8a; padding: 4px 8px; cursor: pointer; }
+.d13-card.maja { border-top-color: #c0453f; }
+.d13-card b { font-size: 24px; }
+.d13-card small { color: #8a7a5a; }
+.d13-card.ok { cursor: default; opacity: .95; }
+.d13-card.shake { animation: d13shake .35s; }
+@keyframes d13shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.d13-q { display: flex; flex-direction: column; gap: 6px; }
+.d13-q p { margin: 0; }
+.d13-ans { text-align: left; white-space: normal; }
+.d13 .pen { font-family: 'Patrick Hand', cursive; }

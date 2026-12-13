@@ -38,6 +38,10 @@ export const PHOTOS = [
   { id: 'eve', flag: 'ph_eve', after: 23, chat: 'Familien ❤️', when: 'i dag 20:12', bg: 'living', stamp: '23.12.26 19:58', caption: 'Lillejuleaften',
     people: [['nanni', { hat: '#d03a2a' }], ['alberte', { kid: true, hat: '#d03a2a' }], ['ea', { hat: '#d03a2a' }], ['tommy', { hat: '#d03a2a' }], ['pia', { hat: '#d03a2a' }], ['anton', { kid: true, grin: true, hat: '#d03a2a' }]],
     msgs: () => [['Nanni', 'Lillejuleaften! Risalamanden er lavet 🍚'], ['Pia', 'Mandlen er gemt. Jeg siger ikke hvor.'], ['Anton', 'jeg ved godt hvor'], ['Ea', `Vi glæder os sådan til at se dig, ${N()} ❤️ Uanset hvor sent du kommer.`]] },
+  // day 13 (optional): the photo booth in Frederiksberg Centret. Never arrives by phone (after: 99) – it's in the album once taken.
+  { id: 'booth', flag: 'd13_booth', after: 99, chat: 'Fotoautomaten 📸', when: '', bg: 'booth', stamp: '13.12.26 19:47', caption: 'Fotoautomaten · Frederiksberg Centret',
+    people: [['player', { hat: '#d03a2a', grin: true }]], dog: true, doghat: true,
+    msgs: () => [['Fotoautomaten', 'Tak for besøget! Her er jeres billede ✨'], ['Fotoautomaten', `${N()} og ${D()} · nissehuer på · smil!`]] },
 ];
 
 export const photoDue = () => PHOTOS.filter((p) => state.solved?.[p.after] && !flag(p.flag));
@@ -45,7 +49,7 @@ export const photosSeen = () => PHOTOS.filter((p) => flag(p.flag));
 
 // ---------- drawing ----------
 const W = 120, H = 90;
-function drawPhoto(p) {
+export function drawPhoto(p) {
   const R = [];
   const r = (x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
   const stars = (list) => list.forEach(([x, y]) => r(x, y, 1, 1, '#e8eefc'));
@@ -94,6 +98,10 @@ function drawPhoto(p) {
       r(0, 0, W, 26, '#1a2448'); r(0, 26, W, 20, '#24346a'); r(0, 46, W, 44, '#e9eef4');
       for (let i = 0; i < 9; i++) { const x = 4 + i * 13, h = 14 + (i * 5) % 8; R.push(`<path d="M${x} 48L${x + 6} ${48 - h}L${x + 12} 48Z" fill="${i % 2 ? '#2e5a3a' : '#3f6b45'}"/>`); }
       for (let x = 0; x < W; x += 2) r(x, 14 + Math.round(Math.sin(x / 12) * 2), 1, 1, '#0e1430'); lights(14, 30, 4);
+    },
+    booth() { // day 13: the photo booth – a red curtain with a little star pattern
+      r(0, 0, W, H, '#8a1f24'); for (let x = 0; x < W; x += 10) r(x, 0, 3, H, '#a8323a');
+      for (const [x, y] of [[12, 10], [40, 6], [70, 14], [100, 8], [24, 30], [108, 34]]) { r(x, y, 1, 3, '#ffd84a'); r(x - 1, y + 1, 3, 1, '#ffd84a'); }
     },
     living() {
       r(0, 0, W, H, '#7a3a34'); r(0, 0, W, 6, '#5a2a26'); for (let x = 6; x < W; x += 14) r(x, 6, 1, 40, '#6a3230');
@@ -150,6 +158,7 @@ function drawPhoto(p) {
     r(dx - 6, dy, 12, 12, light); r(dx - 3, dy + 6, 6, 6, '#f6e8cc');
     r(dx - 4, dy + 4, 2, 2, '#22252b'); r(dx + 2, dy + 4, 2, 2, '#22252b'); r(dx - 1, dy + 6, 2, 2, '#22252b'); r(dx - 1, dy + 11, 2, 4, '#ff7a9a');
     if (flag('d10_scarf')) r(dx - 7, dy + 13, 14, 3, '#d03a2a');
+    if (p.doghat) { r(dx - 6, dy - 4, 12, 4, '#d03a2a'); r(dx - 6, dy - 1, 12, 2, '#f1ead2'); r(dx + 5, dy - 6, 2, 2, '#f1ead2'); }
   }
   R.push('<rect x="0" y="0" width="120" height="90" fill="url(#jflash)"/>'); r(3, 82, 25, 6, '#00000066');
   return `<svg class="jphoto" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges"><defs><radialGradient id="jflash" cx="0.55" cy="0.6" r="0.55"><stop offset="0" stop-color="#fff6e0" stop-opacity="0.16"/><stop offset="1" stop-color="#000" stop-opacity="0.25"/></radialGradient></defs>${R.join('')}<text x="4" y="87" font-size="5" font-family="VT323,monospace" fill="#ffb84a">${p.stamp}</text></svg>`;

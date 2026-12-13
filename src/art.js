@@ -665,7 +665,28 @@ const TILE_DEFS = [
   ['EARTH', (c) => { R(c, 0, 0, 16, 16, '#4f3f31'); speckle(c, ['#5b4a3a', '#443528', '#675544'], 26, 101); }],
   ['TUNW', (c) => { R(c, 0, 0, 16, 16, '#2b2018'); speckle(c, ['#362920', '#221811', '#4a4038'], 18, 102); }],
   ['TUNF', (c) => { R(c, 0, 0, 16, 16, '#6b543d'); speckle(c, ['#775f46', '#5d4833'], 20, 103); }],
+  // ---------- Frederiksberg Centret (day 13): the mall at Christmas, the shop fronts, the goldsmith's workshop ----------
+  ['MFLOOR', (c) => mfloorC(c)],
+  ['MBLOCK', (c) => mfloorC(c)], // looks like the mall floor but is solid: big things are drawn on top as sprites (content/day13.js)
+  ['WBLOCK', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 0, 0, 8, 8, '#525f6a'); R(c, 8, 8, 8, 8, '#525f6a'); }], // the same for the workshop floor
+  ['MWALL', (c) => { R(c, 0, 0, 16, 16, '#e3dccb'); R(c, 0, 0, 16, 2, '#f1ead2'); R(c, 0, 12, 16, 4, '#3a3f4c'); R(c, 0, 12, 16, 1, '#c9a25a'); for (let x = 1; x < 16; x += 4) R(c, x, 6, 1, 1, ['#ff6f6f', '#ffd84a', '#7ad17a', '#6fb6ff'][(x >> 2) % 4]); R(c, 0, 5, 16, 1, '#2e5a3a'); }],
+  ['SHOP_BOOK', (c) => shopWin(c, (r) => { for (let x = 2; x < 14; x += 3) { r(x, 5, 2, 8, ['#c0453f', '#3f6b8a', '#e0b83f', '#4a8f5a'][(x / 3) | 0]); r(x, 5, 2, 1, '#f1ead2'); } })],
+  ['SHOP_CLOTH', (c) => shopWin(c, (r) => { r(3, 4, 4, 9, '#8a3340'); r(4, 3, 2, 1, '#f0c6a0'); r(9, 4, 4, 9, '#2b3d5c'); r(10, 3, 2, 1, '#f0c6a0'); r(3, 7, 4, 1, '#f1ead2'); })],
+  ['SHOP_TOY', (c) => shopWin(c, (r) => { r(2, 9, 4, 4, '#c0453f'); r(3, 8, 2, 1, '#ffd84a'); r(8, 6, 5, 7, '#a8763e'); r(9, 5, 1, 1, '#a8763e'); r(11, 5, 1, 1, '#a8763e'); r(9, 7, 1, 1, '#22252b'); r(11, 7, 1, 1, '#22252b'); r(6, 11, 2, 2, '#3f6bd8'); })],
+  ['SHOP_GOLD', (c) => { shopWin(c, (r) => { r(3, 8, 10, 4, '#1b2a3a'); for (let x = 4; x < 13; x += 3) { r(x, 9, 2, 2, '#f2c76b'); r(x, 9, 1, 1, '#fff2a8'); } }); for (let x = 1; x < 16; x += 3) R(c, x, 2, 1, 13, '#6a6e78aa'); R(c, 0, 8, 16, 1, '#6a6e78aa'); }],
+  ['SHOP_GOLDDOOR', (c) => { R(c, 0, 0, 16, 16, '#3a3f4c'); R(c, 1, 1, 14, 15, '#14181f'); for (let x = 2; x < 15; x += 2) R(c, x, 1, 1, 15, '#8b8f99'); for (let y = 3; y < 16; y += 4) R(c, 1, y, 14, 1, '#6a6e78'); R(c, 5, 6, 6, 4, '#f1ead2'); R(c, 6, 7, 4, 1, '#2a241b'); R(c, 6, 8, 3, 1, '#c0302a'); }],
+  ['SHOP_DOOR', (c) => { R(c, 0, 0, 16, 16, '#3a3f4c'); R(c, 1, 1, 14, 15, '#fff0c8'); R(c, 1, 1, 14, 3, '#ffe0a0'); R(c, 7, 1, 2, 15, '#d8cba8'); R(c, 2, 12, 12, 4, '#e9dcbc'); }],
+  ['CAFE_WALL', (c) => { R(c, 0, 0, 16, 16, '#5a3a28'); R(c, 0, 0, 16, 2, '#6f4a34'); R(c, 1, 3, 14, 4, '#3a2418'); for (let x = 2; x < 14; x += 4) { R(c, x, 4, 2, 2, '#e9e3d0'); } R(c, 2, 9, 5, 6, '#8b8f99'); R(c, 3, 10, 3, 2, '#22252b'); R(c, 9, 9, 5, 6, '#8b8f99'); R(c, 10, 10, 3, 2, '#22252b'); R(c, 4, 13, 1, 1, '#c0302a'); R(c, 11, 13, 1, 1, '#c0302a'); }],
+  ['CAFE_COUNTER', (c) => { mfloorC(c); R(c, 0, 2, 16, 12, '#7a5536'); R(c, 0, 2, 16, 2, '#e9e3d0'); R(c, 0, 13, 16, 1, '#4f3622'); for (let x = 2; x < 16; x += 5) R(c, x, 6, 3, 5, '#8d6542'); }],
+  ['MEXIT', (c) => { mfloorC(c); R(c, 1, 2, 14, 14, '#1b1d24'); R(c, 2, 3, 6, 13, '#9fc0ea55'); R(c, 8, 3, 6, 13, '#9fc0ea55'); R(c, 7, 3, 2, 13, '#3a3f4a'); R(c, 2, 3, 12, 2, '#cfe6ff66'); }],
+  ['SERVICEDOOR', (c) => { R(c, 0, 0, 16, 16, '#e3dccb'); R(c, 2, 1, 12, 15, '#5d626d'); R(c, 3, 2, 10, 14, '#6c717d'); R(c, 10, 9, 2, 1, '#c9cdd3'); R(c, 4, 4, 8, 3, '#f2d13a'); R(c, 5, 5, 6, 1, '#22252b'); }],
+  ['FACADE', (c) => { R(c, 0, 0, 16, 16, '#2a2f3a'); R(c, 1, 1, 14, 14, '#ffe0a0'); R(c, 1, 1, 14, 5, '#fff0c8'); R(c, 7, 1, 2, 14, '#2a2f3a'); R(c, 1, 8, 14, 1, '#2a2f3a'); R(c, 3, 10, 3, 5, '#c0453f88'); R(c, 10, 11, 3, 4, '#3f6b8a88'); }],
+  ['FACADE_TOP', (c) => { R(c, 0, 0, 16, 16, '#3a3f4c'); R(c, 0, 0, 16, 2, '#4a505e'); R(c, 0, 14, 16, 2, '#2a2f3a'); for (let x = 1; x < 16; x += 3) R(c, x, 12, 1, 1, ['#ff6f6f', '#ffd84a', '#7ad17a', '#6fb6ff'][x % 4]); }],
+  ['YARDGATE', (c) => { R(c, 0, 0, 16, 16, '#3a3f4c'); for (let y = 1; y < 16; y += 3) R(c, 0, y, 16, 2, '#6a6e78'); R(c, 0, 0, 16, 1, '#8b8f99'); R(c, 3, 6, 10, 4, '#f2d13a'); R(c, 4, 7, 8, 2, '#22252b'); }],
 ];
+// day 13: Frederiksberg Centret
+function mfloorC(c) { R(c, 0, 0, 16, 16, '#cfc6b2'); R(c, 0, 0, 8, 8, '#d9d1be'); R(c, 8, 8, 8, 8, '#d9d1be'); R(c, 0, 0, 16, 1, '#c2b9a4'); R(c, 0, 0, 1, 16, '#c2b9a4'); R(c, 4, 4, 1, 1, '#ece6d6'); }
+function shopWin(c, goods) { R(c, 0, 0, 16, 16, '#3a3f4c'); R(c, 1, 1, 14, 15, '#fff0c8'); R(c, 1, 1, 14, 2, '#ffe0a0'); goods((x, y, w, h, col) => R(c, x, y, w, h, col)); R(c, 1, 14, 14, 2, '#2a2f3a'); }
 // day 10: the beach
 function sand(c) { R(c, 0, 0, 16, 16, '#c9c0ae'); speckle(c, ['#d8d0c0', '#b8ae9a', '#e8eef6', '#eef3fa'], 24, 111); }
 function plank(c) { R(c, 0, 0, 16, 16, '#6b4a30'); for (let x = 0; x < 16; x += 4) R(c, x, 0, 1, 16, '#4d3524'); R(c, 0, 0, 16, 1, '#8a6544'); speckle(c, ['#eef3fa'], 6, 112); }
@@ -697,6 +718,7 @@ export const SOLID = [
   'CWALL', 'FOAM', 'RWALL', 'RWALL_X', 'BOXES', 'KDESK', 'KSOFA',
   'KIOSK', 'KIOSK_W', 'KIOSK_C', 'HUT_R', 'HUT_B', 'HUT_G', 'HUT_Y',
   'STREE', 'SHEDGE', 'FENCE', 'SROOF', 'BARN', 'BARN_W', 'SLAMP', 'BTOP', 'BWALL', 'BWALL_W', 'STALL', 'BBARS', 'PIT', 'LOFTEDGE', 'SWALL', 'SWALL_W', 'TUNW',
+  'MBLOCK', 'WBLOCK', 'MWALL', 'SHOP_BOOK', 'SHOP_CLOTH', 'SHOP_TOY', 'SHOP_GOLD', 'SHOP_GOLDDOOR', 'SHOP_DOOR', 'CAFE_WALL', 'CAFE_COUNTER', 'FACADE', 'FACADE_TOP', 'YARDGATE',
   'TIMBER', 'TIMBER_W', 'TIMBER_D', 'SCLOCK', 'KARTOTEK', 'ARKLAMP', 'ARKREOL', 'ARKREOL_T',
   'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_STABLE_L', 'F_STABLE_R', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
   ...TRANSIT_SOLID,
@@ -816,6 +838,20 @@ export const PEOPLE = {
   inger: { skin: '#eec8a8', hair: '#d8d4cc', top: '#3f5f8a', topDark: '#304a6c', bottom: '#4a4038', accent: '#c0453f' },
   egon: { skin: '#e3b48f', hair: '#9a3a32', top: '#3f5a3a', topDark: '#30462c', bottom: '#4a3a2a', accent: '#e9e3d0' },
   keys: { skin: '#6e4a32', hair: '#141414', top: '#5f8a63', topDark: '#4a6e4d', bottom: '#16171c', long: true },
+  // day 13: Frederiksberg Centret. Bodil the goldsmith (red Christmas hat), Emil's brother Jonas, the gift-wrapping
+  // volunteer, the barista, the night guard, a lost boy and his mother, and a few Christmas shoppers
+  bodil: { skin: '#f0c6a0', hair: '#c9c9cf', top: '#c0302a', topDark: '#9a2622', bottom: '#2a2a35', long: true, glasses: true, accent: '#f2c76b' },
+  jonas: { skin: '#e3b48f', hair: '#5a3a22', top: '#4a5a32', topDark: '#3a4826', bottom: '#2a2a35' },
+  pernille: { skin: '#f6d2b4', hair: '#e0c070', top: '#3f6b45', topDark: '#30553a', bottom: '#2a2a35', long: true, accent: '#c0302a' },
+  barista: { skin: '#a8714e', hair: '#141414', top: '#1b1d24', topDark: '#111216', bottom: '#5a3a28', accent: '#e9e3d0' },
+  natvagt: { skin: '#d9a888', hair: '#3a2a1e', top: '#2c2c33', topDark: '#1b1d24', bottom: '#1b1d24', accent: '#f2d13a', glasses: true },
+  oskar: { skin: '#f6d2b4', hair: '#e0b050', top: '#3f6bd8', topDark: '#2f52a8', bottom: '#3f6bd8' },
+  mette: { skin: '#f0c6a0', hair: '#8a5a32', top: '#7a4a6a', topDark: '#5f3a52', bottom: '#2c2c33', long: true },
+  shop1: { skin: '#e9c09b', hair: '#3a2a1e', top: '#5a3a28', topDark: '#46301f', bottom: '#2c2c33', accent: '#c0302a' },
+  shop2: { skin: '#f8e0cc', hair: '#e8c96a', top: '#c99a3a', topDark: '#a57e2e', bottom: '#3a4f7a', long: true },
+  shop3: { skin: '#c68a5c', hair: '#141010', top: '#2b3d5c', topDark: '#22314a', bottom: '#16171c', accent: '#e9e3d0' },
+  shop4: { skin: '#f0d0b4', hair: '#b8b8c0', top: '#6a4a8a', topDark: '#553a70', bottom: '#2a2a35', glasses: true, long: true },
+  shop5: { skin: '#d9a07a', hair: '#6b4325', top: '#c0453f', topDark: '#9a332f', bottom: '#2a2a35' },
 };
 
 const DIRS = ['down', 'left', 'right', 'up'];

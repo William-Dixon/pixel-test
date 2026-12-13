@@ -568,6 +568,11 @@ const CALLS = {
     () => `Det er dig, der tager forhøret, ${N()}. Henrik Bach har bedt om at måtte sidde med bag spejlet. Han kender sagen bedre end nogen.`,
     () => 'Tag toget til Næstved. Jeg venter på dig i observationsrummet.',
   ],
+  13: [
+    () => `Krogh. Torben Kjær blev løsladt i morges. En Toyota og en anden håndskrift. Men stadig intet alibi.`,
+    () => `Og så er der Emil. Han kørte fra Rigshospitalet kl. 22:18 mandag aften og vil stadig ikke sige hvorhen. Kasper har fundet hans bil, DK 33 019. Den holder på Frederiksberg, foran hans brors opgang ved Frederiksberg Centret.`,
+    () => `Find ud af, hvor han kørte hen, ${N()}. Metro til Frederiksberg.`,
+  ],
   11: [
     () => `Krogh. ${N()}, Kasper har siddet med Lottes dagbog hele natten. Han siger, det er "en slags tegneserie". Han har givet op.`,
     () => 'Lottes mor, Susanne Kjær, bor stadig i Næstved. Det skæve bindingsværkshus ved torvet, med den grønne dør. Hun har ikke rørt Lottes værelse siden 2006.',

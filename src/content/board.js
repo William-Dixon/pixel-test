@@ -30,6 +30,9 @@ const BAND = { day: 9, key: 'band', title: 'Pengebånd fra politiet', hold: true
 const HELMET = { day: 9, key: 'helmet', title: 'Lottes røde cykelhjelm', hold: true, when: (s) => f(s, 'd9_helmet') || solved(s, 9),
   pic: D8('<rect x="24" y="12" width="32" height="6" fill="#d8322c"/><rect x="18" y="18" width="44" height="14" fill="#c0282a"/><rect x="28" y="16" width="4" height="12" fill="#5a1214"/><rect x="38" y="14" width="4" height="14" fill="#5a1214"/><rect x="48" y="16" width="4" height="12" fill="#5a1214"/><rect x="24" y="32" width="2" height="10" fill="#222"/><rect x="54" y="32" width="2" height="10" fill="#222"/>') };
 
+// day 13: the receipt from Emil's car (two pieces lost to coffee)
+const RECEIPT = { day: 13, key: 'receipt', title: 'Kvitteringen fra Emils bil', hold: true, when: (s) => f(s, 'd13_jig') || solved(s, 13),
+  pic: D8('<rect x="27" y="4" width="26" height="42" fill="#f8f4ea"/><rect x="27" y="4" width="13" height="7" fill="#5a3a22"/><path d="M31 15h18M31 20h14M31 26h18M31 31h12" stroke="#8a7a5a"/><rect x="40" y="35" width="13" height="7" fill="#5a3a22"/>') };
 const DIARY = { day: 10, key: 'diary', title: 'Lottes dagbog (i kode)', hold: true, when: (s) => f(s, 'd10_diary') || solved(s, 10),
   pic: D8('<rect x="22" y="8" width="36" height="38" fill="#2c4e8a"/><rect x="22" y="8" width="4" height="38" fill="#1c335c"/><rect x="30" y="16" width="22" height="8" fill="#e9e3d0"/><path d="M32 30h4M38 30h3M44 30h5M32 36h6M41 36h4" stroke="#e9e3d0" stroke-width="2"/>') };
 const WOOL = { day: 9, key: 'wool', title: 'Grå uld fra hegnet', hold: true, when: (s) => f(s, 'd9_wool') || solved(s, 9),
@@ -69,8 +72,12 @@ export const BOARD_PEOPLE = [
       { day: 5, when: (s) => solved(s, 5), text: 'Løj: gik ud ad personaleudgangen kl. 22:15 og kørte væk i sin bil (DK 33 019). Tilbage kl. 00:30.' },
       { day: 5, when: (s) => solved(s, 5), text: 'Skrev et journalnotat bagefter for at skjule det. Vil ikke sige, hvor han var.' },
       { day: 6, when: (s) => f(s, 'd6_ev_holm'), text: 'Sov hos sin bror tirsdag nat. Laptoppen stod i lejligheden tirsdag eftermiddag.' },
+      { day: 13, when: (s) => f(s, 'd13_nav') || solved(s, 13), text: 'GPS’en i hans bil: mandag 30/11 kl. 22:19 → Frederiksberg Centret, varelevering.' },
+      { day: 13, when: (s) => f(s, 'd13_jig') || solved(s, 13), text: 'Kvittering fra Bodil Guldsmed, 30/11 kl. 22:40: en guldring, str. 54, med gravering (ordre 2611).' },
+      { day: 13, when: (s) => solved(s, 13), text: 'RENSET. I Bodils værksted fra 22:38 til 00:05 (kamera), gravering 23:41–23:52, bilen bag bommen 22:31–00:12 (vagtbog).' },
+      { day: 13, when: (s) => solved(s, 13), text: 'Ringen er indgraveret "Jeg lover. – E". Han løj for at bevare overraskelsen – og fordi det så slemt ud.' },
     ],
-    items: [find(2, 'dresser')],
+    items: [find(2, 'dresser'), RECEIPT],
   },
   {
     id: 'sofie', name: 'Sofie Dam', role: 'Majas producer', portrait: 'sofie', pos: [84, 20],
@@ -102,6 +109,8 @@ export const BOARD_PEOPLE = [
       { day: 12, when: (s) => f(s, 'd12_hen') || solved(s, 12), text: 'Om Torben: "En uniform, intet alibi og et temperament. Det er ham. Det har det altid været."' },
       { day: 12, when: (s) => solved(s, 12), text: 'Har aldrig været hjemme hos Maja, siger han: "Vi mødtes altid på café."' },
       { day: 12, when: (s) => solved(s, 12), text: 'Kører ud i sin afdøde kone Birthes gamle sommerhus ved fjorden et par dage.' },
+      { day: 13, when: (s) => f(s, 'd13_hsms'), text: 'Om Emil, igen: "Man skal lukke alle døre, før man kan se, hvilken der står åben."' },
+      { day: 13, when: (s) => solved(s, 13), text: 'Da Emil blev renset: "Så tog jeg fejl med ham. Så er der én mindre på listen."' },
     ],
     items: [],
   },

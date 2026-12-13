@@ -99,6 +99,18 @@ const KJAER = { ...HJEM, c: 'CARPET', '_': 'STEPS' };
 const FORHOER = { ...IN, G: 'GLASSWALL', t: 'ITABLE', V: 'MONWALL' };
 const ARKIV = { ...IN, '.': 'FLOOR', ':': 'CONC', W: 'CWALL', Q: 'KARTOTEK', l: 'ARKLAMP', s: 'ARKREOL_T', f: 'ARKREOL' };
 
+
+// ---------- Frederiksberg Centret (day 13) ----------
+// outside: the centre's glass front on Falkoner Allé, Emil's brother's building, the goods yard and the metro
+const FRB = { ...OUT, K: 'FACADE', k: 'FACADE_TOP', D: 'GLASSDOOR', E: 'WALL_grey', G: 'YARDGATE', M: 'METRO', '+': 'MDOWN' };
+// inside the centre: Z = solid floor under the big things (tree, tables, stands), drawn as sprites by content/day13.js
+const MALL = {
+  '#': 'IWALL_TOP', W: 'MWALL', '.': 'MFLOOR', Z: 'MBLOCK', '1': 'SHOP_BOOK', '2': 'SHOP_CLOTH', '3': 'SHOP_TOY',
+  g: 'SHOP_GOLD', G: 'SHOP_GOLDDOOR', o: 'SHOP_DOOR', q: 'CAFE_WALL', k: 'CAFE_COUNTER', E: 'MEXIT', P: 'SERVICEDOOR',
+};
+// the service corridor (left) and Bodil's workshop (right)
+const VAERK = { ...IN, Z: 'WBLOCK', V: 'MONWALL' };
+
 export const PLACES = {
   // ✏️ The player's flat: the prologue starts here. The phone call and the dialogue are in content/intro.js.
   hjem: {
@@ -904,6 +916,129 @@ export const PLACES = {
         spawn: { stairs: { x: 2, y: 7, dir: 'right' } },
         doors: [{ x: 1, y: 7, w: 1, h: 1, to: 'stue', at: 'stairs' }],
         objects: [],
+      },
+    },
+  },
+
+  // ✏️ day 13: Frederiksberg Centret. Outside on the street (Emil's car), inside the centre at Christmas,
+  // and behind the service door: the corridor and Bodil's workshop. The day script is content/day13.js.
+  frb: {
+    name: 'Frederiksberg Centret',
+    areas: {
+      outside: {
+        name: 'Frederiksberg Centret · Falkoner Allé',
+        outdoor: true,
+        legend: FRB,
+        rows: [
+          'rrrrrrrkkkkkkkkkkkkkkkkRRRRRRR',
+          'bnbnbnbKKKKKKKKKKKKKKKKEEEEEEE',
+          'nbnbnbnKKKKKKKKKKKKKKKKEEEEEEE',
+          'bnbdbnbKKKKKKKDDKKKKKKKEEEGGEE',
+          ',,,,j,,,,,,,,,..,,,,,,j,,,,,,,',
+          ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,',
+          '~~~Ww~~~~~~~~~Vv~~~~~~~~~Xx~~~',
+          '------------------------------',
+          '~~~~~~~~Vv~~~~~~~~~~~~~~~~~~~~',
+          ',,,,,,j,,,,h,,,,,,,,j,,,,,M++,',
+          'gtgtgtgtgtgtgtgtgtgtgtgtgtgtgt',
+        ],
+        spawn: { start: { x: 25, y: 9, dir: 'left' }, door: { x: 14, y: 4, dir: 'down' } },
+        doors: [
+          { x: 14, y: 3, w: 2, h: 1, to: 'inside', at: 'door', day: 13, locked: 'Frederiksberg Centret. Juletravlhed, kø ved døren og en mand udklædt som nisse, der deler pebernødder ud. Du har ikke noget at lave her i aften.' },
+          { x: 27, y: 9, w: 2, h: 1, place: 'm_frederiksberg', area: 'platform', at: 'stairs' },
+        ],
+        marker: { x: 15, y: 3 },
+        glows: ['j'],
+        objects: [
+          { id: 'facade', char: 'K', label: 'Frederiksberg Centret', say: 'Frederiksberg Centret. Glasfacaden er fuld af julelys, og indenfor myldrer det med folk med poser.' },
+          { id: 'facade', char: 'k', label: 'Frederiksberg Centret' },
+          { id: 'car', char: 'W', label: 'Blå bil' },
+          { id: 'car', char: 'w', label: 'Blå bil' },
+          { id: 'redcar', char: 'V', label: 'Rød bil', say: 'En rød bil med et juletræ bundet fast på taget. Det er for stort.' },
+          { id: 'redcar', char: 'v', label: 'Rød bil' },
+          { id: 'othercar', char: 'C', label: 'Bil', say: 'En parkeret bil. Frosten har lagt sig som flormelis på forruden.' },
+          { id: 'othercar', char: 'c', label: 'Bil' },
+          { id: 'taxi', char: 'X', label: 'Taxa', say: 'En taxa holder og venter med motoren i gang. Chaufføren spiser en æbleskive.' },
+          { id: 'taxi', char: 'x', label: 'Taxa' },
+          { id: 'yard', char: 'G', label: 'Varelevering', say: 'VARELEVERING · KUN FOR PERSONALE. Bommen er nede, og der er et lille vagtrum bag den.' },
+          { id: 'brodoor', char: 'd', label: 'Opgang', say: 'En opgang. På dørtelefonen: "J. HOLT · 3. th."' },
+          { id: 'bench', char: 'h', label: 'Bænk', say: 'En bænk med en lille snedrive på. Ingen sidder her i aften.' },
+          { id: 'metro', char: 'M', label: 'Metro', say: 'M – Frederiksberg. Metroen kører, når du vil hjem.' },
+        ],
+      },
+      inside: {
+        name: 'Frederiksberg Centret · Juletravlhed',
+        legend: MALL,
+        music: 'centret',
+        amb: 'arena', // the murmur of a crowd
+        rows: [
+          '################################',
+          'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
+          'W1o11W2o22WWgGggWW3o33WqqqqqWZZW',
+          'W............................ZZW',
+          'W......................kkkkk...W',
+          'W..............................W',
+          'W..............ZZ.......Z..Z...W',
+          'W..............ZZ..............W',
+          'W..............................W',
+          'W....ZZZ.......................W',
+          'W..........................ZZZ.W',
+          'W..........................ZZZ.P',
+          'W.........ZZ...............ZZZ.W',
+          'W..............................W',
+          '###############EE###############',
+        ],
+        spawn: { door: { x: 15, y: 13, dir: 'up' }, vaerksted: { x: 30, y: 11, dir: 'left' } },
+        doors: [
+          { x: 15, y: 14, w: 2, h: 1, to: 'outside', at: 'door' },
+          { x: 31, y: 11, w: 1, h: 1, to: 'vaerksted', at: 'door' }, // the service door: day13.js guards it
+        ],
+        objects: [
+          { id: 'shop_book', char: '1', label: 'Boghandlen', say: 'Boghandlen. Kogebøger i stakke, og en kø helt ud til døren.' },
+          { id: 'shop_book', tiles: [[2, 2]], label: 'Boghandlen' },
+          { id: 'shop_cloth', char: '2', label: 'Tøjbutik', say: 'En tøjbutik. Udsalgsskiltet siger "−20 %". Prisskiltet siger noget andet.' },
+          { id: 'shop_cloth', tiles: [[7, 2]], label: 'Tøjbutik' },
+          { id: 'shop_toy', char: '3', label: 'Legetøjsbutik', say: 'En legetøjsbutik. En bamse i vinduet er større end de fleste børn.' },
+          { id: 'shop_toy', tiles: [[19, 2]], label: 'Legetøjsbutik' },
+          { id: 'gold', char: 'g', label: 'Guldsmed', say: 'Et smykkevindue. Ringe på mørkeblå fløjl. Gitteret er rullet ned.' },
+          { id: 'golddoor', char: 'G', label: 'Gitteret' },
+          { id: 'cafewall', char: 'q', label: 'Kaffebaren', say: 'To espressomaskiner, der hvæser i kor.' },
+          { id: 'barista', char: 'k', label: 'Kaffebaren' },
+          { id: 'booth', tiles: [[29, 3], [30, 3]], label: 'Fotoautomat' },
+          { id: 'tree', tiles: [[15, 7], [16, 7], [14, 6], [17, 6], [14, 7], [17, 7]], label: 'Juletræet' },
+          { id: 'cafetable', tiles: [[24, 6], [27, 6]], label: 'Cafébord', say: 'Et lille cafébord. Krummer, en serviet og en glemt vante.' },
+          { id: 'wrap', tiles: [[5, 9], [6, 9], [7, 9]], label: 'Gaveindpakning' },
+          { id: 'escalator', tiles: [[27, 10], [28, 10], [29, 10], [27, 12], [28, 12], [29, 12]], label: 'Rulletrappe', say: 'Rulletrappen til 1. sal. Et barn kører op ad den, der går ned. Det har det sjovt.' },
+          { id: 'directory', tiles: [[10, 12], [11, 12]], label: 'Oversigtstavle' },
+          { id: 'service', tiles: [[30, 11]], label: 'Kun personale' },
+        ],
+      },
+      vaerksted: {
+        name: 'Bag servicedøren · Bodil Guldsmeds værksted',
+        legend: VAERK,
+        rows: [
+          '####################',
+          '#WWWWWW#WWWWWWWWVWW#',
+          '#......#.ZZ..ZZ..ZK#',
+          '#.DP...#..........M#',
+          '#..................#',
+          '#......#..ZZZ......#',
+          '#......#..........p#',
+          '#EE#################',
+        ],
+        spawn: { door: { x: 2, y: 6, dir: 'up' } },
+        doors: [{ x: 1, y: 7, w: 2, h: 1, to: 'inside', at: 'vaerksted' }],
+        objects: [
+          { id: 'bench', tiles: [[9, 2], [10, 2]], label: 'Arbejdsbord' },
+          { id: 'engraver', tiles: [[13, 2], [14, 2]], label: 'Graveringsmaskine' },
+          { id: 'safe', tiles: [[17, 2]], label: 'Pengeskab' },
+          { id: 'w_cab', char: 'K', label: 'Skab', say: 'Små skuffer med etiketter: "LÅSE", "ØSKNER", "PERLER", "DIVERSE (IKKE ÅBN)".' },
+          { id: 'w_coffee', char: 'M', label: 'Kaffemaskine', say: 'En gammel kaffemaskine. På den står der med tusch: "BODILS. RØR IKKE."' },
+          { id: 'ringtable', tiles: [[10, 5], [11, 5], [12, 5]], label: 'Ringmål' },
+          { id: 'cctv', char: 'V', label: 'Overvågning' },
+          { id: 'guarddesk', tiles: [[2, 3], [3, 3]], label: 'Vagtens skranke' },
+          { id: 'w_plant', char: 'p', label: 'Plante', say: 'En lille juleglad kaktus med en sløjfe om potten.' },
+        ],
       },
     },
   },

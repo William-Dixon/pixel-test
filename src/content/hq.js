@@ -22,6 +22,7 @@ export const ORDERS = {
   laerkevej: 'Hassan har fundet låsen til nøglen "K": et kælderrum på Lærkevej 9. Ja, din egen gade. Tag derud.',
   naestved: 'Næstved. Arkivet fra 2006. Bach siger, det er spild af tid. Jeg siger, du tager derned.',
   sandby: 'Sandby. Ordren sagde: ikke nord for landevejen. Så det er dér, vi leder.',
+  frb: 'Emils bil holder på Frederiksberg, foran hans brors opgang. Find ud af, hvor han kørte hen mandag aften.',
 };
 
 function tonightDay() {
