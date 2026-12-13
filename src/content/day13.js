@@ -53,7 +53,7 @@ export const NPCS = {
   ],
 };
 export const ALL_FLAGS = ['hi', 'hsms', 'frost', 'pocket', 'pass', 'nav', 'box', 'jig', 'dir', 'closed', 'wrap', 'boy', 'c1', 'c2', 'c3', 'c4', 'cups',
-  'bodil', 'booth', 'ws', 'size', 'engr', 'cam', 'gate', 'time', 'emil'].map((k) => `d13_${k}`);
+  'bodil', 'booth', 'boothmsg', 'ws', 'size', 'engr', 'cam', 'gate', 'time', 'emil'].map((k) => `d13_${k}`);
 
 let A = null, SC = null;
 let talkedOskar = false, cupQuest = false;
@@ -762,8 +762,8 @@ function crowd() {
 
 // ----- the photo booth (optional) -----
 async function booth() {
-  if (f('booth') && !today()) { await ui.say(null, 'Fotoautomaten. "4 BILLEDER · 40 KR." Billedet af dig og ' + D() + ' ligger i din telefon under Billeder.'); return true; }
-  const c = await ui.choose(null, `En fotoautomat med rødt forhæng. "4 BILLEDER · 40 KR." På en krog hænger to nissehuer – en stor og en lille.${f('booth') ? ' (I har allerede taget et billede.)' : ''}`, [`Tag et billede med ${D()} 📸`, 'Ikke nu']);
+  const taken = flag('d13_booth');
+  const c = await ui.choose(null, `En fotoautomat med rødt forhæng. "4 BILLEDER · 40 KR." På en krog hænger to nissehuer – en stor og en lille.${taken ? ' (I har allerede taget et billede.)' : ''}`, [`Tag et billede med ${D()} 📸`, 'Ikke nu']);
   if (c !== 0) return true;
   await new Promise((resolve) => {
     const p = { bg: 'booth', stamp: '13.12.26 19:47', people: [['player', { hat: '#d03a2a', grin: true }]], dog: true, doghat: true };
@@ -778,7 +778,7 @@ async function booth() {
     }, 700);
     m.box.querySelector('.ok').onclick = () => { m.close(); resolve(); };
   });
-  if (!f('booth')) { set('booth'); ui.toast('Billedet er gemt i din telefon under 🖼️ Billeder.', 4000); }
+  if (!taken) { setFlag('d13_booth'); ui.toast('Automaten sender også billedet til din telefon. Det ligger og venter, når du kommer hjem. 📱', 4500); }
   await ui.say(null, `${D()} har stadig nissehuen på. Du får den af igen. Næsten.`);
   return true;
 }

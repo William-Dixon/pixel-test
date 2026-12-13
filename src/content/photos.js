@@ -38,13 +38,14 @@ export const PHOTOS = [
   { id: 'eve', flag: 'ph_eve', after: 23, chat: 'Familien ❤️', when: 'i dag 20:12', bg: 'living', stamp: '23.12.26 19:58', caption: 'Lillejuleaften',
     people: [['nanni', { hat: '#d03a2a' }], ['alberte', { kid: true, hat: '#d03a2a' }], ['ea', { hat: '#d03a2a' }], ['tommy', { hat: '#d03a2a' }], ['pia', { hat: '#d03a2a' }], ['anton', { kid: true, grin: true, hat: '#d03a2a' }]],
     msgs: () => [['Nanni', 'Lillejuleaften! Risalamanden er lavet 🍚'], ['Pia', 'Mandlen er gemt. Jeg siger ikke hvor.'], ['Anton', 'jeg ved godt hvor'], ['Ea', `Vi glæder os sådan til at se dig, ${N()} ❤️ Uanset hvor sent du kommer.`]] },
-  // day 13 (optional): the photo booth in Frederiksberg Centret. Never arrives by phone (after: 99) – it's in the album once taken.
-  { id: 'booth', flag: 'd13_booth', after: 99, chat: 'Fotoautomaten 📸', when: '', bg: 'booth', stamp: '13.12.26 19:47', caption: 'Fotoautomaten · Frederiksberg Centret',
+  // day 13 (optional): the photo booth in Frederiksberg Centret. Arrives as a message the next time she's home after taking it
+  // (`need`: due once that flag is set, instead of once a day is solved). `d13_boothmsg` = delivered.
+  { id: 'booth', flag: 'd13_boothmsg', need: 'd13_booth', after: 13, chat: 'Fotoautomaten 📸', when: 'Frederiksberg Centret', bg: 'booth', stamp: '13.12.26 19:47', caption: 'Fotoautomaten · Frederiksberg Centret',
     people: [['player', { hat: '#d03a2a', grin: true }]], dog: true, doghat: true,
     msgs: () => [['Fotoautomaten', 'Tak for besøget! Her er jeres billede ✨'], ['Fotoautomaten', `${N()} og ${D()} · nissehuer på · smil!`]] },
 ];
 
-export const photoDue = () => PHOTOS.filter((p) => state.solved?.[p.after] && !flag(p.flag));
+export const photoDue = () => PHOTOS.filter((p) => (p.need ? flag(p.need) : state.solved?.[p.after]) && !flag(p.flag));
 export const photosSeen = () => PHOTOS.filter((p) => flag(p.flag));
 
 // ---------- drawing ----------
@@ -165,7 +166,7 @@ export function drawPhoto(p) {
 }
 
 // ---------- the phone ----------
-const REPLIES = { 'Jasmina 💜': '🥹💜', 'Taget 🌃': '😍😍', 'Familien ❤️': '❤️❤️❤️', Anton: 'tak!!! ⛄' };
+const REPLIES = { 'Fotoautomaten 📸': 'Tak for smilet! 📸✨', 'Jasmina 💜': '🥹💜', 'Taget 🌃': '😍😍', 'Familien ❤️': '❤️❤️❤️', Anton: 'tak!!! ⛄' };
 const REPLIER = { 'Jasmina 💜': 'Jasmina', 'Taget 🌃': 'Laura', 'Familien ❤️': 'Ea', Anton: 'Anton' };
 function showChat(p, first) {
   return new Promise((resolve) => {
@@ -202,7 +203,9 @@ export async function showNewPhotos() {
 // the album: every picture she has got so far
 export async function showAlbum() {
   for (;;) {
-    const seen = photosSeen();
+    // newest first (by the date stamp on the picture: "DD.MM.YY HH:MM")
+    const when = (p) => { const [d, t] = p.stamp.split(' '); const [dd, mm, yy] = d.split('.'); return `${yy}${mm}${dd}${t}`; };
+    const seen = photosSeen().slice().sort((a, b) => (when(a) < when(b) ? 1 : -1));
     const pick = await new Promise((resolve) => {
       const m = ui.modal(`<div class="jphone"><div class="jp-head"><b>🖼️ Billeder</b><small>${seen.length} billeder</small></div>
         <div class="jp-album">${seen.map((p) => `<button class="jp-th" data-id="${p.id}">${drawPhoto(p)}<span>${p.caption}</span></button>`).join('')}</div>
