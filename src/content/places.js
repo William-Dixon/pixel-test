@@ -447,7 +447,7 @@ export const PLACES = {
           '#Q,,,,,,,,#,,,,,,,p#',
           '#######EE###########',
         ],
-        spawn: { door: { x: 7, y: 7, dir: 'up' } },
+        spawn: { door: { x: 7, y: 7, dir: 'up' }, kitchen: { x: 14, y: 3, dir: 'up' } },
         doors: [{ x: 7, y: 8, w: 2, h: 1, to: 'outside', at: 'door' }],
         objects: [
           { id: 'shelf14', tiles: [[1, 2], [2, 2]], label: 'Reolen', say: 'En reol med podcastpriser, en gammel mikrofon og et par fotos.' },

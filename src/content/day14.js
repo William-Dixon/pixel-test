@@ -52,7 +52,7 @@ export function hudText() {
   else if (mails() < 3) s = `Læs Sofies mails på laptoppen · vigtige mails ${mails()}/3`;
   else if (!f('oven')) s = 'Find Majas laptop i Sofies køkken';
   else if (!f('conf')) s = 'Tal med Sofie';
-  else s = `Gennemgå Majas laptop på spisebordet · fund ${finds()}/3`;
+  else s = `Gennemgå Majas laptop på sofabordet · fund ${finds()}/3`;
   return `<span class="tag">Dag 14</span> · Indbakken &nbsp;<span class="hud-where">➜ ${s}</span>`;
 }
 export function areaName() { return null; }
@@ -147,7 +147,7 @@ export async function interact(id, ctx) {
     case 'laptop14': return laptop();
     case 'sofa14': return sofa();
     case 'oven14': return oven();
-    case 'dining14': if (f('conf')) { await majaLaptop(ctx.startLevel); return true; } return false;
+    case 'table14': if (f('conf')) { await majaLaptop(ctx.startLevel); return true; } return false;
     default: return false;
   }
 }
@@ -444,10 +444,10 @@ async function confession() {
   await ui.talk([
     [SO, 'Koden er 0303. Datoen for afsnit 1. Det har den altid været.', 'sofie'],
     [SO, 'Og … jeg har kigget. Jeg er ikke stolt af det. Der er en kladde. Til mig. Hun sendte den aldrig.', 'sofie'],
-    [null, 'Du lægger Majas laptop på spisebordet, oven på manuskripterne med hendes røde streger.'],
+    [null, 'Du skubber kaffekopperne til side og lægger Majas laptop på sofabordet.'],
   ]);
   set('conf');
-  ui.toast('Majas laptop ligger på spisebordet i køkkenet.', 4500);
+  ui.toast('Majas laptop ligger på sofabordet i stuen.', 4500);
   return true;
 }
 
