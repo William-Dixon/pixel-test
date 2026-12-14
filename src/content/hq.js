@@ -24,6 +24,10 @@ export const ORDERS = {
   sandby: 'Sandby. Ordren sagde: ikke nord for landevejen. Så det er dér, vi leder.',
   frb: 'Emils bil holder på Frederiksberg, foran hans brors opgang. Find ud af, hvor han kørte hen mandag aften.',
 };
+// a day that goes back to a place it has been before gets its own line (day 14: Sofie's flat, not the party on the roof)
+const ORDERS_DAY = {
+  14: 'Sofie Dam. Vi har en ransagningskendelse på hendes lejlighed, 5. sal på H.C. Andersens Boulevard. Find ud af, hvem "han" er – ham, der skal betale.',
+};
 
 function tonightDay() {
   const d = currentDay(), n = unlockedDays();
@@ -60,7 +64,7 @@ export async function interact(id, { day }) {
     if (t) {
       const loc = DAYS[t].loc;
       await ui.talk([
-        [BOSS, `${N()}. ${ORDERS[loc] || `I aften skal du til ${LOC_NAMES[loc]}.`}`, 'birgitte'],
+        [BOSS, `${N()}. ${ORDERS_DAY[t] || ORDERS[loc] || `I aften skal du til ${LOC_NAMES[loc]}.`}`, 'birgitte'],
         [BOSS, `${ROUTE[loc] || ''} Metroen går fra Polititorvet.`, 'birgitte'],
       ]);
     } else {

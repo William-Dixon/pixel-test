@@ -15,7 +15,7 @@ export const PRESENTS = {
   11: { title: 'Gave #11 · Dagbogen', text: 'Nogle hemmeligheder er skrevet i kode. Din gave er ikke – den venter på dig derhjemme. Spørg din partner. 💝' },
   12: { title: 'Gave #12 · Forhøret', text: 'Ingen kommentarer? Jo, én: din gave venter på dig derhjemme. Spørg din partner. 💝' },
   13: { title: 'Gave #13 · Renset', text: 'I aften blev Emil renset. Nu er det din tur. 🧴 Gaven: makeupfjerner.' },
-  14: { title: 'Gave #14', text: 'Skriv hint til gave 14 her.' },
+  14: { title: 'Gave #14 · Indbakken', text: 'Den rigtige kode var gemt i alt det, der betyder noget for hende. Din gave er ikke gemt i en ovn – den venter på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
   15: { title: 'Gave #15', text: 'Skriv hint til gave 15 her.' },
   16: { title: 'Gave #16', text: 'Skriv hint til gave 16 her.' },
   17: { title: 'Gave #17', text: 'Skriv hint til gave 17 her.' },

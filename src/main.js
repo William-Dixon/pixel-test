@@ -51,10 +51,20 @@ if (PREVIEW && PRESET === 'solved') {
   solveAllBuilt();
 }
 
-// marks every built day solved (finds, talks and clues included)
-function solveAllBuilt() {
+// 'Newest day' test build (one file to test a new chapter): every built day before the newest is solved, the newest is open
+if (PREVIEW && PRESET === 'next' && !state.solved[1]) {
+  if (!state.name) state.name = 'Tester';
+  if (!state.look) state.look = { ...DEFAULT_LOOK };
+  if (!state.dog) state.dog = { ...DEFAULT_DOG };
+  state.flags.prolog = true;
+  solveAllBuilt(Math.max(...BUILT));
+}
+
+// marks every built day solved (finds, talks and clues included) – except `skip`
+function solveAllBuilt(skip = null) {
   delete state.testDay;
   for (const d of [...BUILT].sort((a, b) => a - b)) {
+    if (d === skip) continue;
     const c = CONTENT[d]; if (!c) continue;
     state.solved[d] = true; state.seenIntro[d] = true;
     (c.ALL_FLAGS || []).forEach((k) => { state.flags[k] = true; });

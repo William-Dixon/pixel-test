@@ -33,6 +33,11 @@ const HELMET = { day: 9, key: 'helmet', title: 'Lottes røde cykelhjelm', hold: 
 // day 13: the receipt from Emil's car (two pieces lost to coffee)
 const RECEIPT = { day: 13, key: 'receipt', title: 'Kvitteringen fra Emils bil', hold: true, when: (s) => f(s, 'd13_jig') || solved(s, 13),
   pic: D8('<rect x="27" y="4" width="26" height="42" fill="#f8f4ea"/><rect x="27" y="4" width="13" height="7" fill="#5a3a22"/><path d="M31 15h18M31 20h14M31 26h18M31 31h12" stroke="#8a7a5a"/><rect x="40" y="35" width="13" height="7" fill="#5a3a22"/>') };
+// day 14: from Maja's laptop (found in Sofie's oven)
+const EPISODES = { day: 14, key: 'episodes', title: 'Alle 48 afsnit af "Kolde Spor"', hold: true, when: (s) => f(s, 'd14_j2') || solved(s, 14),
+  pic: D8('<rect x="24" y="4" width="32" height="42" fill="#f8f4ea"/><path d="M28 10h4M34 10h18M28 15h4M34 15h14M28 20h4M34 20h16M28 25h4M34 25h12M28 30h4M34 30h18M28 35h4M34 35h10M28 40h4M34 40h15" stroke="#8a7a5a"/>') };
+const HERNING = { day: 14, key: 'herning', title: 'Majas togbillet til Herning', hold: true, when: (s) => f(s, 'd14_j3') || solved(s, 14),
+  pic: D8('<rect x="10" y="12" width="60" height="26" fill="#f8f4ea"/><rect x="10" y="12" width="60" height="6" fill="#e8742a"/><path d="M15 24h22M15 29h16M15 34h26" stroke="#8a7a5a"/><rect x="52" y="24" width="12" height="10" fill="#22262e"/>') };
 const DIARY = { day: 10, key: 'diary', title: 'Lottes dagbog (i kode)', hold: true, when: (s) => f(s, 'd10_diary') || solved(s, 10),
   pic: D8('<rect x="22" y="8" width="36" height="38" fill="#2c4e8a"/><rect x="22" y="8" width="4" height="38" fill="#1c335c"/><rect x="30" y="16" width="22" height="8" fill="#e9e3d0"/><path d="M32 30h4M38 30h3M44 30h5M32 36h6M41 36h4" stroke="#e9e3d0" stroke-width="2"/>') };
 const WOOL = { day: 9, key: 'wool', title: 'Grå uld fra hegnet', hold: true, when: (s) => f(s, 'd9_wool') || solved(s, 9),
@@ -57,8 +62,11 @@ export const BOARD_PEOPLE = [
       { day: 7, when: (s) => solved(s, 7), text: 'Indbruddet i kælderen: ruden slået ind udefra lørdag nat. Grå uldfibre – uldhandsker, som på trusselsbrevet.' },
       { day: 7, when: (s) => solved(s, 7), text: 'Hendes sidste bånd: "Der findes en kopi. Den ligger, hvor jeg lærte at stille spørgsmål … så stol ikke på –" Klik.' },
       { day: 7, when: (s) => f(s, 'd7_code'), text: 'Efterlod en kodet seddel på væggen: "Hvis du kan læse det her, ved du, hvor jeg gemmer det."' },
+      { day: 14, when: (s) => f(s, 'd14_oven') || solved(s, 14), text: 'Hendes laptop er fundet: Sofie havde gemt den i sin ovn.' },
+      { day: 14, when: (s) => f(s, 'd14_j1') || solved(s, 14), text: 'Kladde til Sofie, søn 29/11, aldrig sendt: "Der har holdt en bil nede på gaden de sidste aftener, med lygterne slukket … Hvis der sker mig noget, ligger backuppen et sikkert sted. Der, hvor jeg lærte at stille spørgsmål."' },
+      { day: 14, when: (s) => f(s, 'd14_j3') || solved(s, 14), text: 'Tog toget til Herning lørdag 14/11 (07:34 → 10:41) og hjem samme aften. Sagde til Sofie, at hun skulle "møde en, der ikke findes".' },
     ],
-    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats', 'Nøgle mærket "K"'), find(2, 'night'), find(2, 'sofa'), TAPE],
+    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats', 'Nøgle mærket "K"'), find(2, 'night'), find(2, 'sofa'), TAPE, EPISODES, HERNING],
   },
   {
     id: 'emil', name: 'Emil Holt', role: 'Kæreste · læge på Rigshospitalet', portrait: 'emil', pos: [16, 20],
@@ -90,6 +98,9 @@ export const BOARD_PEOPLE = [
       { day: 6, when: (s) => solved(s, 6), text: 'Løj om koncerten tirsdag 1/12: hentede frakken kl. 22:48 og tog metroen til Nørrebro St. (23:23) – 10 minutter fra Mågevej.' },
       { day: 6, when: (s) => solved(s, 6), text: 'Har en reservenøgle til Majas lejlighed. Kl. 23:35 gik nogen op ad trappen. Laptoppen er væk. Vil ikke sige mere uden advokat.' },
       { day: 6, when: (s) => f(s, 'd6_ev_vagt'), text: 'Fik et opkald under "Nordlys" og råbte: "Jeg henter den nu." Masede sig ud før ekstranummeret. Hvem ringede?' },
+      { day: 14, when: (s) => f(s, 'd14_m1') || solved(s, 14), text: '"Han" er journalisten Mikkel Friis, Byens Avis: 250.000 kr. for Sandby-historien (18/11) – 500.000 for Majas laptop (tirsdag 1/12 kl. 22:39). Det var ham, der ringede under "Nordlys".' },
+      { day: 14, when: (s) => f(s, 'd14_m2') || solved(s, 14), text: '"◯ S. 14" = lørdag 21/11 kl. 14 på Café Dyrehaven. Sofie ville have Maja til at sælge. Maja sagde nej: "Det er hendes historie."' },
+      { day: 14, when: (s) => solved(s, 14), text: 'Tog Majas laptop tirsdag nat med reservenøglen og gemte den i sin ovn. Har ikke solgt den. Var på taget, da Maja forsvandt: grådig, men ikke den skyldige.' },
     ],
     items: [],
   },

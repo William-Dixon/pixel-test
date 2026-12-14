@@ -573,6 +573,11 @@ const CALLS = {
     () => `Og så er der Emil. Han kørte fra Rigshospitalet kl. 22:18 mandag aften og vil stadig ikke sige hvorhen. Kasper har fundet hans bil, DK 33 019. Den holder på Frederiksberg, foran hans brors opgang ved Frederiksberg Centret.`,
     () => `Find ud af, hvor han kørte hen, ${N()}. Metro til Frederiksberg.`,
   ],
+  14: [
+    () => `Krogh. ${N()}? Sofie Dam har meldt sig syg i fire dage. Hendes advokat siger, at hun "samarbejder fuldt ud". Hun har bare ikke sagt noget.`,
+    () => 'Så jeg har fået en ransagningskendelse på hendes lejlighed. 5. sal på H.C. Andersens Boulevard, lige under taget, hvor festen var.',
+    () => '"Ikke før han har betalt." Jeg vil vide, hvem han er. Og hvor Majas laptop er. Metro til Rådhuspladsen.',
+  ],
   11: [
     () => `Krogh. ${N()}, Kasper har siddet med Lottes dagbog hele natten. Han siger, det er "en slags tegneserie". Han har givet op.`,
     () => 'Lottes mor, Susanne Kjær, bor stadig i Næstved. Det skæve bindingsværkshus ved torvet, med den grønne dør. Hun har ikke rørt Lottes værelse siden 2006.',
