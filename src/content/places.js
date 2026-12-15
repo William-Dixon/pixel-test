@@ -44,7 +44,7 @@ const HOME = {
 
 // ---------- the player's own flat (the prologue) ----------
 const HJEM = {
-  ...HOME, k: 'F_POSTER', b: 'F_BASKET', '.': 'FLOOR', X: 'F_XTREE_T', x: 'F_XTREE_B', _: 'STEPS',
+  ...HOME, L: 'F_DART', k: 'F_POSTER', b: 'F_BASKET', // ✏️ L: the dartboard (was the calendar) – content/homedarts.js '.': 'FLOOR', X: 'F_XTREE_T', x: 'F_XTREE_B', _: 'STEPS',
   '1': 'F_BEDD_TL', '2': 'F_BEDD_TR', '3': 'F_BEDD_BL', '4': 'F_BEDD_BR', // green double bed
   '5': 'F_CLOSET3_L', '6': 'F_CLOSET3_M', '7': 'F_CLOSET3_R',             // 3-wide closet
   e: 'F_COUNTER_ESP', '~': 'F_COUNTER_SINK',                              // espresso machine, kitchen sink
@@ -180,7 +180,7 @@ export const PLACES = {
           { id: 'sofa', tiles: [[14, 6], [16, 6]], label: 'Sofa', say: 'Sofaen. Her har du hørt hvert eneste afsnit af "Kolde Spor". Nogle af dem to gange.' },
           { id: 'chaise', tiles: [[17, 5], [17, 6]], label: 'Chaiselong', say: 'Chaiselongen. Lejlighedens bedste plads – når hunden ikke har taget den.' },
           { id: 'window', tiles: [[0, 2], [0, 3], [0, 5], [0, 6], [19, 4], [19, 5]], label: 'Vindue', say: 'Det er stadig mørkt. Regnen trommer på ruden.' },
-          { id: 'calendar', tiles: [[13, 1]], label: 'Kalender', say: 'I dag, tirsdag d. 1. december, er cirklet ind med rødt: "1. ARBEJDSDAG!!! kl. 08:30".' },
+          { id: 'dartboard', tiles: [[13, 1]], label: 'Dartskive' }, // ✏️ was the calendar; darts for two: content/homedarts.js
           { id: 'chair', tiles: [[11, 2], [11, 4], [10, 3], [12, 3]], label: 'Stol', say: 'En stol ved det runde spisebord.' },
           { id: 'plant', tiles: [[10, 6]], label: 'Plante', say: 'En potteplante. Den overlever mod alle odds.' },
           { id: 'toilet', tiles: [[4, 10]], label: 'Toilet', say: 'Toilettet. Nogen (ikke dig) har igen glemt at slå brættet ned.' },

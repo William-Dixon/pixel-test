@@ -308,7 +308,7 @@ export class WorldScene extends Phaser.Scene {
     if (!this.playing || !this.player) return;
     if (!this._hudT || time - this._hudT > 500) { this._hudT = time; ui.setHud(this.hudText()); }
     const p = this.player, k = this.keys;
-    if (ui.busy) {
+    if (ui.busy || document.querySelector('.modal-back')) { // an open window always pauses the world
       p.setVelocity(0); p.anims.stop(); p.setFrame(['down', 'left', 'right', 'up'].indexOf(p.dir) * 3); this.cool = time + 250;
       // forget key presses made while a dialogue/menu was open (so Esc/T don't reopen it)
       for (const kk of [k.e, k.space, k.enter, k.t, k.esc]) Phaser.Input.Keyboard.JustDown(kk);

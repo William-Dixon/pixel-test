@@ -1710,3 +1710,16 @@ svg.jphoto { display: block; width: 100%; height: auto; border-radius: 12px; ima
 .d15-bk-row.hl { color: #ffd84a; }
 .d15-bk-note { font-family: 'Patrick Hand', cursive; color: #9fc0ff; padding: 2px 0 6px 12px; }
 @media (max-width: 720px) { .d15-quiz { grid-template-columns: 1fr; } .d15-photos { grid-template-columns: 1fr; } .d15-darts { flex-direction: column; align-items: center; } }
+
+/* ---------- darts at home (content/homedarts.js) ---------- */
+.hd-setup { display: grid; gap: 10px; font-size: 21px; max-width: 620px; margin: 0 auto; }
+.hd-setup label { display: flex; gap: 10px; align-items: center; }
+.hd-setup input:not([type]) { font: inherit; font-size: 21px; background: #1b1410; color: #f1ead2; border: 2px solid #6a4426; padding: 4px 8px; flex: 1; }
+.hd-chk { cursor: pointer; }
+.hd-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hd-row .d15-opt { min-width: 80px; text-align: center; }
+.hd-setup .muted { font-size: 18px; margin: 0; }
+.hd-side .d15-dsc { opacity: 0.55; }
+.hd-side .d15-dsc.hd-on { opacity: 1; outline: 2px solid var(--amber); }
+.hd-legs { font-size: 18px; margin: 4px 0; }
+.hd-turn { color: var(--amber); }

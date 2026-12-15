@@ -400,6 +400,7 @@ const TILE_DEFS = [
   ['F_COUNTER', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 0, 0, 16, 15, '#9a7a56'); R(c, 0, 0, 16, 2, '#b08f68'); R(c, 1, 8, 6, 6, '#7d6244'); R(c, 9, 8, 6, 6, '#7d6244'); R(c, 4, 3, 5, 3, '#c9cdd3'); R(c, 11, 3, 2, 3, '#e9e3d0'); }],
   ['F_TABLE', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 0, 13, 16, 2, '#00000044'); R(c, 0, 3, 16, 9, '#8d6542'); R(c, 0, 3, 16, 1, '#a07650'); R(c, 1, 12, 2, 3, '#5a3e2a'); R(c, 13, 12, 2, 3, '#5a3e2a'); }],
   ['F_CHAIR', (c) => { R(c, 0, 0, 16, 16, '#4b5761'); R(c, 4, 2, 8, 4, '#5a3e2a'); R(c, 4, 6, 8, 5, '#7a5536'); R(c, 4, 11, 1, 4, '#3a2a1e'); R(c, 11, 11, 1, 4, '#3a2a1e'); }],
+  ['F_DART', (c) => { R(c, 0, 0, 16, 16, '#8b8f99'); R(c, 0, 0, 16, 2, '#9ea2ad'); R(c, 0, 13, 16, 3, '#5c606a'); R(c, 2, 1, 12, 12, '#3a2418'); R(c, 3, 2, 10, 10, '#16171c'); R(c, 4, 3, 8, 8, '#efe2bd'); R(c, 4, 3, 8, 1, '#c0302a'); R(c, 4, 10, 8, 1, '#2f8a4a'); R(c, 4, 3, 1, 8, '#2f8a4a'); R(c, 11, 3, 1, 8, '#c0302a'); R(c, 6, 5, 4, 4, '#1b1b1b'); R(c, 7, 6, 2, 2, '#2f8a4a'); R(c, 7, 6, 1, 1, '#c0302a'); R(c, 10, 4, 1, 3, '#c0302a'); R(c, 13, 9, 1, 3, '#3f6b8a'); }],
   ['F_CAL', (c) => { R(c, 0, 0, 16, 16, '#8b8f99'); R(c, 0, 0, 16, 2, '#9ea2ad'); R(c, 0, 13, 16, 3, '#5c606a'); R(c, 3, 2, 10, 10, '#f1ead2'); R(c, 3, 2, 10, 3, '#c0453f');
     for (let y = 6; y < 12; y += 2) for (let x = 4; x < 12; x += 2) R(c, x, y, 1, 1, '#8a8a86'); R(c, 9, 9, 2, 2, '#2a5fd1'); }],
   ['F_COATS', (c) => { woodBg(c); R(c, 2, 1, 12, 2, '#3a2a1e'); R(c, 3, 3, 4, 10, '#2c2c33'); R(c, 8, 3, 5, 9, '#8a3340'); R(c, 4, 13, 3, 2, '#1b1d24'); R(c, 9, 13, 3, 2, '#5a3e2a'); }],
@@ -740,7 +741,7 @@ export const SOLID = [
   'IWALL_TOP', 'IWALL', 'IWINDOW', 'BOARD', 'DESK', 'DESK_PC', 'CABINET', 'PLANT', 'COFFEE', 'GLASSWALL', 'ITABLE',
   'PCAR_L', 'PCAR_R', 'RCAR_L', 'RCAR_R', 'BCAR_L', 'BCAR_R', 'GCAR_L', 'GCAR_R', 'TAPE', 'TAPE_S', 'BIN',
   'F_SOFA', 'F_TV', 'F_SHELF', 'F_BED_T', 'F_BED_B', 'F_WARDROBE', 'F_NIGHT', 'F_FRIDGE', 'F_STOVE', 'F_COUNTER',
-  'F_TABLE', 'F_CHAIR', 'F_CAL', 'F_COATS', 'F_DESK', 'F_PLANT', 'F_DRESSER',
+  'F_TABLE', 'F_CHAIR', 'F_CAL', 'F_DART', 'F_COATS', 'F_DESK', 'F_PLANT', 'F_DRESSER',
   'PV_L', 'PV_R', 'METRO', 'PARAPET', 'PARAPET_V', 'SKYLINE', 'SKYLINE_T', 'TOWER_T', 'TOWER_B',
   'BAR_L', 'BAR_R', 'DJ_L', 'DJ_R', 'HEATER', 'BISTRO', 'BISTRO_CAKE', 'RCHAIR', 'PLANTER', 'SHOUSE', 'SHOUSE_BANNER',
   'BRIDGE', 'PILLAR', 'STOG', 'KIOSK_L', 'KIOSK_R', 'BUSSTOP', 'MONWALL',

@@ -17,6 +17,7 @@ import { TS } from '../art.js';
 import { sfx } from '../audio.js';
 import { weather } from '../weather.js';
 import { takeTreat, giveTreat, today } from '../dog.js';
+import { homeDarts } from './homedarts.js';
 
 const N = () => state.name || 'kriminalassistent';
 const D = () => state.dog?.name || 'hunden';
@@ -486,6 +487,10 @@ export async function interact(id, { scene }) {
 
 async function interactMorning(id, scene) {
   switch (id) {
+    case 'dartboard':
+      await ui.say(null, 'Dartskiven, som William hængte op i weekenden. Den kan vente. I dag er det første arbejdsdag.');
+      return true;
+
     case 'phone':
       if (answered) { await ui.say(null, 'Opkaldet er slut. Polititorvet. Om en halv time.'); return true; }
       if (!ringing) { await ui.say(null, 'Din telefon. 9 % strøm og ingen nye beskeder.'); return true; }
@@ -760,6 +765,7 @@ async function interactHome(id, scene) {
     return true;
   }
   if (id === 'xtree') { await ui.say(null, treeText()); return true; }
+  if (id === 'dartboard') { await homeDarts(); return true; } // ✏️ darts for two (content/homedarts.js)
   if (id === 'fridge') { await takeTreat(scene); return true; } // a treat for the dog (dog.js)
   if (id === 'basket' && scene.dogParked && scene.registry.get('treat')) { await giveTreat(scene); return true; } // wakes it up
   if (id === 'phone') { await phoneHome(scene); return true; } // call Krogh with the day's code – or the friends

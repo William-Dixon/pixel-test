@@ -52,6 +52,14 @@ export const ALL_FLAGS = ['ksms', 'hi', 'in', 'lis', 'bj', 'team', 'quiz', 'phon
   'cleared', 'rask', 'crutch', 'tarp', 'else'].map((k) => `d15_${k}`);
 
 let A = null, SC = null;
+// run fn once the screen is free (no dialog, no modal) – retries every 400 ms while this scene is still active
+function whenFree(scene, delay, fn) {
+  scene.time.delayedCall(delay, function tryIt() {
+    if (SC !== scene) return;
+    if (ui.busy) { scene.time.delayedCall(400, tryIt); return; }
+    fn();
+  });
+}
 const proofs = () => ['proof', 'darts', 'sheet'].filter(f).length;
 
 // ---------- the line at the top ----------
@@ -87,8 +95,7 @@ export function onEnter(area, scene) {
       scene.add.text(28 * T + 8, 4 * T + 10, 'Skovbrynet →', { fontFamily: 'VT323', fontSize: '7px', color: '#e9eef6', backgroundColor: '#2a2f3a', padding: { x: 1, y: 0 } }).setOrigin(0.5).setResolution(4).setDepth(6);
       const tb = scene.npc('torben15');
       if (tb && !today()) { tb.body.enable = false; tb.setVisible(false); tb.it.off = true; } // only there on the evening of day 15
-      if (today() && !f('ksms')) scene.time.delayedCall(1800, async () => {
-        if (SC !== scene || ui.busy) return;
+      if (today() && !f('ksms')) whenFree(scene, 1800, async () => {
         set('ksms');
         await ui.talk([
           [null, '📱 En sms fra Kasper:'],
@@ -112,8 +119,7 @@ export function onEnter(area, scene) {
     const tv = scene.addGlow(19.5 * T + 8, T + 8, 0.6, 0.3, 0x9fc0ff);
     scene.tweens.add({ targets: tv, alpha: 0.15, yoyo: true, repeat: -1, duration: 1500 });
     for (const id of ['rival1', 'rival2', 'rival3', 'rival4', 'kaj', 'inge']) if (Math.random() < 0.5) scene.npcWander(id, 1);
-    if (today() && !f('in')) scene.time.delayedCall(800, async () => {
-      if (SC !== scene || ui.busy) return;
+    if (today() && !f('in')) whenFree(scene, 800, async () => {
       set('in');
       await ui.talk([
         [null, 'Varmen slår imod dig. Det lugter af fadøl, gran og frikadeller. Fra jukeboksen synger nogen om en hvid jul.'],
@@ -132,8 +138,7 @@ export function onEnter(area, scene) {
       t.refresh();
     }
     scene.add.image(14 * T + 10, 3 * T + 9, 'd15_crutch').setDepth(6);
-    if (today() && f('cleared') && !f('rask')) scene.time.delayedCall(900, async () => {
-      if (SC !== scene || ui.busy) return;
+    if (today() && f('cleared') && !f('rask')) whenFree(scene, 900, async () => {
       set('rask');
       await ui.talk([
         [null, 'Skovbrynet. Villaer med hække, snemænd og en enkelt oppustelig nisse, der er faldet om.'],
