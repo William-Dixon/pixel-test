@@ -44,7 +44,8 @@ const HOME = {
 
 // ---------- the player's own flat (the prologue) ----------
 const HJEM = {
-  ...HOME, L: 'F_DART', k: 'F_POSTER', b: 'F_BASKET', // ✏️ L: the dartboard (was the calendar) – content/homedarts.js '.': 'FLOOR', X: 'F_XTREE_T', x: 'F_XTREE_B', _: 'STEPS',
+  // ✏️ L: the dartboard on the living-room wall (was the calendar) – content/homedarts.js
+  ...HOME, L: 'F_DART', k: 'F_POSTER', b: 'F_BASKET', '.': 'FLOOR', X: 'F_XTREE_T', x: 'F_XTREE_B', _: 'STEPS',
   '1': 'F_BEDD_TL', '2': 'F_BEDD_TR', '3': 'F_BEDD_BL', '4': 'F_BEDD_BR', // green double bed
   '5': 'F_CLOSET3_L', '6': 'F_CLOSET3_M', '7': 'F_CLOSET3_R',             // 3-wide closet
   e: 'F_COUNTER_ESP', '~': 'F_COUNTER_SINK',                              // espresso machine, kitchen sink

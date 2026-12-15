@@ -125,7 +125,17 @@ export function drawPhoto(p) {
     r(cx - 7, ty, 14, 4, pp.hair); r(cx - 6, ty + 4, 4, 2, pp.hair); r(cx + 2, ty + 4, 4, 1, pp.hair);
     if (!pp.long) { r(cx - 7, ty + 2, 1, 5, pp.hair); r(cx + 6, ty + 2, 1, 5, pp.hair); }
     if (o.hat) { r(cx - 7, ty - 3, 14, 5, o.hat); r(cx - 7, ty + 1, 14, 2, '#f1ead2'); r(cx - 1, ty - 5, 2, 2, '#f1ead2'); }
-    if (pp.glasses) {
+    if (pp.specs) { // Anton's round glasses: green outer sides, blue inner sides, red-pink on top (corners left off = round)
+      const g = pp.specs;
+      r(cx - 4, ty + 7, 2, 2, '#22252b'); r(cx + 2, ty + 7, 2, 2, '#22252b');
+      for (const [ex, outer] of [[cx - 5, -1], [cx + 1, 1]]) {
+        const L = outer < 0 ? g.side : g.mid, Rr = outer < 0 ? g.mid : g.side; // left lens: green left, blue right; right lens: blue left, green right
+        r(ex + 1, ty + 5, 3, 1, g.top);           // top
+        r(ex, ty + 6, 1, 3, L); r(ex + 4, ty + 6, 1, 3, Rr); // sides
+        r(ex + 1, ty + 9, 1, 1, L); r(ex + 3, ty + 9, 1, 1, Rr); r(ex + 2, ty + 9, 1, 1, outer < 0 ? g.side : g.mid); // bottom
+      }
+      r(cx - 1, ty + 7, 2, 1, g.mid); // bridge
+    } else if (pp.glasses) {
       r(cx - 4, ty + 7, 1, 2, '#22252b'); r(cx + 2, ty + 7, 1, 2, '#22252b');
       const f = '#2a2a35';
       for (const ex of [cx - 5, cx + 1]) { r(ex, ty + 6, 4, 1, f); r(ex, ty + 9, 4, 1, f); r(ex, ty + 6, 1, 4, f); r(ex + 3, ty + 6, 1, 4, f); }

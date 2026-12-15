@@ -787,15 +787,21 @@ function drawPerson(c, ox, dir, step, p) {
     P(4, 3, 1, 3, p.hair); P(11, 3, 1, 3, p.hair);
     if (p.long) { P(4, 4, 1, 5, p.hair); P(11, 4, 1, 5, p.hair); }
     P(6, 5, 1, 1, '#1b1d24'); P(9, 5, 1, 1, '#1b1d24');
-    if (p.glasses) { P(5, 5, 2, 1, '#cfd3da'); P(9, 5, 2, 1, '#cfd3da'); }
+    if (p.specs) { // coloured round glasses (Anton): outer sides, inner sides by the nose, top
+      const g = p.specs;
+      P(4, 5, 1, 1, g.side); P(11, 5, 1, 1, g.side); P(7, 5, 1, 1, g.mid); P(8, 5, 1, 1, g.mid);
+      P(5, 4, 2, 1, g.top); P(9, 4, 2, 1, g.top); P(5, 5, 1, 1, '#d6e8f5'); P(10, 5, 1, 1, '#d6e8f5');
+    } else if (p.glasses) { P(5, 5, 2, 1, '#cfd3da'); P(9, 5, 2, 1, '#cfd3da'); }
   } else if (dir === 'up') {
     P(4, 1, 8, 6, p.hair); if (p.long) P(4, 6, 8, 3, p.hair);
   } else if (dir === 'left') {
     P(7, 1, 5, 6, p.hair); if (p.long) P(9, 6, 3, 3, p.hair);
     P(5, 5, 1, 1, '#1b1d24');
+    if (p.specs) { P(4, 5, 1, 1, p.specs.mid); P(6, 5, 1, 1, p.specs.side); P(5, 4, 1, 1, p.specs.top); }
   } else {
     P(4, 1, 5, 6, p.hair); if (p.long) P(4, 6, 3, 3, p.hair);
     P(10, 5, 1, 1, '#1b1d24');
+    if (p.specs) { P(11, 5, 1, 1, p.specs.mid); P(9, 5, 1, 1, p.specs.side); P(10, 4, 1, 1, p.specs.top); }
   }
 }
 
@@ -844,9 +850,10 @@ export const PEOPLE = {
   lydmand: { skin: '#e3b48f', hair: '#6b4a2e', top: '#2c2c33', topDark: '#1b1d24', bottom: '#3a4f7a', glasses: true },
   pitvagt: { skin: '#c99872', hair: '#3a2a1e', top: '#f2d13a', topDark: '#c9a82e', bottom: '#16171c' },
   // ✏️ day 6, the group in the foyer (colours are guesses – change hair/clothes to match the real people)
-  anton: { skin: '#f6d2b4', hair: '#c9a070', top: '#3f8a4a', topDark: '#326e3b', bottom: '#3a4f7a', accent: '#4fa3ff' },
+  // ✏️ Anton's round glasses: green on the outer sides, blue on the inner sides (by the nose), red-pink on top
+  anton: { skin: '#f6d2b4', hair: '#c9a070', top: '#3f8a4a', topDark: '#326e3b', bottom: '#3a4f7a', accent: '#4fa3ff', specs: { side: '#3fbf5a', mid: '#3f7bd8', top: '#e85a8a' } },
   alberte: { skin: '#f6d2b4', hair: '#e0c070', top: '#e78ab0', topDark: '#c96f94', bottom: '#2a2a35', long: true },
-  tommy: { skin: '#e9c09b', hair: '#6b4a2e', top: '#2b3d5c', topDark: '#22314a', bottom: '#2a2a35' },
+  tommy: { skin: '#e9c09b', hair: '#6b4a2e', top: '#2b3d5c', topDark: '#22314a', bottom: '#2a2a35', specs: { side: '#8a5a32', mid: '#7a4a28', top: '#5a3420' } }, // ✏️ brownish glasses
   ea: { skin: '#f0c6a0', hair: '#8a5a32', top: '#c99a3a', topDark: '#a87e2e', bottom: '#2a2a35', long: true },
   nanni: { skin: '#f6d2b4', hair: '#6b4a2e', top: '#5f8a63', topDark: '#4a6e4d', bottom: '#3a4f7a' }, // short brown hair
   pia: { skin: '#f0c6a0', hair: '#e0c070', top: '#8a3340', topDark: '#6d2832', bottom: '#2a2a35', long: true, accent: '#e9ecef', glasses: true },
