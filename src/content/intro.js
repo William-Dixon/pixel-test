@@ -578,6 +578,11 @@ const CALLS = {
     () => 'Så jeg har fået en ransagningskendelse på hendes lejlighed. 5. sal på H.C. Andersens Boulevard, lige under taget, hvor festen var.',
     () => '"Ikke før han har betalt." Jeg vil vide, hvem han er. Og hvor Majas laptop er. Metro til Rådhuspladsen.',
   ],
+  15: [
+    () => `Krogh. ${N()}? Torben Kjær ringede i morges. Han vil endelig sige, hvor han var mandag aften. Men kun til dig.`,
+    () => 'Han sidder på bænken ved torvet i Næstved. Den med messingpladen til Lotte. Ifølge betjenten derude har han siddet der siden klokken syv.',
+    () => 'Tjek det, han siger. Jeg vil ikke have et alibi. Jeg vil have et bevis. Toget går fra Hovedbanegården.',
+  ],
   11: [
     () => `Krogh. ${N()}, Kasper har siddet med Lottes dagbog hele natten. Han siger, det er "en slags tegneserie". Han har givet op.`,
     () => 'Lottes mor, Susanne Kjær, bor stadig i Næstved. Det skæve bindingsværkshus ved torvet, med den grønne dør. Hun har ikke rørt Lottes værelse siden 2006.',

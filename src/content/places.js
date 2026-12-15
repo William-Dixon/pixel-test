@@ -93,6 +93,14 @@ const KAELDER = {
 
 // ---------- Næstved (day 8) ----------
 const NAESTVED = { ...OUT, A: 'TIMBER', a: 'TIMBER_W', e: 'TIMBER_D', f: 'TIMBER_O', O: 'SCLOCK' };
+// day 15: Bodega Kronen, the yard behind it, and Poul Rask's street (Skovbrynet)
+const BODEGA = {
+  '#': 'IWALL_TOP', W: 'BO_WALL', w: 'BO_WIN', S: 'BO_SHELF', M: 'BO_MIRROR', O: 'BO_DART', o: 'BO_CHALK', Q: 'BO_TV', q: 'BO_TVR',
+  '.': 'BO_FLOOR', h: 'BO_CHAIR', t: 'BO_TABLE', u: 'BO_TABLE2', b: 'BO_BAR', B: 'BO_TAPS', A: 'BO_WREATH', P: 'BO_PODIUM',
+  J: 'BO_JUKE', X: 'BO_XTREE', E: 'BO_EXIT', D: 'BO_EXIT',
+};
+const GAARD = { ...OUT, m: 'PAPERBIN', k: 'CRATES', M: 'BIN' };
+const SKOV = { ...OUT, C: 'CPORT', p: 'CPOST', c: 'CPAD', T: 'TARP_L', U: 'TARP_R', x: 'MAILBOX', d: 'DOOR_brick', N: 'WIND_brick' };
 // day 11: Susanne Kjær's house (Lotte's mother) – the living room and Lotte's room upstairs
 const KJAER = { ...HJEM, c: 'CARPET', '_': 'STEPS' };
 // day 12: the observation room and the interrogation room upstairs at Næstved Politistation
@@ -799,7 +807,7 @@ export const PLACES = {
           'rrrrrrrrRRRRRRRRRRRRrrrrrrrrrr',
           'bnbObnbnRRRRRRRRRRRRrrrrrrrrrr',
           'bnbnbnbnSLSLSPQSLSLSAaAaAaAaAa',
-          'bnbDbnbnSLSLS[]SLSLSAaAfAaAeAa',
+          'bnbDbnDnSLSLS[]SLSLSAaAfAaAeAa',
           ',,,,,,,,..i..__..i..,,,,,,,,,,',
           ',,j,,,,,............,,,,j,,,,,',
           '..............................',
@@ -813,11 +821,14 @@ export const PLACES = {
           ',,,,,j,,,,,,,,,,,j,,,,,,,,,j,,',
           'gttgttgttgttgttgttgttgttgttgtt',
         ],
-        spawn: { start: { x: 3, y: 5, dir: 'down' }, door: { x: 14, y: 5, dir: 'down' }, kjaer: { x: 23, y: 4, dir: 'down' } },
+        spawn: { start: { x: 3, y: 5, dir: 'down' }, door: { x: 14, y: 5, dir: 'down' }, kjaer: { x: 23, y: 4, dir: 'down' }, bodega: { x: 6, y: 4, dir: 'down' }, east: { x: 27, y: 6, dir: 'left' } },
         doors: [
           { x: 13, y: 3, w: 2, h: 1, to: 'inside', at: 'door', day: 8, locked: 'Næstved Politistation. På døren hænger et skilt: "Arkivet: ring på." Du har ikke noget at gøre her endnu.' },
           { x: 3, y: 3, w: 1, h: 1, place: 't_naestved', area: 'platform', at: 'stairs' }, // back to the trains
           { x: 23, y: 3, w: 1, h: 1, to: 'stue', at: 'door', day: 11, locked: 'Et skævt bindingsværkshus. På dørskiltet står der "S. &amp; T. Kjær". Ingen lukker op.' }, // day 11: Susanne's house
+          // day 15: Bodega Kronen (the old brick house left of the station) and the road east to Skovbrynet (Poul Rask's house)
+          { x: 6, y: 3, w: 1, h: 1, to: 'bodega', at: 'door', day: 15, locked: 'Bodega Kronen. Gardinerne er trukket for, og et skilt i døren siger: "Lukket i dag – quiz i morgen!"' },
+          { x: 29, y: 5, w: 1, h: 3, to: 'skov', at: 'west', day: 15, locked: 'Vejen mod øst fører ud til villakvarteret Skovbrynet. Du har ikke noget at gøre derude.' },
         ],
         marker: { x: 14, y: 2 },
         glows: ['i', 'j'],
@@ -829,6 +840,7 @@ export const PLACES = {
           { id: 'timber', char: 'e', label: 'Gammelt hus', say: 'Et bindingsværkshus, så skævt, at døren må være tilpasset i hånden. Der lugter af æbleskiver.' },
           { id: 'xmastree', char: 'J', label: 'Juletræ', say: 'Et af torvets juletræer. Alle kuglerne hænger på den ene side. Nogen gav op halvvejs.' },
           { id: 'bench', char: 'h', label: 'Bænk', say: 'En bænk med en lille messingplade: "Til Lotte. Vi venter stadig. 2006."' },
+          { id: 'bodegadoor', tiles: [[5, 3], [7, 3]], label: 'Bodega Kronen', say: 'Bodega Kronen. Et gammelt murstenshus med blyindfattede ruder og en messinglampe over døren. Indenfor kan du høre nogen grine.' },
         ],
       },
       inside: {
@@ -936,6 +948,104 @@ export const PLACES = {
           { id: 'f_pc', char: 'P', label: 'Computer', say: 'Vagtens computer. På skærmen: "Torben Kjær, 58. Anholdt 12/12 kl. 07:40. Sigtet: ingenting endnu."' },
           { id: 'f_coffee', char: 'M', label: 'Kaffemaskine', say: 'Kaffemaskinen har et skilt: "VIRKER (NÆSTEN)".' },
           { id: 'f_table', char: 't', label: 'Bordet', say: 'Et gråt bord med en mikrofon og et glas vand.' },
+        ],
+      },
+      // ✏️ day 15: Bodega Kronen. The quiz, the darts, the bar. The day script is content/day15.js.
+      bodega: {
+        name: 'Bodega Kronen · Næstved',
+        legend: BODEGA,
+        music: 'bodega',
+        rows: [
+          '######################',
+          '#WwWWwWMSSSSSSSMOoWQq#',
+          '#J...W.........W...PP#',
+          '#....bbbBbbAbBbb.....#',
+          '#....................#',
+          '#.htth...htth...hth..#',
+          'D....................#',
+          '#....................#',
+          '#.huth...htth...htth.#',
+          '#....................#',
+          '#X..................J#',
+          '#....................#',
+          '##########EE##########',
+        ],
+        spawn: { door: { x: 10, y: 11, dir: 'up' }, back: { x: 1, y: 6, dir: 'right' } },
+        doors: [
+          { x: 10, y: 12, w: 2, h: 1, to: 'outside', at: 'bodega' },
+          { x: 0, y: 6, w: 1, h: 1, to: 'gaard', at: 'door' },
+        ],
+        objects: [
+          { id: 'b_win', char: 'w', label: 'Vindue', say: 'Blyindfattede ruder. Udenfor falder sneen stille over torvet.' },
+          { id: 'b_shelf', char: 'S', label: 'Flaskereol', say: 'Snaps i alle farver. En flaske har et håndskrevet mærke: "Lis\' julesnaps – IKKE til salg."' },
+          { id: 'b_mirror', char: 'M', label: 'Spejl', say: 'Et gammelt spejl med guldramme bag baren. Hele lokalet kan ses i det.' },
+          { id: 'b_dart', char: 'O', label: 'Dartskive' },
+          { id: 'b_chalk', char: 'o', label: 'Kridttavle' },
+          { id: 'b_tv', char: 'Q', label: 'Quizskærm' },
+          { id: 'b_tv', char: 'q', label: 'Quizskærm' },
+          { id: 'b_podium', char: 'P', label: 'Quizpult' },
+          { id: 'b_bar', char: 'b', label: 'Baren' },
+          { id: 'b_bar', char: 'B', label: 'Fadølshaner' },
+          { id: 'b_wreath', char: 'A', label: 'Adventskrans' },
+          { id: 'b_juke', char: 'J', label: 'Jukebox' },
+          { id: 'b_table', char: 't', label: 'Bord', say: 'Et bord med ølringe, en blyant og en stak tomme svarark.' },
+          { id: 'b_table', char: 'u', label: 'Bord', say: 'Et bord med en skål peanuts og et quizsvarark, hvor nogen har skrevet "Ingen anelse" under alle svar.' },
+          { id: 'b_tree', char: 'X', label: 'Juletræ', say: 'Et lille juletræ med glaskugler og en stjerne lavet af ølkapsler.' },
+        ],
+      },
+      // day 15: the yard behind the bodega (the paper bins)
+      gaard: {
+        name: 'Gården bag Bodega Kronen',
+        outdoor: true,
+        legend: GAARD,
+        rows: [
+          'RRRRRRRRRRRRRR',
+          'bnbnbDbnbnbnbn',
+          '..............',
+          'mm....j.....mm',
+          '.....kk.......',
+          'm............M',
+          'tttttttttttttt',
+        ],
+        spawn: { door: { x: 5, y: 2, dir: 'down' } },
+        doors: [{ x: 5, y: 1, w: 1, h: 1, to: 'bodega', at: 'back' }],
+        glows: ['j'],
+        objects: [
+          { id: 'g_bin', char: 'm', label: 'Papircontainer' },
+          { id: 'g_crates', char: 'k', label: 'Ølkasser', say: 'Tomme ølkasser, stablet til et tårn. Øverst sidder en snemand på størrelse med en kaffekop.' },
+          { id: 'g_trash', char: 'M', label: 'Skraldespand', say: 'Restaffald. Det lugter af fiskefrikadeller. Det er ikke her.' },
+        ],
+      },
+      // day 15: Skovbrynet, the quiet villa road east of the square: Poul Rask's house and carport
+      skov: {
+        name: 'Skovbrynet · Næstved',
+        outdoor: true,
+        legend: SKOV,
+        rows: [
+          'tttttttttttttttttttttttt',
+          'tgrrrrrgggggrrrrrrgggggt',
+          'tgrrrrrgggggrrrrrrCCCCgt',
+          'tgbndnbgggggbNbdNbpTUpgt',
+          'tgHH,HHgggggHx,,HHcccc,t',
+          ',,j,,,,,,,,,,,,,,,,,,j,t',
+          '~~~~~~~~~~~~~~~~~~~~~~~~',
+          '------------------------',
+          '~~~~~~~~~~~~~~~~~~~~~~~~',
+          ',,,,,,,,,,,,,,,,,,,,,,,,',
+          'tgggtgggtgggtgggtgggtggg',
+        ],
+        spawn: { west: { x: 1, y: 5, dir: 'right' } },
+        doors: [{ x: 0, y: 5, w: 1, h: 5, to: 'outside', at: 'east' }],
+        glows: ['j'],
+        objects: [
+          { id: 's_door', tiles: [[15, 3]], label: 'Hoveddør', say: 'En brun hoveddør med et messingskilt: "P. RASK".' },
+          { id: 's_mail', char: 'x', label: 'Postkasse' },
+          { id: 's_tarp', char: 'T', label: 'Presenning' },
+          { id: 's_tarp', char: 'U', label: 'Presenning' },
+          { id: 's_crutch', tiles: [[14, 3]], label: 'Ved døren' },
+          { id: 's_nabodoor', tiles: [[4, 3]], label: 'Nabohuset', say: 'Nabohuset. Der er tændt lys i køkkenet og en adventsstjerne i vinduet.' },
+          { id: 's_cport', char: 'C', label: 'Carport', say: 'En carport med bølgeblikstag. Der ligger sne på det hele, undtagen lige over bilen.' },
+          { id: 's_cport', char: 'p', label: 'Carport' },
         ],
       },
       // day 11: Lotte's room, untouched since 2006

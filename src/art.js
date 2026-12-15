@@ -683,7 +683,39 @@ const TILE_DEFS = [
   ['FACADE', (c) => { R(c, 0, 0, 16, 16, '#2a2f3a'); R(c, 1, 1, 14, 14, '#ffe0a0'); R(c, 1, 1, 14, 5, '#fff0c8'); R(c, 7, 1, 2, 14, '#2a2f3a'); R(c, 1, 8, 14, 1, '#2a2f3a'); R(c, 3, 10, 3, 5, '#c0453f88'); R(c, 10, 11, 3, 4, '#3f6b8a88'); }],
   ['FACADE_TOP', (c) => { R(c, 0, 0, 16, 16, '#3a3f4c'); R(c, 0, 0, 16, 2, '#4a505e'); R(c, 0, 14, 16, 2, '#2a2f3a'); for (let x = 1; x < 16; x += 3) R(c, x, 12, 1, 1, ['#ff6f6f', '#ffd84a', '#7ad17a', '#6fb6ff'][x % 4]); }],
   ['YARDGATE', (c) => { R(c, 0, 0, 16, 16, '#3a3f4c'); for (let y = 1; y < 16; y += 3) R(c, 0, y, 16, 2, '#6a6e78'); R(c, 0, 0, 16, 1, '#8b8f99'); R(c, 3, 6, 10, 4, '#f2d13a'); R(c, 4, 7, 8, 2, '#22252b'); }],
+  // ---------- day 15: Bodega Kronen in Næstved, the yard behind it, and Poul Rask's street ----------
+  ['BO_WALL', (c) => boWall(c)],
+  ['BO_WIN', (c) => { boWall(c); R(c, 2, 1, 12, 9, '#3a2418'); R(c, 3, 2, 10, 7, '#1d2a44'); R(c, 3, 2, 10, 2, '#2b3d5c'); R(c, 7, 2, 2, 7, '#3a2418'); R(c, 3, 5, 10, 1, '#3a2418'); R(c, 4, 7, 2, 1, '#e9eef6'); R(c, 10, 3, 1, 1, '#e9eef6'); R(c, 2, 9, 12, 1, '#c0302a'); }],
+  ['BO_SHELF', (c) => { boWall(c); R(c, 0, 1, 16, 11, '#3a2418'); R(c, 0, 5, 16, 1, '#6a4426'); R(c, 0, 11, 16, 1, '#6a4426'); for (let x = 1; x < 16; x += 3) { R(c, x, 2, 2, 3, ['#3f8f5a', '#c0453f', '#e9e3d0', '#c99a3a', '#5fa3c9'][(x / 3) | 0]); R(c, x + (x % 2), 7, 2, 4, ['#7a4a2a', '#3f6b45', '#d9c27a', '#8a3340', '#e9e3d0'][(x / 3) | 0]); R(c, x, 2, 1, 1, '#ffffff66'); } }],
+  ['BO_MIRROR', (c) => { boWall(c); R(c, 1, 1, 14, 11, '#c9a25a'); R(c, 2, 2, 12, 9, '#7d93a8'); R(c, 3, 3, 4, 3, '#a9bdd0'); R(c, 9, 7, 3, 2, '#5f7388'); }],
+  ['BO_DART', (c) => { boWall(c); R(c, 3, 1, 10, 10, '#16171c'); R(c, 4, 2, 8, 8, '#e9d9a8'); R(c, 4, 2, 8, 1, '#c0302a'); R(c, 4, 9, 8, 1, '#3f8f5a'); R(c, 4, 2, 1, 8, '#3f8f5a'); R(c, 11, 2, 1, 8, '#c0302a'); R(c, 6, 4, 4, 4, '#16171c'); R(c, 7, 5, 2, 2, '#3f8f5a'); R(c, 7, 5, 1, 1, '#c0302a'); }],
+  ['BO_CHALK', (c) => { boWall(c); R(c, 1, 1, 14, 11, '#6a4426'); R(c, 2, 2, 12, 9, '#1f2a24'); R(c, 3, 3, 3, 1, '#e9eef6'); R(c, 8, 3, 4, 1, '#e9eef6'); R(c, 3, 6, 2, 1, '#e9eef6aa'); R(c, 9, 6, 2, 1, '#e9eef6aa'); R(c, 3, 8, 5, 1, '#e9eef688'); }],
+  ['BO_TV', (c) => { boWall(c); R(c, 0, 1, 16, 10, '#111216'); R(c, 1, 2, 14, 8, '#1d3a6a'); R(c, 2, 3, 8, 2, '#ffd84a'); R(c, 2, 6, 11, 1, '#e9eef6'); R(c, 2, 8, 7, 1, '#e9eef6'); }],
+  ['BO_TVR', (c) => { boWall(c); R(c, 0, 1, 16, 10, '#111216'); R(c, 0, 2, 15, 8, '#1d3a6a'); R(c, 3, 3, 9, 4, '#f2c76b'); R(c, 5, 4, 5, 2, '#c0302a'); R(c, 1, 8, 12, 1, '#e9eef6'); }],
+  ['BO_FLOOR', (c) => boFloor(c)],
+  ['BO_CHAIR', (c) => { boFloor(c); R(c, 4, 3, 8, 3, '#5a3a22'); R(c, 4, 6, 8, 5, '#7a5536'); R(c, 4, 11, 1, 3, '#3a2418'); R(c, 11, 11, 1, 3, '#3a2418'); }],
+  ['BO_TABLE', (c) => { boFloor(c); R(c, 3, 13, 10, 2, '#00000055'); R(c, 1, 3, 14, 9, '#5a3a22'); R(c, 2, 2, 12, 9, '#7a5536'); R(c, 2, 2, 12, 1, '#8d6542'); R(c, 4, 4, 3, 4, '#f2c76b'); R(c, 4, 4, 3, 1, '#ffffff'); R(c, 9, 6, 4, 3, '#f1ead2'); R(c, 10, 7, 2, 1, '#22293f'); R(c, 7, 11, 2, 4, '#3a2418'); }],
+  ['BO_TABLE2', (c) => { boFloor(c); R(c, 3, 13, 10, 2, '#00000055'); R(c, 1, 3, 14, 9, '#5a3a22'); R(c, 2, 2, 12, 9, '#7a5536'); R(c, 2, 2, 12, 1, '#8d6542'); R(c, 3, 5, 2, 3, '#c99a3a'); R(c, 7, 4, 3, 4, '#f2c76b'); R(c, 7, 4, 3, 1, '#ffffff'); R(c, 11, 4, 2, 2, '#c0302a'); R(c, 7, 11, 2, 4, '#3a2418'); }],
+  ['BO_BAR', (c) => boBar(c)],
+  ['BO_TAPS', (c) => { boBar(c); R(c, 3, 0, 2, 6, '#c9cdd3'); R(c, 3, 0, 2, 2, '#c0302a'); R(c, 7, 0, 2, 6, '#c9cdd3'); R(c, 7, 0, 2, 2, '#3f8f5a'); R(c, 11, 0, 2, 6, '#c9cdd3'); R(c, 11, 0, 2, 2, '#f2c76b'); }],
+  ['BO_WREATH', (c) => { boBar(c); R(c, 2, 3, 12, 5, '#1d4a35'); R(c, 3, 2, 10, 1, '#2b6249'); R(c, 4, 4, 8, 2, '#16352a'); R(c, 4, 6, 2, 1, '#c0302a'); R(c, 10, 3, 2, 1, '#c0302a'); for (const x of [3, 6, 9, 12]) R(c, x, x === 3 ? 0 : -1 + 2, 1, x === 3 ? 4 : 2, '#f1ead2'); R(c, 3, 0, 1, 1, '#ffd84a'); }],
+  ['BO_PODIUM', (c) => { boFloor(c); R(c, 0, 2, 16, 12, '#3a2418'); R(c, 0, 2, 16, 2, '#6a4426'); R(c, 2, 4, 7, 5, '#c9cdd3'); R(c, 3, 5, 5, 3, '#5fa3c9'); R(c, 11, 3, 2, 5, '#22252b'); R(c, 11, 2, 2, 2, '#8b8f99'); R(c, 3, 10, 10, 2, '#c0302a'); }],
+  ['BO_JUKE', (c) => { boFloor(c); R(c, 2, 1, 12, 14, '#7a2f3a'); R(c, 3, 2, 10, 5, '#f2c76b'); R(c, 4, 3, 8, 3, '#ffe7a0'); R(c, 3, 8, 10, 4, '#2c2c33'); for (let x = 4; x < 12; x += 2) R(c, x, 9, 1, 2, ['#5fa3c9', '#c0453f', '#7ad17a', '#ffd84a'][(x / 2) % 4]); R(c, 2, 14, 12, 1, '#3a2418'); }],
+  ['BO_XTREE', (c) => { boFloor(c); R(c, 6, 13, 4, 3, '#8a3340'); R(c, 7, 11, 2, 2, '#3b2a1e'); R(c, 7, 1, 2, 2, '#16352a'); R(c, 6, 3, 4, 2, '#16352a'); R(c, 5, 5, 6, 2, '#1d4a35'); R(c, 4, 7, 8, 2, '#1d4a35'); R(c, 3, 9, 10, 2, '#16352a'); R(c, 7, 0, 2, 1, '#ffd84a'); R(c, 6, 4, 1, 1, '#f2c76b'); R(c, 9, 6, 1, 1, '#c0453f'); R(c, 5, 8, 1, 1, '#5fa3c9'); R(c, 10, 9, 1, 1, '#f2c76b'); }],
+  ['BO_EXIT', (c) => { boFloor(c); R(c, 1, 3, 14, 10, '#3b3030'); R(c, 2, 4, 12, 8, '#5a3a3a'); }],
+  ['CRATES', (c) => { cobble(c); R(c, 2, 4, 12, 10, '#3a5a8a'); R(c, 2, 4, 12, 2, '#5a7aaa'); for (let x = 3; x < 14; x += 3) R(c, x, 7, 2, 2, '#c9a25a'); R(c, 2, 10, 12, 1, '#2c4466'); R(c, 2, 13, 12, 2, '#00000055'); }],
+  ['PAPERBIN', (c) => { cobble(c); R(c, 3, 13, 10, 2, '#00000055'); R(c, 2, 3, 12, 11, '#2b4a7a'); R(c, 1, 2, 14, 3, '#3a5f96'); R(c, 4, 7, 8, 3, '#e9e3d0'); R(c, 5, 8, 6, 1, '#2b4a7a'); }],
+  ['CPORT', (c) => { R(c, 0, 0, 16, 16, '#5d626d'); for (let x = 0; x < 16; x += 4) R(c, x, 0, 1, 16, '#4b4f59'); R(c, 0, 14, 16, 2, '#3a3f4a'); }],
+  ['CPOST', (c) => { R(c, 0, 0, 16, 16, '#7d8088'); speckle(c, ['#878a92', '#71747c'], 10, 121); R(c, 6, 0, 4, 15, '#3a3f4a'); R(c, 6, 0, 1, 15, '#5d626d'); }],
+  ['CPAD', (c) => { R(c, 0, 0, 16, 16, '#7d8088'); speckle(c, ['#878a92', '#71747c', '#dfe7f2'], 14, 122); R(c, 0, 15, 16, 1, '#6a6e78'); }],
+  ['TARP_L', (c) => { R(c, 0, 0, 16, 16, '#7d8088'); R(c, 1, 3, 15, 12, '#3a5a3a'); R(c, 2, 2, 14, 2, '#4a6a48'); R(c, 4, 6, 6, 1, '#2c442c'); R(c, 2, 11, 10, 1, '#2c442c'); R(c, 1, 13, 4, 3, '#1b1d24'); R(c, 2, 14, 2, 1, '#5d626d'); R(c, 6, 4, 1, 1, '#dfe7f2'); R(c, 12, 8, 1, 1, '#dfe7f2'); }],
+  ['TARP_R', (c) => { R(c, 0, 0, 16, 16, '#7d8088'); R(c, 0, 3, 15, 12, '#3a5a3a'); R(c, 0, 2, 14, 2, '#4a6a48'); R(c, 6, 7, 6, 1, '#2c442c'); R(c, 3, 11, 9, 1, '#2c442c'); R(c, 10, 13, 4, 3, '#1b1d24'); R(c, 12, 14, 2, 1, '#5d626d'); R(c, 3, 5, 1, 1, '#dfe7f2'); }],
+  ['MAILBOX', (c) => { R(c, 0, 0, 16, 16, '#1d3a2d'); speckle(c, ['#244636', '#dfe7f2'], 12, 123); R(c, 7, 8, 2, 7, '#3a3f4a'); R(c, 3, 3, 10, 6, '#c0302a'); R(c, 3, 3, 10, 1, '#e0605a'); R(c, 5, 5, 6, 1, '#3a2418'); R(c, 3, 2, 10, 1, '#eef3fa'); }],
 ];
+// day 15: Bodega Kronen
+function boWall(c) { R(c, 0, 0, 16, 16, '#24402f'); for (let x = 2; x < 16; x += 4) R(c, x, 0, 1, 12, '#1d3426'); R(c, 0, 12, 16, 4, '#5a3a22'); R(c, 0, 12, 16, 1, '#8d6542'); R(c, 0, 15, 16, 1, '#3a2418'); }
+function boFloor(c) { R(c, 0, 0, 16, 16, '#4f3424'); for (let y = 0; y < 16; y += 4) R(c, 0, y, 16, 1, '#432b1e'); R(c, 4, 0, 1, 4, '#432b1e'); R(c, 11, 4, 1, 4, '#432b1e'); R(c, 2, 8, 1, 4, '#432b1e'); R(c, 9, 12, 1, 4, '#432b1e'); speckle(c, ['#5a3c2a'], 6, 120); }
+function boBar(c) { R(c, 0, 0, 16, 16, '#4f3424'); R(c, 0, 4, 16, 10, '#6a4426'); R(c, 0, 4, 16, 2, '#9a7046'); R(c, 0, 6, 16, 1, '#3a2418'); for (let x = 1; x < 16; x += 5) R(c, x, 8, 3, 5, '#5a3a22'); R(c, 0, 14, 16, 2, '#00000055'); }
 // day 13: Frederiksberg Centret
 function mfloorC(c) { R(c, 0, 0, 16, 16, '#cfc6b2'); R(c, 0, 0, 8, 8, '#d9d1be'); R(c, 8, 8, 8, 8, '#d9d1be'); R(c, 0, 0, 16, 1, '#c2b9a4'); R(c, 0, 0, 1, 16, '#c2b9a4'); R(c, 4, 4, 1, 1, '#ece6d6'); }
 function shopWin(c, goods) { R(c, 0, 0, 16, 16, '#3a3f4c'); R(c, 1, 1, 14, 15, '#fff0c8'); R(c, 1, 1, 14, 2, '#ffe0a0'); goods((x, y, w, h, col) => R(c, x, y, w, h, col)); R(c, 1, 14, 14, 2, '#2a2f3a'); }
@@ -720,6 +752,7 @@ export const SOLID = [
   'STREE', 'SHEDGE', 'FENCE', 'SROOF', 'BARN', 'BARN_W', 'SLAMP', 'BTOP', 'BWALL', 'BWALL_W', 'STALL', 'BBARS', 'PIT', 'LOFTEDGE', 'SWALL', 'SWALL_W', 'TUNW',
   'MBLOCK', 'WBLOCK', 'MWALL', 'SHOP_BOOK', 'SHOP_CLOTH', 'SHOP_TOY', 'SHOP_GOLD', 'SHOP_GOLDDOOR', 'SHOP_DOOR', 'CAFE_WALL', 'CAFE_COUNTER', 'FACADE', 'FACADE_TOP', 'YARDGATE',
   'TIMBER', 'TIMBER_W', 'TIMBER_D', 'SCLOCK', 'KARTOTEK', 'ARKLAMP', 'ARKREOL', 'ARKREOL_T',
+  'BO_WALL', 'BO_WIN', 'BO_SHELF', 'BO_MIRROR', 'BO_DART', 'BO_CHALK', 'BO_TV', 'BO_TVR', 'BO_TABLE', 'BO_TABLE2', 'BO_BAR', 'BO_TAPS', 'BO_WREATH', 'BO_PODIUM', 'BO_JUKE', 'BO_XTREE', 'CRATES', 'PAPERBIN', 'CPORT', 'CPOST', 'TARP_L', 'TARP_R', 'MAILBOX',
   'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_STABLE_L', 'F_STABLE_R', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
   ...TRANSIT_SOLID,
 ].map((n) => TILE[n]);
@@ -852,6 +885,14 @@ export const PEOPLE = {
   shop3: { skin: '#c68a5c', hair: '#141010', top: '#2b3d5c', topDark: '#22314a', bottom: '#16171c', accent: '#e9e3d0' },
   shop4: { skin: '#f0d0b4', hair: '#b8b8c0', top: '#6a4a8a', topDark: '#553a70', bottom: '#2a2a35', glasses: true, long: true },
   shop5: { skin: '#d9a07a', hair: '#6b4325', top: '#c0453f', topDark: '#9a332f', bottom: '#2a2a35' },
+  // day 15: Bodega Kronen in Næstved. ✏️ Lis behind the bar, Bjarne the quizmaster (Christmas jumper), Dennis at the dartboard,
+  // Kaj and Inge (the quiz team "De Tre Vise Mænd" – there are only two of them tonight), and Else, Rask's neighbour
+  lis: { skin: '#f0c6a0', hair: '#d9a441', top: '#2c2c33', topDark: '#1b1d24', bottom: '#2a2a35', long: true, accent: '#c0302a' },
+  bjarne: { skin: '#e9b896', hair: '#d9d4c4', top: '#a8323a', topDark: '#8a2830', bottom: '#2c3e5c', glasses: true, accent: '#e9e3d0' },
+  dennis: { skin: '#e3b48f', hair: '#3a2a1e', top: '#3f6b8a', topDark: '#30536c', bottom: '#2a2a35', accent: '#f2c76b' },
+  kaj: { skin: '#e9c09b', hair: '#c9c9cf', top: '#5a4632', topDark: '#463624', bottom: '#3a3a48' },
+  inge: { skin: '#f0d0b4', hair: '#b8b8c0', top: '#3f8a4a', topDark: '#30703a', bottom: '#3a3a48', long: true, glasses: true },
+  else: { skin: '#f0d0b4', hair: '#e8e8ec', top: '#6a4a8a', topDark: '#553a70', bottom: '#3a3a48', long: true },
 };
 
 const DIRS = ['down', 'left', 'right', 'up'];

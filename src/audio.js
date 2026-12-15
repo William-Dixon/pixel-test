@@ -203,6 +203,15 @@ const TRACKS = {
     bpm: 92, chords: [C(43, [55, 59, 62, 67]), C(40, [55, 59, 64, 67]), C(36, [55, 60, 64, 67]), C(38, [54, 57, 62, 66])],
     pad: 0.5, bass: 'r...f...', arp: '0.2.1.3.', arpInst: 'pluck', arpVel: 0.55, rim: '....x...', sparkle: 0.15,
   },
+  // ✏️ day 15: Bodega Kronen – a cosy, slightly wobbly old bodega waltz on keys and pluck (3/4 feel in 8 steps)
+  bodega: {
+    bpm: 98, chords: [C(43, [55, 59, 62, 67]), C(38, [54, 57, 62, 66]), C(43, [55, 59, 62, 67]), C(48, [55, 60, 64, 67]), C(43, [55, 59, 62, 67]), C(45, [57, 60, 64, 69]), C(38, [54, 57, 60, 66]), C(43, [55, 59, 62, 67])],
+    pad: 0.35, bass: 'r..f..f.', arp: '.12.12..', arpInst: 'pluck', arpVel: 0.45, rim: '...x..x.', sparkle: 0.1,
+    melInst: 'keys', melVel: 0.55, melody: [
+      [[0, 74, 3], [3, 71, 3], [6, 74, 2]], [[0, 72, 3], [3, 69, 3], [6, 66, 2]], [[0, 67, 3], [3, 71, 3], [6, 74, 2]], [[0, 76, 6]],
+      [[0, 74, 3], [3, 79, 3], [6, 78, 2]], [[0, 76, 3], [3, 72, 3], [6, 69, 2]], [[0, 72, 3], [3, 74, 3], [6, 66, 2]], [[0, 67, 6]],
+    ],
+  },
   metro: {
     bpm: 66, chords: [C(45, [57, 64, 69]), C(45, [57, 64, 72]), C(43, [55, 62, 67]), C(41, [57, 60, 65])],
     pad: 1.2, bass: 'r...r...', arp: '0.1.2.1.', arpInst: 'pluck', arpVel: 0.4, kick: 'x.......',
@@ -351,6 +360,9 @@ const SFX = {
     const g2 = gainTo(lp(500, sfxBus)); g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.04, t + 1.3); g2.gain.exponentialRampToValueAtTime(0.0001, t + 3);
     const o = osc('sawtooth', 70, t, t + 3.2, g2); o.frequency.linearRampToValueAtTime(110, t + 1.5); o.frequency.linearRampToValueAtTime(60, t + 3);
   },
+  // day 15: a dart flies (whoosh) and hits the board (thunk)
+  whoosh(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(800, t); f.frequency.exponentialRampToValueAtTime(3000, t + 0.16); f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.12, 0.03, 0.12); noise(t, 0.18, g); },
+  thunk(t) { const g = gainTo(lp(900, sfxBus)); env(g, t, 0.4, 0.002, 0.08); noise(t, 0.08, g); const g2 = gainTo(sfxBus); env(g2, t, 0.3, 0.002, 0.1); osc('triangle', 180, t, t + 0.12, g2); },
   // a level is solved
   solved(t) { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].forEach((c, i) => c.forEach((m) => INST.keys(m, t + i * 0.16, 0.4, sfxBus, 0.9))); },
 };
@@ -401,6 +413,7 @@ const VOICES = {
   egon: { f: 175, w: 'triangle' },
   bodil: { f: 480, w: 'triangle' }, jonas: { f: 210, w: 'square' }, pernille: { f: 540, w: 'triangle' }, barista: { f: 260, w: 'triangle' },
   natvagt: { f: 190, w: 'square' }, oskar: { f: 700, w: 'sine' }, mette: { f: 460, w: 'triangle' },
+  lis: { f: 430, w: 'triangle' }, bjarne: { f: 160, w: 'sawtooth' }, dennis: { f: 230, w: 'square' }, kaj: { f: 165, w: 'triangle' }, inge: { f: 510, w: 'triangle' }, else: { f: 560, w: 'sine' },
 };
 const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];
 function voiceFor(who) {

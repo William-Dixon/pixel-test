@@ -27,6 +27,7 @@ export const ORDERS = {
 // a day that goes back to a place it has been before gets its own line (day 14: Sofie's flat, not the party on the roof)
 const ORDERS_DAY = {
   14: 'Sofie Dam. Vi har en ransagningskendelse på hendes lejlighed, 5. sal på H.C. Andersens Boulevard. Find ud af, hvem "han" er – ham, der skal betale.',
+  15: 'Torben Kjær vil endelig fortælle, hvor han var mandag aften – men kun til dig. Han venter ved bænken på torvet i Næstved. Tjek hans alibi. Hvert minut af det.',
 };
 
 function tonightDay() {
