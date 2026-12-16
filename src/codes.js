@@ -22,6 +22,7 @@ export const CODES = {
   13: '01sxp7lnd1xi',
   14: '01yd4tbxfwm8', // set 14 Dec (Pizza)
   15: '005w9f1ao7yr', // set 15 Dec
+  16: '00y9zds1khi2', // set 16 Dec
 };
 
 export const normalize = (s) => String(s || '').toLowerCase().normalize('NFC').replace(/[^a-z0-9æøå]/g, '');

@@ -1723,3 +1723,46 @@ svg.jphoto { display: block; width: 100%; height: auto; border-radius: 12px; ima
 .hd-side .d15-dsc.hd-on { opacity: 1; outline: 2px solid var(--amber); }
 .hd-legs { font-size: 18px; margin: 4px 0; }
 .hd-turn { color: var(--amber); }
+
+/* ---------- day 16 · Koden (Maja's cipher) ---------- */
+.modal.d16-modal { width: min(860px, 97vw); max-height: 97vh; overflow: auto; }
+.d16-note, .d16-slots { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; justify-content: center; background: #f6f2e6; color: var(--paper-ink); padding: 10px; margin: 8px 0; box-shadow: 3px 3px 0 #0006; }
+.d16-pair, .d16-slot { display: inline-flex; flex-direction: column; align-items: center; min-width: 40px; font-family: inherit; }
+.d16-pair small, .d16-slot small { font-size: 16px; color: #5a4a2e; }
+.d16-pair b, .d16-slot b { font-size: 26px; line-height: 1; min-width: 28px; text-align: center; border-bottom: 2px solid #8a7a5a; color: #1c2f7a; }
+.d16-slot { background: none; border: 2px solid transparent; padding: 2px 3px; cursor: pointer; color: inherit; }
+.d16-slot.cur { border-color: var(--amber); background: #f7df6855; }
+.d16-slot.bad b { color: #c22a22; border-bottom-color: #c22a22; }
+.d16-slot.ok b { color: #2a7a3a; border-bottom-color: #2a7a3a; }
+.d16-num { cursor: default; opacity: 0.6; }
+.d16-num small { font-size: 18px; }
+.d16-slash { font-size: 26px; color: #8a7a5a; padding: 0 2px 6px; }
+.d16-strip { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; min-height: 42px; background: #1b2030; border: 1px solid #3a4258; padding: 6px 8px; margin: 6px 0; }
+.d16-strip-h { color: var(--muted); font-size: 18px; margin-right: 8px; }
+.d16-l { font-family: inherit; font-size: 22px; width: 28px; height: 32px; background: #f6f2e6; color: var(--paper-ink); border: 0; border-bottom: 3px solid #8a7a5a; cursor: pointer; }
+.d16-l:hover, .d16-l:focus { background: #f7df68; outline: none; }
+.d16-gap { display: inline-block; width: 14px; }
+.d16-p { font-size: 22px; color: #c9cdd3; }
+.d16-list { columns: 3; column-gap: 14px; list-style: none; margin: 6px 0; padding: 8px; font-size: 17px; line-height: 1.2; background: var(--paper); color: var(--paper-ink); }
+.d16-list li { cursor: pointer; padding: 1px 3px; break-inside: avoid; }
+.d16-list li span { display: inline-block; min-width: 24px; color: #8a7a5a; }
+.d16-list li:hover { background: #f7df6866; }
+.d16-list li.open { background: #f7df68; }
+.d16-list li.want span { color: #c22a22; font-weight: bold; }
+@media (max-width: 640px) { .d16-list { columns: 2; font-size: 15px; } .d16-pair b, .d16-slot b { font-size: 20px; min-width: 20px; } .d16-slot, .d16-pair { min-width: 30px; } }
+.d16-slip { background: #f7f1de; color: var(--paper-ink); padding: 12px 16px; transform: rotate(-1.5deg); box-shadow: 3px 3px 0 #0006; margin: 6px auto 12px; max-width: 420px; font-family: 'Patrick Hand', cursive; }
+.d16-slip-h { font-size: 22px; color: #5a4a2e; }
+.d16-slip-row { display: flex; gap: 14px; align-items: baseline; font-size: 26px; color: #1c2f7a; }
+.d16-slip-row i { color: #2a7a3a; font-style: normal; }
+.d16-slip-n { font-size: 18px; color: #5a4a2e; }
+.d16-slip-n.red { color: #c22a22; font-size: 22px; transform: rotate(-2deg); }
+.d16-slip-x { font-size: 17px; color: #8a7a5a; text-decoration: line-through; }
+.d16-card { background: #f6f2e6; color: var(--paper-ink); max-width: 420px; margin: 4px auto 10px; box-shadow: 3px 3px 0 #0006; }
+.d16-ku { background: #901a1e; color: #fff; padding: 4px 10px; font-size: 18px; letter-spacing: 1px; }
+.d16-card-b { display: flex; gap: 12px; padding: 8px 10px; font-size: 18px; line-height: 1.2; }
+.d16-face { width: 54px; height: 66px; flex: none; background: linear-gradient(#6b4a2e 0 28%, #e3b48f 28% 70%, #c75a5a 70%); border: 2px solid #8a7a5a; }
+.d16-skema { background: var(--paper); color: var(--paper-ink); padding: 8px 12px; font-size: 18px; max-width: 520px; margin: 0 auto 10px; }
+.d16-skema > div:not(.d16-skema-h):not(.d16-skema-n):not(.d16-skema-p) { display: grid; grid-template-columns: 48px 1fr 90px; border-bottom: 1px dashed #b8a780; }
+.d16-skema-h { font-size: 22px; color: #5a4a2e; }
+.d16-skema-n { font-size: 15px; color: #8a7a5a; margin-top: 4px; }
+.d16-skema-p { font-family: 'Patrick Hand', cursive; color: #1c2f7a; font-size: 19px; margin-top: 6px; transform: rotate(-1deg); }

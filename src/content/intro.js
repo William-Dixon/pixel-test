@@ -588,6 +588,11 @@ const CALLS = {
     () => 'Han sidder på bænken ved torvet i Næstved. Den med messingpladen til Lotte. Ifølge betjenten derude har han siddet der siden klokken syv.',
     () => 'Tjek det, han siger. Jeg vil ikke have et alibi. Jeg vil have et bevis. Toget går fra Hovedbanegården.',
   ],
+  16: [
+    () => `Krogh. ${N()}? Torben er renset, og Rask er ikke hjemme. Så vi går tilbage til det eneste, Maja selv efterlod os: sedlen i kælderen.`,
+    () => 'Tolv par tal. Kasper har kigget på den i en uge og sagt "volapyk" fire gange. Men nu har vi listen over alle hendes afsnit fra laptoppen. Den ligger på din tavle.',
+    () => `Kælderen er på din egen gade. Jørn, viceværten, har nøglen. Tag ${D()} med. Og knæk den kode.`,
+  ],
   11: [
     () => `Krogh. ${N()}, Kasper har siddet med Lottes dagbog hele natten. Han siger, det er "en slags tegneserie". Han har givet op.`,
     () => 'Lottes mor, Susanne Kjær, bor stadig i Næstved. Det skæve bindingsværkshus ved torvet, med den grønne dør. Hun har ikke rørt Lottes værelse siden 2006.',
@@ -600,7 +605,7 @@ async function phoneHome(scene) {
   const n = unlockedDays(), d = currentDay();
   let info = null;
   if (d > 24) info = 'Din telefon. Sagen er opklaret. Krogh har sendt en enkelt sms: "Tak." Det er det længste, hun nogensinde har skrevet.';
-  else if (d <= n) info = `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. ${d === 7 ? 'Det er lige udenfor: Lærkevej 9.' : 'Tag på Rigspolitiet – metroen går fra Nørrebro St.'}`;
+  else if (d <= n) info = `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. ${d === 7 || d === 16 ? 'Det er lige udenfor: Lærkevej 9.' : 'Tag på Rigspolitiet – metroen går fra Nørrebro St.'}`;
   else if (!BUILT.has(d) || !hasCode(d)) info = `Din telefon. Ingen nye opkald. Kapitel ${d} er ikke klar endnu.`;
   if (!friendsUnlocked()) { // before day 3: only Krogh in the phone
     if (info) { await ui.say(null, info); return; }
@@ -654,10 +659,10 @@ async function kroghCall(scene, d) {
   const lines = CALLS[d] ? CALLS[d].map((f) => f())
     : [`Krogh. ... ${N()}? Godt, du ringer.`, ORDERS[loc] || `Næste kapitel: ${DAYS[d].title}. ${DAYS[d].sub}.`];
   await ui.talk(lines.map((t) => [BOSS, t, 'birgitte']));
-  const next = d === 7; // day 7 is on her own street: no need to go to Rigspolitiet first
+  const next = d === 7 || d === 16; // days 7 and 16 are on her own street: no need to go to Rigspolitiet first
   const c = await ui.choose(BOSS, next ? 'Du behøver ikke komme forbi Rigspolitiet. Bare gå ud ad døren.' : 'Kom forbi Rigspolitiet først, så får du detaljerne.', [next ? 'Jeg går derover nu.' : 'Jeg er på vej.', 'Lige om lidt.'], 'birgitte');
   if (c === 0) {
-    await ui.say(BOSS, next ? 'Godt. Hassan holder på gaden. Og tag en lommelygte med.' : 'Godt. Jeg venter.', 'birgitte');
+    await ui.say(BOSS, next ? (d === 16 ? 'Godt. Jørn venter ved kældertrappen.' : 'Godt. Hassan holder på gaden. Og tag en lommelygte med.') : 'Godt. Jeg venter.', 'birgitte');
     sfx('hangup');
     scene.leaving = true; scene.playing = false; ui.showPrompt(null); scene.player.setVelocity(0);
     sfx('door');
