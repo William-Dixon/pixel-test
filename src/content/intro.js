@@ -610,7 +610,7 @@ async function phoneHome(scene) {
   const n = unlockedDays(), d = currentDay();
   let info = null;
   if (d > 24) info = 'Din telefon. Sagen er opklaret. Krogh har sendt en enkelt sms: "Tak." Det er det længste, hun nogensinde har skrevet.';
-  else if (d <= n) info = `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. ${d === 7 || d === 16 ? 'Det er lige udenfor: Lærkevej 9.' : 'Tag på Rigspolitiet – metroen går fra Nørrebro St.'}`;
+  else if (d <= n) info = `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. ${d === 7 || d === 16 ? 'Det er lige udenfor: Lærkevej 9.' : d === 17 ? 'Søndre Campus – metroen fra Nørrebro St. til Islands Brygge. Ikke forbi stationen.' : 'Tag på Rigspolitiet – metroen går fra Nørrebro St.'}`;
   else if (!BUILT.has(d) || !hasCode(d)) info = `Din telefon. Ingen nye opkald. Kapitel ${d} er ikke klar endnu.`;
   if (!friendsUnlocked()) { // before day 3: only Krogh in the phone
     if (info) { await ui.say(null, info); return; }
