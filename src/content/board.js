@@ -38,6 +38,13 @@ const EPISODES = { day: 14, key: 'episodes', title: 'Alle 48 afsnit af "Kolde Sp
   pic: D8('<rect x="24" y="4" width="32" height="42" fill="#f8f4ea"/><path d="M28 10h4M34 10h18M28 15h4M34 15h14M28 20h4M34 20h16M28 25h4M34 25h12M28 30h4M34 30h18M28 35h4M34 35h10M28 40h4M34 40h15" stroke="#8a7a5a"/>') };
 const HERNING = { day: 14, key: 'herning', title: 'Majas togbillet til Herning', hold: true, when: (s) => f(s, 'd14_j3') || solved(s, 14),
   pic: D8('<rect x="10" y="12" width="60" height="26" fill="#f8f4ea"/><rect x="10" y="12" width="60" height="6" fill="#e8742a"/><path d="M15 24h22M15 29h16M15 34h26" stroke="#8a7a5a"/><rect x="52" y="24" width="12" height="10" fill="#22262e"/>') };
+// day 16: from Maja's study box ("KU") · day 17: from the study library
+const KUCARD = { day: 16, key: 'kucard', title: 'Majas studiekort (KU)', hold: true, when: (s) => f(s, 'd16_box') || solved(s, 16),
+  pic: D8('<rect x="14" y="10" width="52" height="32" fill="#f6f2e6"/><rect x="14" y="10" width="52" height="7" fill="#901a1e"/><rect x="18" y="21" width="12" height="15" fill="#c75a5a"/><rect x="18" y="21" width="12" height="5" fill="#2a1a14"/><path d="M35 24h24M35 29h18M35 34h22" stroke="#8a7a5a" stroke-width="2"/>') };
+const VANTE = { day: 17, key: 'vante', title: 'Majas grønne vante', hold: true, when: (s) => f(s, 'd17_vante') || solved(s, 17),
+  pic: D8('<rect x="26" y="14" width="24" height="26" fill="#4f7a4a"/><rect x="18" y="20" width="10" height="12" fill="#4f7a4a"/><rect x="26" y="36" width="24" height="6" fill="#d9d4c4"/><path d="M30 20h16M30 26h16M30 32h16" stroke="#3d6239" stroke-width="2"/><rect x="40" y="16" width="5" height="5" fill="#e9e3d0"/>') };
+const USB = { day: 17, key: 'usb', title: 'USB-stik "L" fra lånelommen', hold: true, when: (s) => f(s, 'd17_usb') || solved(s, 17),
+  pic: D8('<rect x="18" y="19" width="34" height="12" fill="#16171c"/><rect x="52" y="21" width="12" height="8" fill="#c9cdd3"/><rect x="55" y="23" width="2" height="2" fill="#5c6066"/><rect x="59" y="23" width="2" height="2" fill="#5c6066"/><rect x="26" y="20" width="10" height="10" fill="#e9e3d0"/><path d="M29 22v6h5" stroke="#1c2f7a" stroke-width="2" fill="none"/>') };
 const DIARY = { day: 10, key: 'diary', title: 'Lottes dagbog (i kode)', hold: true, when: (s) => f(s, 'd10_diary') || solved(s, 10),
   pic: D8('<rect x="22" y="8" width="36" height="38" fill="#2c4e8a"/><rect x="22" y="8" width="4" height="38" fill="#1c335c"/><rect x="30" y="16" width="22" height="8" fill="#e9e3d0"/><path d="M32 30h4M38 30h3M44 30h5M32 36h6M41 36h4" stroke="#e9e3d0" stroke-width="2"/>') };
 const WOOL = { day: 9, key: 'wool', title: 'Grå uld fra hegnet', hold: true, when: (s) => f(s, 'd9_wool') || solved(s, 9),
@@ -68,8 +75,11 @@ export const BOARD_PEOPLE = [
       { day: 16, when: (s) => f(s, 'd16_slip') || solved(s, 16), text: 'Hendes egen kode: første tal er afsnittet af "Kolde Spor", andet tal er bogstavet i titlen (mellemrum tæller ikke).' },
       { day: 16, when: (s) => f(s, 'd16_decode') || solved(s, 16), text: 'Sedlen i kælderen siger: <b>SØNDRE CAMPUS / 22·0·11 / 7</b>.' },
       { day: 16, when: (s) => f(s, 'd16_read') || solved(s, 16), text: 'Hun læste på Københavns Universitet, Søndre Campus ("Kildekritik og interviewteknik"). 22.0.11 = studiebiblioteket i bygning 22, stuen. Hendes faste plads var bag reol 7. Dér ligger kopien.' },
+      { day: 17, when: (s) => f(s, 'd17_maja') || solved(s, 17), text: 'Onsdag 25/11, tyve minutter før lukketid, afleverede hun en bog, hun havde lånt i 2017 – og satte den selv på plads: "Jeg ved præcis, hvor den hører til." (bibliotekaren Niels Ploug)' },
+      { day: 17, when: (s) => f(s, 'd17_pc') || solved(s, 17), text: 'Bogen: "Ét spørgsmål mere – interviewets håndværk", 07.4 Bro. Lånt 8/2 2017, afleveret 25/11 2026 kl. 19:52.' },
+      { day: 17, when: (s) => f(s, 'd17_usb') || solved(s, 17), text: 'Bogen lå bag reolen ved vinduet, hvor reol 7 stod før ombygningen. I lånelommen: et USB-stik mærket "L" – seks krypterede lydfiler, "interview_L_del1–6". Kun Kasper må åbne det.' },
     ],
-    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats', 'Nøgle mærket "K"'), find(2, 'night'), find(2, 'sofa'), TAPE, EPISODES, HERNING],
+    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats', 'Nøgle mærket "K"'), find(2, 'night'), find(2, 'sofa'), TAPE, EPISODES, HERNING, KUCARD, VANTE, USB],
   },
   {
     id: 'emil', name: 'Emil Holt', role: 'Kæreste · læge på Rigshospitalet', portrait: 'emil', pos: [16, 20],
@@ -179,6 +189,7 @@ export const BOARD_PEOPLE = [
       { day: 15, when: (s) => f(s, 'd15_tarp') || solved(s, 15), text: 'I hans carport står en gammel stationcar under en presenning, kørt for nylig. I lygtelyset ser lakken grå ud. Eller blå.' },
       { day: 15, when: (s) => f(s, 'd15_crutch'), text: 'Et par albuestokke står lænet op ad muren ved hans hoveddør.' },
       { day: 16, when: (s) => f(s, 'd16_end') || solved(s, 16), text: 'Krogh har bedt om en kendelse til hans carport. Dommeren har ikke svaret endnu.' },
+      { day: 17, when: (s) => f(s, 'd17_end') || solved(s, 17), text: 'Dommeren svarer på kendelsen til carporten i morgen.' },
     ],
     items: [],
   },

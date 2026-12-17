@@ -131,13 +131,22 @@ export class WorldScene extends Phaser.Scene {
       const [sx, sy] = { down: [0, -1], up: [0, -1], left: [-3, -1], right: [3, -1] }[d.dir] || [0, -1];
       this.scarf.setPosition(Math.round(d.x + sx), Math.round(d.y + sy)).setDepth(d.depth + 0.00004).setVisible(d.visible).setFlipX(d.dir === 'left');
     }
-    if (!state.flags.d9_hat) return;
+    // day 17: Signe's studenterhue (worn instead of the straw hat from day 9)
+    const stud = !!state.flags.d17_hue;
+    if (!state.flags.d9_hat && !stud) return;
     if (!this.textures.exists('strawhat')) {
       const t = this.textures.createCanvas('strawhat', 10, 5), g = t.getContext();
       for (const [x, y, w, h, c] of [[2, 0, 6, 3, '#e0bf62'], [2, 2, 6, 1, '#c0302a'], [0, 3, 10, 1, '#f0d584'], [1, 4, 8, 1, '#b3923f']]) { g.fillStyle = c; g.fillRect(x, y, w, h); }
       t.refresh();
     }
-    if (!this.hat?.scene) this.hat = this.add.image(0, 0, 'strawhat');
+    if (!this.textures.exists('studhue')) {
+      const t = this.textures.createCanvas('studhue', 10, 5), g = t.getContext();
+      for (const [x, y, w, h, c] of [[2, 0, 6, 2, '#f4f1ea'], [1, 1, 8, 1, '#ffffff'], [2, 2, 6, 1, '#a8202a'], [4, 1, 2, 1, '#e0b83f'], [2, 3, 7, 1, '#16171c'], [3, 4, 5, 1, '#2c2c33']]) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+      t.refresh();
+    }
+    const hatKey = stud ? 'studhue' : 'strawhat';
+    if (!this.hat?.scene) this.hat = this.add.image(0, 0, hatKey);
+    else if (this.hat.texture.key !== hatKey) this.hat.setTexture(hatKey);
     const [hx, hy] = { down: [0, -6], up: [0, -6], left: [-4, -6], right: [4, -6] }[d.dir] || [0, -6];
     this.hat.setPosition(Math.round(d.x + hx), Math.round(d.y + hy)).setDepth(d.depth + 0.00005).setVisible(d.visible);
   }

@@ -212,6 +212,12 @@ const TRACKS = {
       [[0, 74, 3], [3, 79, 3], [6, 78, 2]], [[0, 76, 3], [3, 72, 3], [6, 69, 2]], [[0, 72, 3], [3, 74, 3], [6, 66, 2]], [[0, 67, 6]],
     ],
   },
+  // ✏️ day 17: the study library at night – hushed keys over a slow clock-like pluck
+  library: {
+    bpm: 62, chords: [C(41, [57, 60, 64, 69]), C(43, [55, 59, 62, 67]), C(45, [57, 60, 64, 67]), C(40, [56, 59, 64, 68])],
+    pad: 0.7, bass: 'r.......', arp: '0...1...', arpInst: 'pluck', arpVel: 0.35, sparkle: 0.18,
+    melInst: 'keys', melVel: 0.45, melody: [[[0, 76, 3], [4, 74, 4]], [[0, 71, 6]], [[0, 72, 2], [2, 74, 2], [4, 76, 4]], [[0, 75, 8]]],
+  },
   metro: {
     bpm: 66, chords: [C(45, [57, 64, 69]), C(45, [57, 64, 72]), C(43, [55, 62, 67]), C(41, [57, 60, 65])],
     pad: 1.2, bass: 'r...r...', arp: '0.1.2.1.', arpInst: 'pluck', arpVel: 0.4, kick: 'x.......',
@@ -363,6 +369,9 @@ const SFX = {
   // day 15: a dart flies (whoosh) and hits the board (thunk)
   whoosh(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(800, t); f.frequency.exponentialRampToValueAtTime(3000, t + 0.16); f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.12, 0.03, 0.12); noise(t, 0.18, g); },
   thunk(t) { const g = gainTo(lp(900, sfxBus)); env(g, t, 0.4, 0.002, 0.08); noise(t, 0.08, g); const g2 = gainTo(sfxBus); env(g2, t, 0.3, 0.002, 0.1); osc('triangle', 180, t, t + 0.12, g2); },
+  // day 17: the library cat · the fluorescent tubes clicking on
+  meow(t) { const g = gainTo(lp(2400, sfxBus, 4)); env(g, t, 0.16, 0.03, 0.35); const o = osc('sawtooth', 520, t, t + 0.5, g); o.frequency.linearRampToValueAtTime(760, t + 0.15); o.frequency.linearRampToValueAtTime(430, t + 0.45); },
+  tubes(t) { [0, 0.09, 0.3].forEach((d) => { const g = gainTo(sfxBus); env(g, t + d, 0.08, 0.002, 0.05); noise(t + d, 0.05, lp(3000, g)); }); const g = gainTo(lp(900, sfxBus)); env(g, t + 0.32, 0.03, 0.05, 0.6); osc('sawtooth', 100, t + 0.32, t + 1, g); },
   // a level is solved
   solved(t) { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].forEach((c, i) => c.forEach((m) => INST.keys(m, t + i * 0.16, 0.4, sfxBus, 0.9))); },
 };
@@ -414,6 +423,7 @@ const VOICES = {
   bodil: { f: 480, w: 'triangle' }, jonas: { f: 210, w: 'square' }, pernille: { f: 540, w: 'triangle' }, barista: { f: 260, w: 'triangle' },
   natvagt: { f: 190, w: 'square' }, oskar: { f: 700, w: 'sine' }, mette: { f: 460, w: 'triangle' },
   lis: { f: 430, w: 'triangle' }, bjarne: { f: 160, w: 'sawtooth' }, dennis: { f: 230, w: 'square' }, kaj: { f: 165, w: 'triangle' }, inge: { f: 510, w: 'triangle' }, else: { f: 560, w: 'sine' },
+  mo: { f: 205, w: 'square' }, niels: { f: 175, w: 'triangle' }, signe: { f: 530, w: 'triangle' },
 };
 const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];
 function voiceFor(who) {

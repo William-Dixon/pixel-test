@@ -12,6 +12,7 @@ import { TILE } from '../art.js';
 import { flag } from '../state.js';
 import { SANDBY } from './sandby.js';
 import { STATION_PLACES } from './stations.js';
+import { campusDecor } from './campusart.js';
 
 const lit = (k) => (x, y) => TILE[`${((x * 7 + y * 13) % 5) < 3 ? 'WINL' : 'WIND'}_${k}`];
 
@@ -119,6 +120,28 @@ const MALL = {
 };
 // the service corridor (left) and Bodil's workshop (right)
 const VAERK = { ...IN, Z: 'WBLOCK', V: 'MONWALL' };
+
+// ---------- Søndre Campus (day 17) ----------
+// outside building 22 on Karen Blixens Plads: L = the library's lit windows, B = the one with a shelf pressed against the glass
+// ✏️ day 17 is drawn after the real Søndre Campus: the buildings and the bicycle hills are big pictures (content/campusart.js);
+// the tiles under them are solid. # = building, D = the glass doors of building 22, h = a bicycle hill, c = a lit cave in it,
+// b = planted bed, n = long bench, j = lamp, g = the edge of Amager Fælled
+const CAMPUS = { ...OUT, '#': 'KU_FACADE', D: 'KU_DOORF', ',': 'KU_PAVE', '.': 'KU_TILE', h: 'KU_HILLBASE', c: 'KU_HILLBASE', b: 'KU_BED', n: 'KU_BENCH2', j: 'KU_LAMP', g: 'KU_FAELLED', k: 'KU_BIKES', M: 'METRO', '+': 'MDOWN', s: 'SNOWPILE', F: 'KU_XTREE_T', J: 'KU_XTREE_B', T: 'KU_TREE' };
+const KUFOYER = { '#': 'IWALL_TOP', W: 'KU_FWALL', '|': 'KU_FSIDE', '.': 'KU_FFLOOR', O: 'KU_LOCKER', L: 'KU_LIBDOOR', S: 'KU_STAIRS', K: 'KU_BUST', N: 'KU_NOTICE', V: 'KU_VEND', E: 'KU_FEXIT', h: 'KU_IBENCH', p: 'KU_PLANT' };
+// the study library 22.0.11: a/b/c = shelves, r = the windowsill and radiator behind the window shelf (only the dog fits), P = pillar,
+// t/u = reading tables, h = chairs, d = the counter, C = the catalogue PC, v = the returns trolley, x = copier, g = the gap behind it,
+// Q = the evacuation plan by the door, k = the cat's basket, o = globe, X = a little Christmas tree
+const BIB = {
+  '#': 'IWALL_TOP', W: 'KU_LWALL', '|': 'KU_LSIDE', w: 'KU_LWIN', '.': 'KU_LFLOOR', a: 'KU_SHELF', b: 'KU_SHELF2', c: 'KU_SHELF3', r: 'KU_SILL', P: 'KU_PILLAR',
+  t: 'KU_TABLE', u: 'KU_TABLE2', h: 'KU_CHAIR', d: 'KU_DESK', C: 'KU_DESKPC', v: 'KU_TROLLEY', x: 'KU_COPY', g: 'KU_GAP', Q: 'KU_PLAN', E: 'KU_LEXIT',
+  k: 'KU_BASKET', o: 'KU_GLOBE', X: 'KU_XTREE',
+};
+// ✏️ the shelves in the library today, by DK5 group (content/day17.js uses the same list)
+const SHELF_TILES = {
+  sh0: [2, 4, 4], sh1: [7, 4, 4], sh2: [2, 7, 4], sh3: [7, 7, 4], sh4: [2, 10, 4], sh5: [7, 10, 4],
+  sh6: [20, 6, 4], sh7: [25, 6, 4], sh8: [20, 9, 4], sh9: [20, 3, 6],
+};
+const shelfTiles = (id) => { const [x, y, w] = SHELF_TILES[id]; return Array.from({ length: w }, (_, i) => [x + i, y]); };
 
 export const PLACES = {
   // ✏️ The player's flat: the prologue starts here. The phone call and the dialogue are in content/intro.js.
@@ -1189,6 +1212,132 @@ export const PLACES = {
           { id: 'cctv', char: 'V', label: 'Overvågning' },
           { id: 'guarddesk', tiles: [[2, 3], [3, 3]], label: 'Vagtens skranke' },
           { id: 'w_plant', char: 'p', label: 'Plante', say: 'En lille juleglad kaktus med en sløjfe om potten.' },
+        ],
+      },
+    },
+  },
+
+  campus: {
+    name: 'Søndre Campus',
+    areas: {
+      outside: {
+        name: 'Søndre Campus · Karen Blixens Plads',
+        outdoor: true,
+        legend: CAMPUS,
+        decorate: campusDecor,
+        rows: [
+          '########################################',
+          '########################################',
+          '########################################',
+          '########################################',
+          '############DD##########################',
+          ',,,,j,,,,,,,,,,,,,,,,j,,,,,,,,,,,,j,,,,,',
+          ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,',
+          '..........F.......n.....................',
+          '.hhhhhhhh.J....bbb.....s....hhhhhh......',
+          '.hhhhhhhh..........kk.......hhhhhh..n...',
+          '.hhchhchh..n...........s....hhchch......',
+          '................T.......................',
+          '.bbb......bbbb.......................M++',
+          'gggggggggggggggggggggggggggg..........,,',
+          'gggggggggggggggggggggggggggggggggggggggg',
+        ],
+        spawn: { start: { x: 38, y: 11, dir: 'up' }, door: { x: 12, y: 5, dir: 'down' } },
+        doors: [
+          { x: 12, y: 4, w: 2, h: 1, to: 'foyer', at: 'door', day: 17, locked: 'Bygning 22. Glasdørene er låst, og en lille skærm siger: "ADGANG KUN MED STUDIEKORT". Indenfor er der mørkt.' },
+          { x: 38, y: 12, w: 2, h: 1, place: 'm_islandsbrygge', area: 'platform', at: 'stairs' },
+        ],
+        marker: { x: 13, y: 3.9 }, // (over the glass doors, under the canopy)
+        glows: ['j'],
+        objects: [
+          { id: 'ku_sign', tiles: [[9, 4], [10, 4], [11, 4], [14, 4], [15, 4]], label: 'Bygning 22', say: 'Bygning 22. Lyse travertinplader, høje smalle vinduer og bånd af perforeret bronzemetal. Over glasdørene: KØBENHAVNS UNIVERSITET. På den lille røde plade: "22 · Studiebiblioteket i stuen".' },
+          { id: 'b22', tiles: [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [24, 4], [25, 4]], label: 'Bygning 22', say: 'Seks etager travertin. På tredje sal sidder der stadig nogen og læser. Det er eksamenstid.' },
+          { id: 'libwin', tiles: [[16, 4], [17, 4], [18, 4], [20, 4], [21, 4], [22, 4], [23, 4]], label: 'Oplyst vindue', say: 'Gennem glasset: reoler, grønne læselamper og et lille plastikjuletræ. Studiebiblioteket.' },
+          { id: 'libwinb', tiles: [[19, 4]], label: 'Vindue', say: 'Det her vindue er anderledes. Bagsiden af en reol står presset helt ind mod glasset. Man kan ikke se ind.' },
+          { id: 'bridge', tiles: [[26, 4], [27, 4]], label: 'Gangbroen', say: 'En gangbro af glas mellem to bygninger. Under den er der en mørk passage. To studerende går over broen med kaffe i hånden.' },
+          { id: 'mesh', tiles: [[28, 4], [29, 4], [30, 4], [31, 4], [32, 4], [33, 4], [34, 4], [35, 4], [36, 4], [37, 4], [38, 4], [39, 4]], label: 'Bygning 21 · medievæggen', say: 'Bygning 21. Hele facaden er et net af små lys – en medievæg, der viser kunst om aftenen. Lige nu skifter den mellem juletræer, hjerter og … en hund?' },
+          { id: 'hill', char: 'h', label: 'Cykelbakke', say: 'En af cykelbakkerne på Karen Blixens Plads. Den er hul: indeni står der cykler i hundredvis. Ovenpå ligger sneen, og ned ad siden er der trin, hvor man sidder om sommeren.' },
+          { id: 'cave', char: 'c', label: 'Cykelhule', say: 'En buet åbning ind i cykelbakken. Indenfor lyser det varmt som en lygte. Cykler i lange rækker, nogle med jul i kurven.' },
+          { id: 'bed', char: 'b', label: 'Plantebed', say: 'Et lavt bed med græsser og stauder, som står og rasler i vinteren. Rimfrost på hvert eneste strå.' },
+          { id: 'bikes', char: 'k', label: 'Cykler', say: 'To cykler, der ikke fik plads i bakken. Sneen har lagt sig på sadlerne som små hvide puder.' },
+          { id: 'ku_tree', char: 'F', label: 'Juletræ', say: 'Et juletræ midt på pladsen med en seddel på stammen: "Glædelig jul og god eksamensperiode. Kh. Studenterrådet". Den sidste del er ikke ment som en trussel.' },
+          { id: 'ku_tree', char: 'J', label: 'Juletræ' },
+          { id: 'tree', char: 'T', label: 'Træ', say: 'Et ungt træ med sne på grenene. Om tyve år giver det skygge på pladsen.' },
+          { id: 'bench', char: 'n', label: 'Bænk', say: 'En lang træbænk med sne på. Nogen har skrevet "EKSAMEN = 💀" med en finger i sneen.' },
+          { id: 'snowpile', char: 's', label: 'Snebunke', say: 'En bunke sne, som viceværten har skubbet sammen. Den er større end en studerende.' },
+          { id: 'faelled', char: 'g', label: 'Amager Fælled', say: 'Her begynder Amager Fælled: hvide bakker, tørt græs og mørke, så langt man kan se.' },
+          { id: 'metro', char: 'M', label: 'Metro', say: 'M – Islands Brygge. Rambla\'en fører lige derhen. Metroen kører, når du vil hjem.' },
+        ],
+      },
+      foyer: {
+        name: 'Bygning 22 · Stueetagen',
+        legend: KUFOYER,
+        decorate: campusDecor,
+        rows: [
+          '####################',
+          'WWNWWWOOOOWWLWWWSSWW',
+          '|..................|',
+          '|.K..............V.|',
+          '|..................|',
+          '|.hh..........p....|',
+          '|..................|',
+          '#########EE#########',
+        ],
+        spawn: { door: { x: 9, y: 6, dir: 'up' }, lib: { x: 12, y: 2, dir: 'down' } },
+        doors: [
+          { x: 9, y: 7, w: 2, h: 1, to: 'outside', at: 'door' },
+          { x: 12, y: 1, w: 1, h: 1, to: 'bibliotek', at: 'door' },
+        ],
+        objects: [
+          { id: 'notice', char: 'N', label: 'Opslagstavle', say: 'Opslag: "Værelse udlejes – kun ikkerygere", "Mistet: grøn termokop", "Julefrokost på Humaniora: tag dit eget glas". Og et kort over campus.' },
+          { id: 'lockers', char: 'O', label: 'Skabe', say: 'Blå skabe med hængelåse. På et af dem står der med tusch: "Den, der tog min yoghurt: jeg ved, hvem du er."' },
+          { id: 'libdoor', char: 'L', label: 'Studiebiblioteket · 22.0.11' },
+          { id: 'stairs', char: 'S', label: 'Trappe', say: 'Trappen op til 1. sal. En kæde med et gult skilt: "LUKKET EFTER KL. 22".' },
+          { id: 'bust', char: 'K', label: 'Buste', say: 'En buste i gips. Skiltet siger "Søren Kierkegaard (1813–1855)". Han ser ud, som om han også har eksamen i morgen.' },
+          { id: 'vend', char: 'V', label: 'Automat', say: 'En automat med kaffe, kakao og "Studiekiks". Den tager kun kort. Den er også tom for kakao.' },
+          { id: 'fbench', char: 'h', label: 'Bænk', say: 'En bænk, hvor man kan vente på, at eksamen går over.' },
+          { id: 'fplant', char: 'p', label: 'Plante', say: 'En plante, der har overlevet mange eksamensperioder. Ikke uden ar.' },
+        ],
+      },
+      bibliotek: {
+        name: 'Studiebiblioteket · 22.0.11',
+        legend: BIB,
+        music: 'library',
+        decorate: campusDecor,
+        rows: [
+          '##############################',
+          'WwwWwwWwwWwwWwwWwwWwwWwwWwwWWW',
+          '|..................rrrrrrrP..|',
+          '|...................abcabcP..|',
+          '|.abca.bcab..tu.ut...........|',
+          '|............hh.hh...........|',
+          '|............tu.ut..cabc.abca|',
+          '|.bcab.abca..hh.hh...........|',
+          '|............................|',
+          '|...................bcab.vv.o|',
+          '|.cabc.abca..................|',
+          '|............................|',
+          '|kddddC...........X........xg|',
+          '|...............Q............|',
+          '##############EE##############',
+        ],
+        spawn: { door: { x: 14, y: 13, dir: 'up' } },
+        doors: [{ x: 14, y: 14, w: 2, h: 1, to: 'foyer', at: 'lib' }],
+        objects: [
+          ...Object.keys(SHELF_TILES).map((id) => ({ id, tiles: shelfTiles(id), label: 'Reol' })),
+          { id: 'b_window', char: 'w', label: 'Vindue', say: 'Sort nat og sne udenfor. Du kan se dit eget spejlbillede – og hundens.' },
+          { id: 'b_pillar', char: 'P', label: 'Søjle', say: 'En tyk betonsøjle. Den har stået her, siden bygningen blev bygget. Den kan ikke flyttes.' },
+          { id: 'b_table', char: 't', label: 'Læsebord', say: 'Et langt læsebord med grønne bankerlamper. Der ligger stadig en glemt overstregningstusch.' },
+          { id: 'b_table', char: 'u', label: 'Læsebord' },
+          { id: 'b_desk', char: 'd', label: 'Skranken' },
+          { id: 'b_pc', char: 'C', label: 'Katalog-pc' },
+          { id: 'b_trolley', char: 'v', label: 'Bogvogn' },
+          { id: 'b_copy', char: 'x', label: 'Kopimaskine' },
+          { id: 'b_gap', char: 'g', label: 'Sprække' },
+          { id: 'b_plan', char: 'Q', label: 'Flugtvejsplan' },
+          { id: 'b_basket', char: 'k', label: 'Kattekurv' },
+          { id: 'b_globe', char: 'o', label: 'Globus', say: 'En gammel globus. Sovjetunionen er der stadig. Det er Danmark også, heldigvis.' },
+          { id: 'b_xtree', char: 'X', label: 'Juletræ', say: 'Et lille plastikjuletræ på gulvet. Pynten er papirklip af bogryge. Meget bibliotek.' },
         ],
       },
     },

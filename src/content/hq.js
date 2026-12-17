@@ -23,11 +23,13 @@ export const ORDERS = {
   naestved: 'Næstved. Arkivet fra 2006. Bach siger, det er spild af tid. Jeg siger, du tager derned.',
   sandby: 'Sandby. Ordren sagde: ikke nord for landevejen. Så det er dér, vi leder.',
   frb: 'Emils bil holder på Frederiksberg, foran hans brors opgang. Find ud af, hvor han kørte hen mandag aften.',
+  campus: 'Søndre Campus. Studiebiblioteket i bygning 22. Find reol 7.',
 };
 // a day that goes back to a place it has been before gets its own line (day 14: Sofie's flat, not the party on the roof)
 const ORDERS_DAY = {
   14: 'Sofie Dam. Vi har en ransagningskendelse på hendes lejlighed, 5. sal på H.C. Andersens Boulevard. Find ud af, hvem "han" er – ham, der skal betale.',
   15: 'Torben Kjær vil endelig fortælle, hvor han var mandag aften – men kun til dig. Han venter ved bænken på torvet i Næstved. Tjek hans alibi. Hvert minut af det.',
+  17: 'Hvad laver du her? Jeg sagde: ikke forbi stationen. Ingen må vide, hvor du skal hen. Metro til Islands Brygge – nu. Mo og Niels venter.',
   16: 'Majas kode. Kasper har lagt listen over alle 48 afsnit på din tavle. Tag hjem til Lærkevej, ned i kælderen, og knæk den seddel. Jørn har nøglen.',
 };
 

@@ -243,6 +243,10 @@ const FONT = {
   U: ['101', '101', '101', '101', '111'], V: ['101', '101', '101', '101', '010'], W: ['10001', '10001', '10101', '11011', '10001'], X: ['101', '101', '010', '101', '101'],
   Y: ['101', '101', '010', '010', '010'], Z: ['111', '001', '010', '100', '111'], Æ: ['01111', '10100', '11110', '10100', '10111'], Ø: ['0111', '1011', '1101', '1101', '1110'],
   Å: ['010', '000', '010', '101', '111', '101', '101'], '.': ['0', '0', '0', '0', '1'], ' ': ['00', '00', '00', '00', '00'], '-': ['000', '000', '111', '000', '000'],
+  // digits (day 17: the plaque on building 22)
+  0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['110', '001', '010', '100', '111'], 3: ['110', '001', '010', '001', '110'],
+  4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '110', '001', '110'], 6: ['011', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'],
+  8: ['111', '101', '111', '101', '111'], 9: ['111', '101', '111', '001', '110'],
 };
 export function textWidth(t) { return [...t].reduce((w, ch) => w + (FONT[ch] || FONT[' '])[0].length + 1, -1); }
 export function drawText(ctx, t, x, y, col) {
@@ -712,7 +716,88 @@ const TILE_DEFS = [
   ['TARP_L', (c) => { R(c, 0, 0, 16, 16, '#7d8088'); R(c, 1, 3, 15, 12, '#3a5a3a'); R(c, 2, 2, 14, 2, '#4a6a48'); R(c, 4, 6, 6, 1, '#2c442c'); R(c, 2, 11, 10, 1, '#2c442c'); R(c, 1, 13, 4, 3, '#1b1d24'); R(c, 2, 14, 2, 1, '#5d626d'); R(c, 6, 4, 1, 1, '#dfe7f2'); R(c, 12, 8, 1, 1, '#dfe7f2'); }],
   ['TARP_R', (c) => { R(c, 0, 0, 16, 16, '#7d8088'); R(c, 0, 3, 15, 12, '#3a5a3a'); R(c, 0, 2, 14, 2, '#4a6a48'); R(c, 6, 7, 6, 1, '#2c442c'); R(c, 3, 11, 9, 1, '#2c442c'); R(c, 10, 13, 4, 3, '#1b1d24'); R(c, 12, 14, 2, 1, '#5d626d'); R(c, 3, 5, 1, 1, '#dfe7f2'); }],
   ['MAILBOX', (c) => { R(c, 0, 0, 16, 16, '#1d3a2d'); speckle(c, ['#244636', '#dfe7f2'], 12, 123); R(c, 7, 8, 2, 7, '#3a3f4a'); R(c, 3, 3, 10, 6, '#c0302a'); R(c, 3, 3, 10, 1, '#e0605a'); R(c, 5, 5, 6, 1, '#3a2418'); R(c, 3, 2, 10, 1, '#eef3fa'); }],
+  // ---------- day 17: Søndre Campus, drawn after the real place (the big pictures are in content/campusart.js) ----------
+  ['KU_LIBWIN', (c) => { wall(c, WALLS.grey); R(c, 1, 2, 14, 12, '#1b1d24'); R(c, 2, 3, 12, 10, '#f2c76b'); }],
+  ['KU_LIBWIN_B', (c) => { wall(c, WALLS.grey); R(c, 1, 2, 14, 12, '#1b1d24'); R(c, 2, 3, 12, 10, '#4a3322'); }],
+  ...[0, 1, 2].map((i) => [`KU_SIGN${i + 1}`, (c) => { wall(c, WALLS.grey); const ox = -16 * i; R(c, ox + 2, 3, 44, 11, '#0b0c10'); R(c, ox + 3, 4, 42, 9, '#901a1e'); drawText(c, 'BYGNING 22', ox + 4, 6, '#f4f1ea'); }]),
+  ['SNOWPILE', (c) => { kuTile(c); R(c, 1, 8, 14, 7, '#c3cede'); R(c, 1, 7, 14, 7, '#cdd7e4'); R(c, 3, 4, 10, 4, '#dbe4ef'); R(c, 5, 3, 6, 2, '#e8eef6'); R(c, 6, 2, 3, 1, '#f4f8fd'); R(c, 1, 14, 14, 1, '#8d99ab'); R(c, 4, 9, 2, 1, '#f4f8fd'); R(c, 10, 6, 2, 1, '#f4f8fd'); R(c, 11, 11, 3, 2, '#aebbcd'); }],
+  // outside: the rambla's big slabs, the plaza's carpet of hand-laid tiles, beds, lamps, benches, the fælled
+  ['KU_FACADE', (c) => { R(c, 0, 0, 16, 16, '#d6cbb0'); speckle(c, ['#c9bd9f', '#e0d7c2'], 10, 176); }],
+  ['KU_DOORF', (c) => { R(c, 0, 0, 16, 16, '#2b3445'); }],
+  ['KU_PAVE', (c) => kuPave(c)],
+  ['KU_TILE', (c) => kuTile(c)],
+  ['KU_HILLBASE', (c) => kuTile(c)],
+  ['KU_BED', (c) => { kuTile(c); R(c, 0, 13, 16, 3, '#00000033'); R(c, 0, 3, 16, 11, '#b9b4a8'); R(c, 0, 3, 16, 1, '#d6d2c8'); R(c, 1, 4, 14, 9, '#5a5046'); R(c, 1, 6, 14, 7, '#dfe7f2'); R(c, 2, 5, 12, 2, '#cfd8e4'); const r = rng(177); for (let i = 0; i < 7; i++) { const x = 2 + Math.floor(r() * 11), y = 6 + Math.floor(r() * 5); R(c, x, y - 3, 1, 3, '#b8a77a'); R(c, x - 1, y - 2, 1, 2, '#a8966a'); R(c, x + 1, y - 2, 1, 2, '#c9b98c'); R(c, x, y - 4, 1, 1, '#f4f8fd'); } R(c, 0, 13, 16, 1, '#8c877b'); }],
+  ['KU_LAMP', (c) => { kuPave(c); R(c, 5, 14, 6, 2, '#00000044'); R(c, 7, 3, 2, 12, '#3a3d46'); R(c, 7, 3, 1, 12, '#5d626d'); R(c, 6, 13, 4, 2, '#2a2c33'); R(c, 4, 0, 8, 3, '#2a2c33'); R(c, 5, 2, 6, 1, '#fff6d8'); R(c, 4, 0, 8, 1, '#eef3fa'); }],
+  ['KU_BENCH2', (c) => { kuTile(c); R(c, 0, 12, 16, 2, '#00000044'); R(c, 2, 10, 3, 3, '#8c919c'); R(c, 11, 10, 3, 3, '#8c919c'); R(c, 0, 5, 16, 6, '#8a6544'); for (let x = 0; x < 16; x += 4) R(c, x, 5, 1, 6, '#6b4a30'); R(c, 0, 5, 16, 1, '#a98058'); R(c, 0, 4, 16, 2, '#eef3fa'); R(c, 3, 3, 4, 1, '#f4f8fd'); R(c, 10, 3, 3, 1, '#f4f8fd'); }],
+  ['KU_FAELLED', (c) => { R(c, 0, 0, 16, 16, '#c9d3e0'); speckle(c, ['#d8e1ec', '#b9c4d4', '#e8eef6'], 22, 178); const r = rng(179); for (let i = 0; i < 6; i++) { const x = Math.floor(r() * 15), y = 4 + Math.floor(r() * 11); R(c, x, y - 2, 1, 3, '#8f8a6a'); R(c, x + 1, y - 1, 1, 2, '#a59f7a'); } }],
+  ['KU_BIKES', (c) => { kuTile(c); const bike = (x, y, col) => { R(c, x, y + 3, 4, 1, '#22252b'); R(c, x + 6, y + 3, 4, 1, '#22252b'); R(c, x - 1, y + 4, 1, 2, '#22252b'); R(c, x + 4, y + 4, 1, 2, '#22252b'); R(c, x + 5, y + 4, 1, 2, '#22252b'); R(c, x + 10, y + 4, 1, 2, '#22252b'); R(c, x, y + 6, 4, 1, '#22252b'); R(c, x + 6, y + 6, 4, 1, '#22252b'); R(c, x + 2, y + 2, 6, 1, col); R(c, x + 7, y, 1, 3, col); R(c, x + 6, y - 1, 3, 1, '#3a3d46'); R(c, x + 2, y, 3, 1, '#2a2c33'); R(c, x + 2, y - 1, 3, 1, '#eef3fa'); }; bike(3, 3, '#4a8f7a'); bike(2, 9, '#c0453f'); }],
+  // the foyer of building 22: polished concrete, white walls with oak slats, steel lockers
+  ['KU_XTREE_T', (c) => { kuTile(c); xtree(c, 0); }],
+  ['KU_XTREE_B', (c) => { kuTile(c); xtree(c, -16); R(c, 2, 12, 12, 2, '#dfe7f2'); }],
+  ['KU_TREE', (c) => { kuTile(c); R(c, 3, 12, 10, 3, '#00000044'); R(c, 4, 11, 8, 3, '#7d786e'); R(c, 5, 11, 6, 2, '#dfe7f2'); R(c, 7, 6, 2, 7, '#4a3a2e'); R(c, 7, 6, 1, 7, '#5f4c3c'); for (const [x, y, w] of [[3, 2, 10], [2, 4, 12], [4, 0, 8], [5, 6, 6]]) R(c, x, y, w, 2, '#3a2e26'); for (const [x, y] of [[3, 1], [6, 0], [10, 1], [2, 3], [12, 3], [5, 5], [9, 4], [7, 2]]) R(c, x, y, 2, 1, '#eef3fa'); }],
+  ['KU_FSIDE', (c) => { R(c, 0, 0, 16, 16, '#e6e3dc'); R(c, 0, 0, 2, 16, '#f2f0eb'); R(c, 13, 0, 3, 16, '#a8804e'); R(c, 14, 0, 1, 16, '#8f6a3e'); }],
+  ['KU_LSIDE', (c) => { R(c, 0, 0, 16, 16, '#d6cdb8'); R(c, 0, 0, 2, 16, '#e4dccb'); R(c, 12, 0, 4, 16, '#a87a48'); R(c, 13, 0, 1, 16, '#c9a06a'); R(c, 15, 0, 1, 16, '#5a3e29'); }],
+  ['KU_PLANT', (c) => { kuFloor(c); R(c, 4, 14, 8, 2, '#00000044'); R(c, 5, 10, 6, 5, '#e6e2d8'); R(c, 5, 10, 6, 1, '#f6f3ec'); for (const [x, y, w, h, col] of [[4, 3, 8, 7, '#2f6b45'], [6, 1, 4, 3, '#3c8456'], [3, 6, 2, 3, '#3c8456'], [11, 5, 2, 3, '#3c8456'], [7, 4, 2, 2, '#5aa36a']]) R(c, x, y, w, h, col); }],
+  ['KU_VEND', (c) => { kuFloor(c); R(c, 2, 14, 12, 2, '#00000044'); R(c, 2, 0, 12, 15, '#2a2c33'); R(c, 3, 1, 7, 10, '#16233a'); for (let y = 2; y < 10; y += 3) for (let x = 4; x < 10; x += 2) R(c, x, y, 1, 2, ['#f2c76b', '#7ad17a', '#5fa3c9', '#e0605a'][(x + y) % 4]); R(c, 11, 2, 2, 4, '#7ad1ff'); R(c, 11, 7, 2, 2, '#c9cdd3'); R(c, 4, 12, 6, 2, '#0b0c10'); R(c, 2, 0, 12, 1, '#901a1e'); }],
+  ['KU_FFLOOR', (c) => kuFloor(c)],
+  ['KU_FWALL', (c) => kuFWall(c)],
+  ['KU_LOCKER', (c) => { kuFWall(c); R(c, 1, 0, 14, 15, '#4b5058'); R(c, 1, 0, 14, 1, '#6c717d'); R(c, 8, 0, 1, 15, '#2f333a'); R(c, 1, 7, 14, 1, '#2f333a'); for (const [x, y] of [[2, 1], [9, 1], [2, 8], [9, 8]]) { for (let k = 0; k < 3; k++) R(c, x + 1, y + 1 + k * 2, 4, 1, '#3a3e45'); R(c, x + 5, y + 3, 1, 2, '#c9cdd3'); R(c, x + 1, y, 3, 1, '#e9e3d0'); } R(c, 10, 11, 4, 3, '#901a1e'); R(c, 1, 15, 14, 1, '#2f333a'); }],
+  ['KU_LIBDOOR', (c) => { kuFWall(c); R(c, 1, 0, 14, 16, '#8a6544'); R(c, 2, 1, 12, 15, '#1b1d24'); R(c, 3, 2, 10, 14, '#d9b77a'); R(c, 3, 2, 10, 3, '#fff0c8'); for (let x = 4; x < 12; x += 2) R(c, x, 7, 1, 5, ['#8a3340', '#2f4f7a', '#3f6b45', '#c99a3a'][(x / 2) % 4]); R(c, 3, 12, 10, 1, '#5a3e29'); R(c, 7, 2, 2, 14, '#8a6544'); R(c, 3, 2, 10, 14, '#9fc0ea33'); R(c, 13, 6, 2, 3, '#16171c'); R(c, 13, 7, 1, 1, '#7ad17a'); }],
+  ['KU_STAIRS', (c) => { kuFloor(c); for (let y = 0; y < 16; y += 3) { R(c, 0, y, 16, 2, '#b08a5a'); R(c, 0, y, 16, 1, '#c9a576'); R(c, 0, y + 2, 16, 1, '#6b5038'); } R(c, 0, 0, 1, 16, '#c9cdd3'); R(c, 15, 0, 1, 16, '#c9cdd3'); R(c, 1, 0, 1, 16, '#9fc0ea55'); R(c, 0, 8, 16, 1, '#c0302a'); R(c, 6, 6, 4, 5, '#f2d13a'); R(c, 7, 7, 2, 1, '#1b1d24'); R(c, 7, 9, 2, 1, '#1b1d24'); }],
+  ['KU_BUST', (c) => { kuFloor(c); R(c, 3, 14, 10, 2, '#00000044'); R(c, 4, 9, 8, 6, '#e6e2d8'); R(c, 4, 9, 8, 1, '#f6f3ec'); R(c, 11, 9, 1, 6, '#c9c4b8'); R(c, 5, 11, 6, 1, '#b8b2a4'); R(c, 4, 6, 8, 3, '#c9c4b8'); R(c, 5, 5, 6, 2, '#d6d1c5'); R(c, 6, 1, 4, 5, '#e0dbd0'); R(c, 6, 0, 4, 2, '#b8b2a4'); R(c, 5, 1, 1, 3, '#b8b2a4'); R(c, 10, 1, 1, 3, '#b8b2a4'); R(c, 7, 3, 1, 1, '#8c867a'); R(c, 9, 3, 1, 1, '#8c867a'); R(c, 7, 5, 2, 1, '#a8a294'); }],
+  ['KU_NOTICE', (c) => { kuFWall(c); R(c, 0, 1, 16, 11, '#8a6544'); R(c, 1, 2, 14, 9, '#b98a55'); speckle(c, ['#a87a48'], 6, 180); R(c, 2, 3, 5, 4, '#f1ead2'); R(c, 3, 4, 3, 1, '#8a7a5a'); R(c, 3, 5, 2, 1, '#8a7a5a'); for (let x = 2; x < 7; x++) if (x % 2) R(c, x, 7, 1, 1, '#f1ead2'); R(c, 8, 2, 6, 5, '#f6e07a'); R(c, 9, 3, 4, 1, '#8a6a2a'); R(c, 9, 5, 3, 1, '#8a6a2a'); R(c, 3, 8, 4, 2, '#9fd0e8'); R(c, 9, 8, 4, 2, '#e6a3a3'); R(c, 4, 3, 1, 1, '#c03030'); R(c, 10, 2, 1, 1, '#3060c0'); R(c, 10, 8, 1, 1, '#c03030'); }],
+  ['KU_FEXIT', (c) => { kuFloor(c); R(c, 0, 1, 16, 15, '#2a2c33'); R(c, 1, 2, 6, 14, '#9fb6d6'); R(c, 9, 2, 6, 14, '#9fb6d6'); R(c, 1, 11, 6, 5, '#dfe7f2'); R(c, 9, 11, 6, 5, '#dfe7f2'); R(c, 1, 2, 14, 2, '#cfe6ff'); R(c, 7, 2, 2, 14, '#3a3f4a'); R(c, 6, 8, 1, 3, '#c9cdd3'); R(c, 9, 8, 1, 3, '#c9cdd3'); }],
+  ['KU_IBENCH', (c) => { kuFloor(c); R(c, 1, 13, 14, 2, '#00000044'); R(c, 1, 6, 14, 5, '#b08a5a'); for (let x = 1; x < 15; x += 3) R(c, x, 6, 1, 5, '#8a6a42'); R(c, 1, 6, 14, 1, '#c9a576'); R(c, 2, 11, 1, 3, '#5d626d'); R(c, 13, 11, 1, 3, '#5d626d'); R(c, 4, 7, 3, 2, '#2f4f7a'); }],
+  // the study library 22.0.11: blue-grey carpet tiles, oak panelling, oak shelves, green bankers' lamps
+  ['KU_LFLOOR', (c) => libFloor(c)],
+  ['KU_LWALL', (c) => libWall(c)],
+  ['KU_LWIN', (c) => { libWall(c); R(c, 1, 1, 14, 11, '#8a6544'); R(c, 2, 2, 12, 9, '#16233a'); }],
+  ['KU_SHELF', (c) => shelfFront(c, 173)],
+  ['KU_SHELF2', (c) => shelfFront(c, 174)],
+  ['KU_SHELF3', (c) => shelfFront(c, 175)],
+  ['KU_SHELFB', (c) => { libFloor(c); R(c, 0, 1, 16, 14, '#4a3322'); R(c, 0, 1, 16, 1, '#6a4a33'); for (let x = 1; x < 16; x += 3) R(c, x, 2, 1, 12, '#3a271c'); R(c, 0, 14, 16, 1, '#00000055'); }],
+  ['KU_SILL', (c) => { libFloor(c); R(c, 0, 0, 16, 3, '#e4dccb'); R(c, 0, 3, 16, 1, '#b8ae98'); R(c, 0, 4, 16, 1, '#00000044'); R(c, 1, 5, 14, 8, '#eeeae2'); for (let x = 2; x < 15; x += 2) { R(c, x, 5, 1, 8, '#cfc9bd'); R(c, x + 1, 5, 1, 1, '#ffffff'); } R(c, 13, 13, 2, 2, '#c9cdd3'); R(c, 0, 13, 16, 3, '#2c3646'); R(c, 4, 1, 3, 1, '#b8ae98'); }],
+  ['KU_PILLAR', (c) => { libFloor(c); R(c, 1, 14, 14, 2, '#00000055'); R(c, 2, 0, 12, 15, '#a7adb8'); R(c, 2, 0, 4, 15, '#c9cdd3'); R(c, 3, 0, 1, 15, '#dfe2e6'); R(c, 10, 0, 4, 15, '#8c919c'); R(c, 13, 0, 1, 15, '#6c717d'); speckle(c, ['#9aa0aa'], 4, 181); }],
+  ['KU_TABLE', (c) => { libFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 0, 4, 16, 9, '#a87a48'); R(c, 0, 4, 16, 1, '#c9a06a'); R(c, 0, 12, 16, 1, '#7a5530'); for (let x = 2; x < 16; x += 5) R(c, x, 6, 3, 1, '#b8895a'); R(c, 3, 8, 3, 3, '#8a6a2a'); R(c, 4, 2, 1, 7, '#c9a25a'); R(c, 1, 0, 7, 3, '#1f5a32'); R(c, 1, 0, 7, 1, '#2e7a45'); R(c, 2, 3, 5, 1, '#fff2a8'); R(c, 9, 6, 6, 5, '#f6f2e6'); R(c, 12, 6, 1, 5, '#cfc6b0'); for (const y of [7, 9]) { R(c, 10, y, 2, 1, '#8a7a5a'); R(c, 13, y, 1, 1, '#8a7a5a'); } }],
+  ['KU_TABLE2', (c) => { libFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 0, 4, 16, 9, '#a87a48'); R(c, 0, 4, 16, 1, '#c9a06a'); R(c, 0, 12, 16, 1, '#7a5530'); R(c, 1, 5, 8, 6, '#3a3d46'); R(c, 2, 6, 6, 4, '#5f8fc9'); R(c, 3, 7, 3, 1, '#e9eef6'); R(c, 1, 11, 8, 1, '#2a2c33'); R(c, 10, 6, 4, 3, '#f1ead2'); R(c, 11, 9, 4, 3, '#f6f2e6'); R(c, 13, 5, 2, 2, '#e9e3d0'); R(c, 13, 5, 2, 1, '#6a3a1e'); }],
+  ['KU_CHAIR', (c) => { libFloor(c); R(c, 4, 13, 8, 2, '#00000044'); R(c, 4, 2, 8, 3, '#8a6544'); R(c, 4, 2, 8, 1, '#a98058'); R(c, 4, 5, 8, 6, '#7a5536'); R(c, 5, 6, 6, 4, '#8a3340'); R(c, 5, 6, 6, 1, '#a8424f'); R(c, 4, 11, 1, 3, '#4f3622'); R(c, 11, 11, 1, 3, '#4f3622'); }],
+  ['KU_DESK', (c) => { libFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 0, 2, 16, 11, '#c9a06a'); R(c, 0, 2, 16, 2, '#e0bc84'); R(c, 0, 12, 16, 1, '#8a6544'); for (let x = 0; x < 16; x += 4) R(c, x, 4, 1, 8, '#b08a5a'); R(c, 2, 5, 5, 3, '#2f4f7a'); R(c, 2, 4, 5, 1, '#8a3340'); R(c, 3, 3, 4, 1, '#3f6b45'); R(c, 10, 6, 3, 2, '#3a271c'); R(c, 11, 5, 1, 1, '#c0302a'); R(c, 13, 8, 2, 2, '#e0b83f'); }],
+  ['KU_DESKPC', (c) => { libFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 0, 2, 16, 11, '#c9a06a'); R(c, 0, 2, 16, 2, '#e0bc84'); R(c, 0, 12, 16, 1, '#8a6544'); R(c, 2, 0, 12, 9, '#16171c'); R(c, 3, 1, 10, 7, '#1c4a6a'); R(c, 3, 1, 10, 1, '#901a1e'); R(c, 4, 3, 6, 1, '#e9eef6'); R(c, 4, 5, 8, 1, '#7ac8f0'); R(c, 4, 6, 5, 1, '#7ac8f0'); R(c, 7, 9, 2, 1, '#16171c'); R(c, 3, 10, 10, 2, '#3a3d46'); for (let x = 4; x < 12; x += 2) R(c, x, 10, 1, 1, '#6c717d'); }],
+  ['KU_TROLLEY', (c) => { libFloor(c); R(c, 1, 13, 14, 2, '#00000044'); R(c, 1, 5, 14, 2, '#a7adb8'); R(c, 1, 10, 14, 2, '#a7adb8'); R(c, 1, 1, 1, 12, '#6c717d'); R(c, 14, 1, 1, 12, '#6c717d'); const cols = ['#8a3340', '#2f4f7a', '#3f6b45', '#c99a3a', '#e9e3d0', '#5a3a6a', '#a8563a']; for (let x = 2; x < 14; x += 2) { R(c, x, 1, 2, 4, cols[(x / 2) % 7]); R(c, x, 1, 2, 1, '#ffffff33'); R(c, x, 6 + (x % 3 ? 1 : 0), 2, 4 - (x % 3 ? 1 : 0), cols[(x / 2 + 3) % 7]); } R(c, 2, 13, 2, 2, '#1b1d24'); R(c, 12, 13, 2, 2, '#1b1d24'); }],
+  ['KU_COPY', (c) => { libFloor(c); R(c, 1, 14, 14, 2, '#00000055'); R(c, 1, 2, 14, 12, '#dfe2e6'); R(c, 1, 2, 14, 3, '#f1f3f5'); R(c, 2, 5, 12, 1, '#9aa0aa'); R(c, 2, 7, 12, 2, '#5c6066'); R(c, 9, 10, 4, 2, '#2a2c33'); R(c, 10, 10, 1, 1, '#ff8a3a'); R(c, 3, 10, 4, 3, '#c9cdd3'); R(c, 3, 12, 4, 1, '#f6f2e6'); }],
+  ['KU_GAP', (c) => { libFloor(c); R(c, 0, 0, 16, 16, '#090a0e'); R(c, 0, 0, 3, 16, '#dfe2e6'); R(c, 13, 0, 3, 16, '#b08a5a'); R(c, 3, 13, 10, 3, '#16181e'); R(c, 6, 14, 3, 1, '#2a2c33'); }],
+  ['KU_PLAN', (c) => { libFloor(c); R(c, 3, 10, 1, 5, '#3a3f4a'); R(c, 12, 10, 1, 5, '#3a3f4a'); R(c, 2, 14, 12, 1, '#00000044'); R(c, 1, 0, 14, 11, '#1b1d24'); R(c, 2, 1, 12, 9, '#f3f7ef'); R(c, 2, 1, 12, 2, '#3f8a4a'); R(c, 3, 1, 3, 1, '#ffffff'); R(c, 3, 4, 3, 1, '#8a5f3a'); R(c, 3, 6, 3, 1, '#8a5f3a'); R(c, 9, 4, 3, 1, '#8a5f3a'); R(c, 9, 6, 3, 1, '#8a5f3a'); R(c, 3, 9, 10, 1, '#8fc6ea'); R(c, 7, 3, 1, 1, '#c0302a'); }],
+  ['KU_LEXIT', (c) => { libFloor(c); R(c, 0, 1, 16, 15, '#8a6544'); R(c, 1, 2, 14, 14, '#1b1d24'); R(c, 2, 3, 5, 13, '#c9a06a'); R(c, 9, 3, 5, 13, '#c9a06a'); R(c, 2, 3, 12, 13, '#9fc0ea33'); R(c, 7, 3, 2, 13, '#5a3e29'); R(c, 5, 0, 6, 2, '#2e8a4a'); R(c, 6, 0, 2, 1, '#ffffff'); R(c, 6, 9, 1, 2, '#c9cdd3'); R(c, 9, 9, 1, 2, '#c9cdd3'); }],
+  ['KU_BASKET', (c) => { libFloor(c); R(c, 1, 14, 14, 2, '#00000044'); R(c, 1, 6, 14, 8, '#a8763e'); R(c, 1, 6, 14, 2, '#c99a5a'); for (let x = 2; x < 15; x += 2) R(c, x, 8, 1, 6, '#8a5f3a'); R(c, 3, 7, 10, 4, '#8a3340'); R(c, 4, 8, 3, 1, '#a8424f'); R(c, 9, 9, 3, 1, '#a8424f'); R(c, 5, 3, 6, 2, '#c9a25a'); }],
+  ['KU_GLOBE', (c) => { libFloor(c); R(c, 4, 14, 8, 2, '#00000044'); R(c, 7, 11, 2, 3, '#5a3e29'); R(c, 5, 13, 6, 1, '#3a271c'); R(c, 5, 1, 6, 10, '#2f5f8a'); R(c, 4, 2, 8, 8, '#2f5f8a'); R(c, 3, 3, 10, 6, '#2f5f8a'); R(c, 5, 3, 3, 3, '#6a8a4a'); R(c, 9, 5, 2, 3, '#6a8a4a'); R(c, 6, 8, 2, 1, '#8aa86a'); R(c, 4, 3, 2, 1, '#5f8fb9'); R(c, 2, 4, 1, 5, '#c9a25a'); R(c, 13, 3, 1, 5, '#c9a25a'); R(c, 7, 0, 2, 1, '#c9a25a'); }],
+  ['KU_XTREE', (c) => { libFloor(c); R(c, 4, 14, 8, 2, '#00000044'); R(c, 6, 13, 4, 3, '#901a1e'); R(c, 7, 11, 2, 2, '#3b2a1e'); R(c, 7, 1, 2, 2, '#16352a'); R(c, 6, 3, 4, 2, '#16352a'); R(c, 5, 5, 6, 2, '#1d4a35'); R(c, 4, 7, 8, 2, '#1d4a35'); R(c, 3, 9, 10, 2, '#16352a'); R(c, 7, 0, 2, 1, '#ffd84a'); R(c, 6, 4, 1, 1, '#f1ead2'); R(c, 9, 6, 1, 1, '#f1ead2'); R(c, 5, 8, 1, 1, '#f1ead2'); R(c, 10, 9, 1, 1, '#f1ead2'); R(c, 7, 7, 1, 1, '#c0302a'); R(c, 4, 10, 1, 1, '#c0302a'); }],
 ];
+// day 17: Søndre Campus
+function kuFloor(c) { R(c, 0, 0, 16, 16, '#a9a7a1'); speckle(c, ['#b3b1ab', '#9f9d97', '#bcbab4', '#94928c'], 26, 170); R(c, 0, 15, 16, 1, '#97958f'); R(c, 15, 0, 1, 16, '#9c9a94'); R(c, 3, 3, 5, 1, '#c6c4be'); }
+function kuFWall(c) { R(c, 0, 0, 16, 16, '#e6e3dc'); R(c, 0, 0, 16, 2, '#f2f0eb'); R(c, 0, 7, 16, 8, '#a8804e'); for (let x = 0; x < 16; x += 2) { R(c, x, 7, 1, 8, '#8f6a3e'); R(c, x + 1, 7, 1, 1, '#bd9560'); } R(c, 0, 6, 16, 1, '#c9c4b8'); R(c, 0, 15, 16, 1, '#5d4630'); }
+function kuPave(c) { R(c, 0, 0, 16, 16, '#8e8c86'); R(c, 0, 0, 8, 8, '#95938d'); R(c, 8, 8, 8, 8, '#95938d'); R(c, 0, 7, 16, 1, '#77756f'); R(c, 7, 0, 1, 16, '#77756f'); R(c, 0, 15, 16, 1, '#77756f'); R(c, 15, 0, 1, 16, '#77756f'); speckle(c, ['#dfe7f2', '#a3a19b', '#e8eef6'], 9, 182); }
+function kuTile(c) { const r = rng(183); R(c, 0, 0, 16, 16, '#7f7a70'); for (let y = 0; y < 16; y += 3) for (let x = (y / 3) % 2 ? -2 : 0; x < 16; x += 4) { const xx = Math.max(0, x), w = Math.min(x + 3, 16) - xx; if (w > 0) R(c, xx, y, w, 2, ['#9b958a', '#a39d92', '#948e83', '#a8a296'][Math.floor(r() * 4)]); } speckle(c, ['#dfe7f2', '#e8eef6', '#cfd8e4'], 12, 184); }
+function libFloor(c) { R(c, 0, 0, 16, 16, '#3c4a5e'); R(c, 0, 0, 8, 8, '#405069'); R(c, 8, 8, 8, 8, '#405069'); speckle(c, ['#46566e', '#36435a', '#4a5b74'], 24, 171); R(c, 0, 0, 16, 1, '#34405a'); R(c, 0, 0, 1, 16, '#34405a'); }
+function libWall(c) { R(c, 0, 0, 16, 16, '#d6cdb8'); R(c, 0, 0, 16, 2, '#e4dccb'); R(c, 0, 9, 16, 7, '#a87a48'); for (let x = 0; x < 16; x += 8) { R(c, x, 9, 1, 6, '#8a6038'); R(c, x + 1, 10, 6, 1, '#b8895a'); } R(c, 0, 9, 16, 1, '#c9a06a'); R(c, 0, 15, 16, 1, '#5a3e29'); }
+// an oak bookshelf seen from the front: three rows of spines, title bands, a leaning book, shelf labels
+function shelfFront(c, seed) {
+  libFloor(c); R(c, 0, 0, 16, 15, '#2c1d15'); R(c, 0, 0, 16, 1, '#c9a06a'); R(c, 0, 0, 1, 15, '#a87a48'); R(c, 15, 0, 1, 15, '#8a6038');
+  const r = rng(seed), cols = ['#8a3340', '#2f4f7a', '#3f6b45', '#c99a3a', '#e9e3d0', '#5a3a6a', '#a8563a', '#2c2c33', '#7a8a9a', '#1f5a5a', '#b8b0a0'];
+  for (const y of [1, 6, 11]) {
+    let x = 1;
+    while (x < 15) {
+      const w = 1 + Math.floor(r() * 2), h = 3 + Math.floor(r() * 2), ww = Math.min(w, 15 - x), col = cols[Math.floor(r() * cols.length)];
+      if (r() < 0.06 && x < 13) { R(c, x, y + 3, 3, 1, col); x += 3; continue; } // a book lying flat
+      R(c, x, y + 4 - h, ww, h, col);
+      if (h > 3 && r() < 0.6) R(c, x, y + 1, ww, 1, r() < 0.5 ? '#e0b83f' : '#f1ead2'); // a title band
+      x += ww + (r() < 0.1 ? 1 : 0);
+    }
+    R(c, 0, y + 4, 16, 1, '#a87a48'); R(c, 0, y + 4, 16, 1, '#b8895a');
+    if (y === 6) R(c, 6, y + 4, 4, 1, '#f1ead2'); // the shelf label
+  }
+  R(c, 0, 15, 16, 1, '#00000066');
+}
 // day 15: Bodega Kronen
 function boWall(c) { R(c, 0, 0, 16, 16, '#24402f'); for (let x = 2; x < 16; x += 4) R(c, x, 0, 1, 12, '#1d3426'); R(c, 0, 12, 16, 4, '#5a3a22'); R(c, 0, 12, 16, 1, '#8d6542'); R(c, 0, 15, 16, 1, '#3a2418'); }
 function boFloor(c) { R(c, 0, 0, 16, 16, '#4f3424'); for (let y = 0; y < 16; y += 4) R(c, 0, y, 16, 1, '#432b1e'); R(c, 4, 0, 1, 4, '#432b1e'); R(c, 11, 4, 1, 4, '#432b1e'); R(c, 2, 8, 1, 4, '#432b1e'); R(c, 9, 12, 1, 4, '#432b1e'); speckle(c, ['#5a3c2a'], 6, 120); }
@@ -753,6 +838,7 @@ export const SOLID = [
   'STREE', 'SHEDGE', 'FENCE', 'SROOF', 'BARN', 'BARN_W', 'SLAMP', 'BTOP', 'BWALL', 'BWALL_W', 'STALL', 'BBARS', 'PIT', 'LOFTEDGE', 'SWALL', 'SWALL_W', 'TUNW',
   'MBLOCK', 'WBLOCK', 'MWALL', 'SHOP_BOOK', 'SHOP_CLOTH', 'SHOP_TOY', 'SHOP_GOLD', 'SHOP_GOLDDOOR', 'SHOP_DOOR', 'CAFE_WALL', 'CAFE_COUNTER', 'FACADE', 'FACADE_TOP', 'YARDGATE',
   'TIMBER', 'TIMBER_W', 'TIMBER_D', 'SCLOCK', 'KARTOTEK', 'ARKLAMP', 'ARKREOL', 'ARKREOL_T',
+  'KU_XTREE_T', 'KU_XTREE_B', 'KU_TREE', 'KU_FSIDE', 'KU_LSIDE', 'KU_PLANT', 'KU_VEND', 'KU_FACADE', 'KU_HILLBASE', 'KU_BED', 'KU_LAMP', 'KU_BENCH2', 'KU_BIKES', 'KU_LIBWIN', 'KU_LIBWIN_B', 'KU_SIGN1', 'KU_SIGN2', 'KU_SIGN3', 'SNOWPILE', 'KU_FWALL', 'KU_LOCKER', 'KU_STAIRS', 'KU_BUST', 'KU_NOTICE', 'KU_IBENCH', 'KU_LWALL', 'KU_LWIN', 'KU_SHELF', 'KU_SHELF2', 'KU_SHELF3', 'KU_SHELFB', 'KU_SILL', 'KU_PILLAR', 'KU_TABLE', 'KU_TABLE2', 'KU_DESK', 'KU_DESKPC', 'KU_TROLLEY', 'KU_COPY', 'KU_GAP', 'KU_PLAN', 'KU_BASKET', 'KU_GLOBE', 'KU_XTREE',
   'BO_WALL', 'BO_WIN', 'BO_SHELF', 'BO_MIRROR', 'BO_DART', 'BO_CHALK', 'BO_TV', 'BO_TVR', 'BO_TABLE', 'BO_TABLE2', 'BO_BAR', 'BO_TAPS', 'BO_WREATH', 'BO_PODIUM', 'BO_JUKE', 'BO_XTREE', 'CRATES', 'PAPERBIN', 'CPORT', 'CPOST', 'TARP_L', 'TARP_R', 'MAILBOX',
   'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_STABLE_L', 'F_STABLE_R', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
   ...TRANSIT_SOLID,
@@ -901,6 +987,10 @@ export const PEOPLE = {
   kaj: { skin: '#e9c09b', hair: '#c9c9cf', top: '#5a4632', topDark: '#463624', bottom: '#3a3a48' },
   inge: { skin: '#f0d0b4', hair: '#b8b8c0', top: '#3f8a4a', topDark: '#30703a', bottom: '#3a3a48', long: true, glasses: true },
   else: { skin: '#f0d0b4', hair: '#e8e8ec', top: '#6a4a8a', topDark: '#553a70', bottom: '#3a3a48', long: true },
+  // ✏️ day 17: Søndre Campus. Mo, the night guard · Niels Ploug, the librarian (since 1989, mustard cardigan, red bow tie) · Signe, a student with a deadline
+  mo: { skin: '#a8714e', hair: '#141414', top: '#22314a', topDark: '#1a263a', bottom: '#1b1d24', accent: '#f2d13a' },
+  niels: { skin: '#f0d0b4', hair: '#e2ddd0', top: '#b08a3a', topDark: '#8f6f2c', bottom: '#3a3a48', glasses: true, accent: '#c0302a' },
+  signe: { skin: '#f6d2b4', hair: '#c4782e', top: '#2b5c7a', topDark: '#22495f', bottom: '#2a2a35', long: true, accent: '#e9e3d0' },
 };
 
 const DIRS = ['down', 'left', 'right', 'up'];
