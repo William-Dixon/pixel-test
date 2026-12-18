@@ -3,7 +3,7 @@
 import { ui } from './ui.js';
 import { state, save } from './state.js';
 import { LOOK_OPTIONS, DEFAULT_LOOK, lookToPalette, personDataURL, applyPlayerLook,
-  DOG_BREEDS, DEFAULT_DOG, dogDataURL, applyDog } from './art.js';
+  DOG_BREEDS, DEFAULT_DOG, dogDataURL, applyDog, dogWear } from './art.js';
 
 const ROWS = [
   ['hair', 'Hårfarve'], ['style', 'Frisure'], ['skin', 'Hudfarve'],
@@ -27,7 +27,17 @@ export function characterCreator(editing = false) {
         ${LOOK_OPTIONS[k].map(([n, v], i) => isColor(v)
           ? `<button class="cc-sw" data-k="${k}" data-i="${i}" title="${n}" style="background:${v}"></button>`
           : `<button class="cc-txt" data-k="${k}" data-i="${i}">${n}</button>`).join('')}
-      </div></div>`).join('');
+      </div></div>`).join('')
+      // ✏️ day 18: the nissehue from Rigspolitiet (after three side missions) – on or off
+      + (state.flags.d18_nisse ? `<div class="cc-row"><div class="cc-label">Nissehue</div><div class="cc-opts">
+        <button class="cc-txt" data-nisse="1">🎅 På</button><button class="cc-txt" data-nisse="0">Af</button></div></div>` : '');
+    // ✏️ what the dog has earned to wear (day 9 straw hat, day 10 scarf, day 17 studenterhue): she can take it off
+    const has = dogWear(state.flags, dog).has;
+    const hatOpts = [['none', 'Ingen'], ...(has.straw ? [['straw', 'Stråhat']] : []), ...(has.stud ? [['stud', 'Studenterhue']] : [])];
+    const wearRows = (has.straw || has.stud ? `<div class="cc-row"><div class="cc-label">Hat</div><div class="cc-opts">
+        ${hatOpts.map(([k, n]) => `<button class="cc-txt" data-hat="${k}">${n}</button>`).join('')}</div></div>` : '')
+      + (has.scarf ? `<div class="cc-row"><div class="cc-label">Tørklæde</div><div class="cc-opts">
+        <button class="cc-txt" data-scarf="1">Rødt tørklæde</button><button class="cc-txt" data-scarf="0">Intet</button></div></div>` : '');
 
     const m = ui.modal(`
       <div class="cc-steps">${STEPS.map((s, i) => `<button class="cc-step" data-step="${i}"><b>${i + 1}</b>${s}</button>`).join('')}</div>
@@ -58,6 +68,7 @@ export function characterCreator(editing = false) {
               </div></div>
               <div class="cc-row"><div class="cc-label">Pels</div><div class="cc-opts cc-coats"></div></div>
               <div class="cc-row"><div class="cc-label">Navn</div><div class="cc-opts"><input class="cc-in cc-dname" maxlength="16" autocomplete="off" placeholder="fx ${DOG_NAMES[0]}"></div></div>
+              ${wearRows}
             </div>
           </div>
         </div>
@@ -83,12 +94,16 @@ export function characterCreator(editing = false) {
     const render = () => {
       // preview
       $('.cc-front').src = personDataURL(lookToPalette(look), 'down', 12);
-      $('.cc-dog').src = dogDataURL(dog, 'left', 7);
+      const w = dogWear(state.flags, dog);
+      $('.cc-dog').src = dogDataURL(dog, 'left', 7, w);
       $('.cc-name').textContent = name || '?';
       $('.cc-dogname').innerHTML = dog.name ? `og makkeren <b>${esc(dog.name)}</b>` : '&nbsp;';
       // option highlights
       box.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('on', look[b.dataset.k] === LOOK_OPTIONS[b.dataset.k][+b.dataset.i][1]));
       box.querySelectorAll('[data-breed]').forEach((b) => b.classList.toggle('on', b.dataset.breed === dog.breed));
+      box.querySelectorAll('[data-hat]').forEach((b) => b.classList.toggle('on', (w.hat || 'none') === b.dataset.hat));
+      box.querySelectorAll('[data-scarf]').forEach((b) => b.classList.toggle('on', w.scarf === (b.dataset.scarf === '1')));
+      box.querySelectorAll('[data-nisse]').forEach((b) => b.classList.toggle('on', !!look.nisse === (b.dataset.nisse === '1')));
       renderCoats();
       // steps
       box.querySelectorAll('.cc-page').forEach((p) => p.classList.toggle('hidden', +p.dataset.page !== step));
@@ -122,6 +137,9 @@ export function characterCreator(editing = false) {
     dIn.onkeydown = (e) => { if (e.code === 'Enter') finish(); };
     box.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { look[b.dataset.k] = LOOK_OPTIONS[b.dataset.k][+b.dataset.i][1]; render(); });
     box.querySelectorAll('[data-breed]').forEach((b) => b.onclick = () => { dog.breed = b.dataset.breed; dog.coat = 0; render(); });
+    box.querySelectorAll('[data-hat]').forEach((b) => b.onclick = () => { dog.hat = b.dataset.hat; render(); });
+    box.querySelectorAll('[data-scarf]').forEach((b) => b.onclick = () => { dog.scarf = b.dataset.scarf === '1'; render(); });
+    box.querySelectorAll('[data-nisse]').forEach((b) => b.onclick = () => { look.nisse = b.dataset.nisse === '1'; render(); });
     box.querySelectorAll('.cc-step').forEach((b) => b.onclick = () => goTo(+b.dataset.step));
     $('.back').onclick = () => goTo(Math.max(0, step - 1));
     $('.next').onclick = () => (step < 2 ? goTo(step + 1) : finish());

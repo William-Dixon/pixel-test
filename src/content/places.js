@@ -13,6 +13,7 @@ import { flag } from '../state.js';
 import { SANDBY } from './sandby.js';
 import { STATION_PLACES } from './stations.js';
 import { campusDecor } from './campusart.js';
+import { pgDecor } from './pgart.js';
 
 const lit = (k) => (x, y) => TILE[`${((x * 7 + y * 13) % 5) < 3 ? 'WINL' : 'WIND'}_${k}`];
 
@@ -57,7 +58,16 @@ const HJEM = {
 };
 
 // ---------- legend for H.C. Andersens Boulevard (day 3) ----------
-const POL = { ...OUT, '+': 'MDOWN_C' };
+const POL = { ...OUT, '+': 'MDOWN_C', '{': 'PG_GATE_L', '}': 'PG_GATE_R' };
+// ✏️ day 18: Rundgården – 44 m across, 44 pairs of columns carrying the offices, floor of Faxe limestone.
+// '.' the open courtyard, ':' under the colonnade, 'o' the ring of columns (drawn by pgart.js), F = the inner facade,
+// K = the basement door ("Teknisk Efterforskning"), E = the stairs down to Polititorvet, X = the Christmas tree, s = snow
+const PGG = { '#': 'PG_ROOF', F: 'PG_FACE', '.': 'PG_FLOOR', ':': 'PG_ARC', o: 'PG_RING', K: 'PG_KDOOR', E: 'PG_EXIT', X: 'PG_TREE', s: 'SNOWPILE' };
+// Kasper's lab in the basement
+const LAB = {
+  '#': 'IWALL_TOP', W: 'LAB_WALL', '.': 'LAB_FLOOR', U: 'LAB_STAIRS', B: 'LAB_BOARD', k: 'LAB_CLOCK', p: 'LAB_POSTER', V: 'LAB_RACK_T', v: 'LAB_RACK', g: 'LAB_GAP',
+  D: 'LAB_DESK', C: 'LAB_PC', A: 'LAB_MIX', R: 'LAB_REEL', L: 'LAB_LOCKER', x: 'LAB_COFFEE', T: 'LAB_TREE', h: 'LAB_SOFA', t: 'LAB_TABLE', b: 'LAB_BOXES',
+};
 const BLVD = { ...OUT, '+': 'MDOWN', D: 'DOORWAY_stone', '%': 'BUSLANE', '&': 'BUSLANE_TXT', p: 'PV_L', q: 'PV_R', M: 'METRO' };
 
 // ---------- legend for a rooftop terrace ----------
@@ -225,8 +235,8 @@ export const PLACES = {
           'bnbnbRRRRRRRRRRRRRRRRRRRRbnbnb',
           'bnbnbSLSLSLSLSLLSLSLSLSLSbnbnb',
           'bnbnbSLSLSLSLSPQSLSLSLSLSbnbnb',
-          'bnbnbSLSLSLSLS[]SLSLSLSLSbnbnb',
-          'bnbnbkkkk..i..__..i..kkkkbnbnb',
+          'bnbnbSLSLSLSLS[]SLSLSL{}Sbnbnb',
+          'bnbnbkkkk..i..__..i...__kbnbnb',
           'bnbnb....................bnbnb',
           'bndnb.Cc..............Cc.bndnb',
           'tgtgH....................Hgtgt',
@@ -241,9 +251,10 @@ export const PLACES = {
           '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
         ],
         // 'start' = coming up the stairs from Polititorvet metro
-        spawn: { start: { x: 20, y: 11, dir: 'down' }, door: { x: 14, y: 5, dir: 'down' } },
+        spawn: { start: { x: 20, y: 11, dir: 'down' }, door: { x: 14, y: 5, dir: 'down' }, gaard: { x: 22, y: 6, dir: 'down' } },
         doors: [
           { x: 14, y: 4, w: 2, h: 1, to: 'inside', at: 'door' },
+          { x: 22, y: 4, w: 2, h: 1, to: 'gaard', at: 'gate', day: 18, locked: 'En høj jernport ind til Rundgården. På en messingplade: "RUNDGÅRDEN · Efter kl. 17 kun for personale". Den er låst.' },
           { x: 20, y: 10, w: 2, h: 1, place: 'm_polititorvet', area: 'platform', at: 'stairs' },
         ],
         marker: { x: 15, y: 3 }, // the "!" above the entrance sign (between the two door tiles)
@@ -258,6 +269,91 @@ export const PLACES = {
           { id: 'metro', char: 'M', label: 'Metro', say: 'M – Polititorvet. Trappen ned til metroen. Herfra kommer du ud i hele byen – og til Hovedbanegården, hvor togene går.' },
           { id: 'xmastree', char: 'F', label: 'Juletræ', say: 'Et juletræ på Polititorvet. Nogen fra færdselsafdelingen har hængt en lille politihue i toppen.' },
           { id: 'xmastree', char: 'J', label: 'Juletræ' },
+          { id: 'pg_gate', char: '{', label: 'Porten til Rundgården' },
+          { id: 'pg_gate', char: '}', label: 'Porten til Rundgården' },
+        ],
+      },
+
+      // ✏️ day 18: Rundgården, the round courtyard (drawn by content/pgart.js). The basement door leads to Kasper's lab.
+      gaard: {
+        name: 'Rundgården · Politigården',
+        outdoor: true,
+        legend: PGG,
+        decorate: pgDecor,
+        rows: [
+          '#########FFFFFFFF#########',
+          '########F::::::::F########',
+          '######FK::::::::::FF######',
+          '#####F:::ooo::ooo:::F#####',
+          '#####::ooo......ooo::#####',
+          '####F::o..........o::F####',
+          '####::oo..........oo::####',
+          '####:oo............oo:####',
+          '###F:oo............oo:F###',
+          '###:::..............:::###',
+          '###:::......XX......:::###',
+          '###:::..............:::###',
+          '####:oo............oo:####',
+          '####:oo.s..........oo:####',
+          '####::oo..........oo::####',
+          '#####::o..........o::#####',
+          '#####::ooo......ooo::#####',
+          '######:::ooo::ooo:::######',
+          '########::::::::::########',
+          '#########::::::::#########',
+          '############EE############',
+        ],
+        spawn: { gate: { x: 12, y: 18, dir: 'up' }, kaelder: { x: 7, y: 3, dir: 'down' }, start: { x: 12, y: 18, dir: 'up' } },
+        doors: [
+          { x: 12, y: 20, w: 2, h: 1, to: 'outside', at: 'gaard' },
+          { x: 7, y: 2, w: 1, h: 1, to: 'kaelder', at: 'stairs' },
+        ],
+        objects: [
+          { id: 'pg_kdoor', char: 'K', label: 'Kælderdøren' },
+          { id: 'pg_tree', char: 'X', label: 'Juletræet' },
+          { id: 'pg_face', char: 'F', label: 'Vinduerne' },
+          { id: 'pg_snow', char: 's', label: 'Snebunke' },
+        ],
+      },
+
+      // ✏️ day 18: Kasper's lab in the basement (Teknisk Efterforskning · Lyd og billede)
+      kaelder: {
+        name: 'Kælderen · Teknisk Efterforskning',
+        legend: LAB,
+        dark: 0.3,
+        lights: [[2.5, 4.2, 0x7ac8f0, 0.9], [7.5, 4.6, 0xffd27a, 0.8], [10, 4.6, 0xffd27a, 0.6], [17.5, 2, 0x4ade80, 1.1], [20.5, 6.4, 0xf472b6, 0.6], [9, 7.6, 0xfff0d0, 1.2], [3, 8, 0xfff0d0, 0.9], [15.5, 8, 0xfff0d0, 0.9]],
+        rows: [
+          '######################',
+          '#UUWWBBWWWkWWpWVVVVVg#',
+          '#..............vvvvvg#',
+          '#....................#',
+          '#DCD..AAAR.....LL..x.#',
+          '#....................#',
+          '#...................T#',
+          '#hh.....tt...........#',
+          '#.......tt.....bb....#',
+          '#....................#',
+          '######################',
+        ],
+        spawn: { stairs: { x: 2, y: 3, dir: 'down' } },
+        doors: [{ x: 1, y: 1, w: 2, h: 1, to: 'gaard', at: 'kaelder' }],
+        objects: [
+          { id: 'lab_pc', char: 'C', label: 'Kaspers computer' },
+          { id: 'lab_pc', char: 'D', label: 'Kaspers skrivebord' },
+          { id: 'lab_mix', char: 'A', label: 'Lydbordet' },
+          { id: 'lab_reel', char: 'R', label: 'Båndoptageren' },
+          { id: 'lab_board', char: 'B', label: 'Whiteboard' },
+          { id: 'lab_clock', char: 'k', label: 'Ur' },
+          { id: 'lab_poster', char: 'p', label: 'Plakat' },
+          { id: 'lab_rack', char: 'V', label: 'Serverne' },
+          { id: 'lab_rack', char: 'v', label: 'Serverne' },
+          { id: 'lab_gap', char: 'g', label: 'Sprækken bag serverne' },
+          { id: 'lab_locker', char: 'L', label: 'Bevisskabe' },
+          { id: 'lab_coffee', char: 'x', label: 'Kaffemaskine' },
+          { id: 'lab_tree', char: 'T', label: 'Juletræ' },
+          { id: 'lab_sofa', char: 'h', label: 'Sofa' },
+          { id: 'lab_table', char: 't', label: 'Arbejdsbord' },
+          { id: 'lab_boxes', char: 'b', label: 'Kasser' },
         ],
       },
 
@@ -1058,7 +1154,7 @@ export const PLACES = {
           ',,,,,,,,,,,,,,,,,,,,,,,,',
           'tgggtgggtgggtgggtgggtggg',
         ],
-        spawn: { west: { x: 1, y: 5, dir: 'right' } },
+        spawn: { west: { x: 1, y: 5, dir: 'right' }, car: { x: 4, y: 5, dir: 'right' } },
         doors: [{ x: 0, y: 5, w: 1, h: 5, to: 'outside', at: 'east' }],
         glows: ['j'],
         objects: [

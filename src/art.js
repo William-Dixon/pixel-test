@@ -766,6 +766,39 @@ const TILE_DEFS = [
   ['KU_DESKPC', (c) => { libFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 0, 2, 16, 11, '#c9a06a'); R(c, 0, 2, 16, 2, '#e0bc84'); R(c, 0, 12, 16, 1, '#8a6544'); R(c, 2, 0, 12, 9, '#16171c'); R(c, 3, 1, 10, 7, '#1c4a6a'); R(c, 3, 1, 10, 1, '#901a1e'); R(c, 4, 3, 6, 1, '#e9eef6'); R(c, 4, 5, 8, 1, '#7ac8f0'); R(c, 4, 6, 5, 1, '#7ac8f0'); R(c, 7, 9, 2, 1, '#16171c'); R(c, 3, 10, 10, 2, '#3a3d46'); for (let x = 4; x < 12; x += 2) R(c, x, 10, 1, 1, '#6c717d'); }],
   ['KU_TROLLEY', (c) => { libFloor(c); R(c, 1, 13, 14, 2, '#00000044'); R(c, 1, 5, 14, 2, '#a7adb8'); R(c, 1, 10, 14, 2, '#a7adb8'); R(c, 1, 1, 1, 12, '#6c717d'); R(c, 14, 1, 1, 12, '#6c717d'); const cols = ['#8a3340', '#2f4f7a', '#3f6b45', '#c99a3a', '#e9e3d0', '#5a3a6a', '#a8563a']; for (let x = 2; x < 14; x += 2) { R(c, x, 1, 2, 4, cols[(x / 2) % 7]); R(c, x, 1, 2, 1, '#ffffff33'); R(c, x, 6 + (x % 3 ? 1 : 0), 2, 4 - (x % 3 ? 1 : 0), cols[(x / 2 + 3) % 7]); } R(c, 2, 13, 2, 2, '#1b1d24'); R(c, 12, 13, 2, 2, '#1b1d24'); }],
   ['KU_COPY', (c) => { libFloor(c); R(c, 1, 14, 14, 2, '#00000055'); R(c, 1, 2, 14, 12, '#dfe2e6'); R(c, 1, 2, 14, 3, '#f1f3f5'); R(c, 2, 5, 12, 1, '#9aa0aa'); R(c, 2, 7, 12, 2, '#5c6066'); R(c, 9, 10, 4, 2, '#2a2c33'); R(c, 10, 10, 1, 1, '#ff8a3a'); R(c, 3, 10, 4, 3, '#c9cdd3'); R(c, 3, 12, 4, 1, '#f6f2e6'); }],
+
+  // ✏️ DAY 18 · Politigården. The gate to Rundgården in the facade on Polititorvet (an arch with an iron grille and a lantern)
+  ['PG_GATE_L', (c) => { R(c, 0, 0, 16, 16, '#9a8c6c'); R(c, 0, 0, 16, 1, '#ab9d7c'); R(c, 4, 3, 12, 13, '#14161c'); R(c, 6, 2, 10, 1, '#14161c'); R(c, 8, 1, 8, 1, '#14161c'); R(c, 3, 3, 1, 13, '#7d7258'); R(c, 5, 2, 1, 1, '#7d7258'); R(c, 7, 1, 1, 1, '#7d7258'); for (let x = 6; x < 16; x += 3) R(c, x, 3, 1, 13, '#3a3d46'); R(c, 4, 9, 12, 1, '#3a3d46'); R(c, 6, 6, 10, 3, '#e8b85a33'); R(c, 1, 5, 2, 3, '#e8b85a'); R(c, 1, 4, 2, 1, '#2c2c33'); }],
+  ['PG_GATE_R', (c) => { R(c, 0, 0, 16, 16, '#9a8c6c'); R(c, 0, 0, 16, 1, '#ab9d7c'); R(c, 0, 3, 12, 13, '#14161c'); R(c, 0, 2, 10, 1, '#14161c'); R(c, 0, 1, 8, 1, '#14161c'); R(c, 12, 3, 1, 13, '#7d7258'); R(c, 10, 2, 1, 1, '#7d7258'); R(c, 8, 1, 1, 1, '#7d7258'); for (let x = 1; x < 12; x += 3) R(c, x, 3, 1, 13, '#3a3d46'); R(c, 0, 9, 12, 1, '#3a3d46'); R(c, 0, 6, 10, 3, '#e8b85a33'); R(c, 13, 5, 2, 3, '#e8b85a'); R(c, 13, 4, 2, 1, '#2c2c33'); }],
+  // Rundgården (the overlay in content/pgart.js draws the floor and the 44 pairs of columns; these lie underneath)
+  ['PG_FLOOR', (c) => pgFloor(c, 0)],
+  ['PG_ARC', (c) => pgFloor(c, 1)],
+  ['PG_RING', (c) => pgFloor(c, 1)],
+  ['PG_ROOF', (c) => { R(c, 0, 0, 16, 16, '#3a3f4a'); R(c, 0, 0, 16, 7, '#dfe6ef'); R(c, 0, 7, 16, 1, '#b9c4d2'); speckle(c, ['#cfd8e4', '#eef3f8'], 10, 381); R(c, 0, 12, 16, 1, '#2c3039'); }],
+  ['PG_FACE', (c) => pgFace(c, false)],
+  ['PG_KDOOR', (c) => { pgFace(c, true); R(c, 3, 4, 10, 12, '#1a1c22'); R(c, 4, 5, 8, 11, '#4a3828'); R(c, 4, 10, 8, 1, '#3a2a1e'); R(c, 10, 9, 1, 2, '#d9c27a'); R(c, 3, 2, 10, 2, '#e9e3d0'); R(c, 4, 2, 8, 1, '#2c2c33'); }],
+  ['PG_EXIT', (c) => { R(c, 0, 0, 16, 16, '#14161c'); R(c, 0, 0, 16, 3, '#2a2d36'); for (let y = 4; y < 16; y += 3) R(c, 1, y, 14, 1, '#3a3d46'); }],
+  ['PG_TREE', (c) => pgFloor(c, 0)],
+  // Kasper's lab in the basement: "Teknisk Efterforskning · Lyd og billede" (no window – nine years and counting)
+  ['LAB_WALL', (c) => labWall(c)],
+  ['LAB_FLOOR', (c) => labFloor(c)],
+  ['LAB_STAIRS', (c) => { R(c, 0, 0, 16, 16, '#1b1d24'); for (let y = 2; y < 16; y += 3) { R(c, 1, y, 14, 2, '#6b7280'); R(c, 1, y, 14, 1, '#8b93a1'); } R(c, 0, 0, 1, 16, '#c9d3c0'); R(c, 15, 0, 1, 16, '#c9d3c0'); R(c, 2, 0, 1, 16, '#d0a020'); }],
+  ['LAB_BOARD', (c) => { labWall(c); R(c, 0, 2, 16, 10, '#f4f6f8'); R(c, 0, 2, 16, 1, '#9aa3ad'); R(c, 0, 11, 16, 1, '#9aa3ad'); R(c, 1, 4, 6, 1, '#2f4f9a'); R(c, 1, 6, 9, 1, '#2f4f9a'); R(c, 9, 4, 5, 4, '#ffe680'); R(c, 10, 5, 3, 1, '#8a7a3a'); R(c, 2, 8, 4, 2, '#c0302a'); R(c, 3, 8, 2, 1, '#f4f6f8'); R(c, 0, 12, 16, 1, '#5c6066'); R(c, 4, 12, 3, 1, '#c0302a'); }],
+  ['LAB_CLOCK', (c) => { labWall(c); R(c, 4, 2, 8, 8, '#2c2c33'); R(c, 5, 3, 6, 6, '#f4f1ea'); R(c, 7, 4, 1, 3, '#16171c'); R(c, 8, 6, 2, 1, '#16171c'); R(c, 7, 6, 1, 1, '#c0302a'); }],
+  ['LAB_POSTER', (c) => { labWall(c); R(c, 2, 1, 12, 11, '#16213a'); R(c, 3, 2, 10, 9, '#22345a'); for (let x = 4; x < 12; x++) R(c, x, 6 - Math.round(Math.sin(x * 1.3) * 2), 1, 1 + Math.abs(Math.round(Math.cos(x) * 3)), '#7ac8f0'); R(c, 4, 9, 8, 1, '#e9eef6'); }],
+  ['LAB_RACK_T', (c) => { labWall(c); R(c, 1, 1, 14, 15, '#1b1d24'); R(c, 2, 2, 12, 14, '#26282f'); for (let y = 3; y < 16; y += 3) { R(c, 3, y, 10, 2, '#33363f'); R(c, 4, y, 1, 1, '#4ade80'); R(c, 6, y, 1, 1, y % 2 ? '#fbbf24' : '#4ade80'); R(c, 9, y + 1, 3, 1, '#14161c'); } }],
+  ['LAB_RACK', (c) => { labFloor(c); R(c, 1, 0, 14, 14, '#1b1d24'); R(c, 2, 0, 12, 13, '#26282f'); for (let y = 0; y < 12; y += 3) { R(c, 3, y, 10, 2, '#33363f'); R(c, 4, y, 1, 1, '#4ade80'); R(c, 8, y, 1, 1, '#60a5fa'); R(c, 9, y + 1, 3, 1, '#14161c'); } R(c, 1, 14, 14, 2, '#00000066'); R(c, 3, 12, 2, 2, '#f97316'); R(c, 11, 12, 2, 2, '#3b82f6'); }],
+  ['LAB_GAP', (c) => { R(c, 0, 0, 16, 16, '#0d0e12'); R(c, 0, 0, 3, 16, '#1b1d24'); R(c, 6, 4, 1, 12, '#f97316'); R(c, 9, 2, 1, 14, '#3b82f6'); R(c, 12, 6, 1, 10, '#facc15'); }],
+  ['LAB_DESK', (c) => { labFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 0, 4, 16, 9, '#6b7280'); R(c, 0, 4, 16, 2, '#9ca3af'); R(c, 0, 12, 16, 1, '#4b5563'); R(c, 1, 0, 6, 6, '#16171c'); R(c, 2, 1, 4, 4, '#14532d'); R(c, 2, 2, 3, 1, '#4ade80'); R(c, 2, 4, 2, 1, '#4ade80'); R(c, 9, 7, 5, 3, '#2c2c33'); R(c, 10, 8, 1, 1, '#9ca3af'); R(c, 12, 8, 1, 1, '#9ca3af'); R(c, 3, 8, 4, 2, '#f4f1ea'); R(c, 3, 8, 4, 1, '#8b5a2b'); }],
+  ['LAB_PC', (c) => { labFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 0, 4, 16, 9, '#6b7280'); R(c, 0, 4, 16, 2, '#9ca3af'); R(c, 0, 12, 16, 1, '#4b5563'); R(c, 0, 0, 16, 7, '#16171c'); R(c, 1, 1, 6, 5, '#0f2742'); R(c, 9, 1, 6, 5, '#0f2742'); for (let x = 1; x < 7; x++) R(c, x, 3 + Math.round(Math.sin(x) * 1.5), 1, 1, '#7ac8f0'); R(c, 10, 2, 4, 1, '#4ade80'); R(c, 10, 4, 3, 1, '#4ade80'); R(c, 4, 9, 8, 2, '#2c2c33'); for (let x = 5; x < 11; x += 2) R(c, x, 9, 1, 1, '#6c717d'); R(c, 13, 9, 2, 2, '#c0302a'); }],
+  ['LAB_MIX', (c) => { labFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 0, 2, 16, 11, '#2c2f38'); R(c, 0, 2, 16, 1, '#4b5060'); for (let x = 1; x < 16; x += 3) { R(c, x, 4, 1, 6, '#14161c'); R(c, x, 5 + (x % 4), 2, 1, '#d1d5db'); R(c, x + 1, 3, 1, 1, ['#4ade80', '#fbbf24', '#ef4444'][x % 3]); } R(c, 0, 11, 16, 1, '#4b5060'); }],
+  ['LAB_REEL', (c) => { labFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 1, 0, 14, 13, '#c9cdd3'); R(c, 1, 0, 14, 1, '#e5e7eb'); for (const x of [2, 9]) { R(c, x, 1, 5, 5, '#2c2c33'); R(c, x + 1, 2, 3, 3, '#6b7280'); R(c, x + 2, 3, 1, 1, '#c9cdd3'); } R(c, 6, 4, 4, 1, '#3a2a1e'); R(c, 3, 8, 10, 2, '#16171c'); R(c, 4, 8, 2, 1, '#ef4444'); R(c, 7, 8, 2, 1, '#4ade80'); R(c, 2, 11, 12, 1, '#9ca3af'); }],
+  ['LAB_LOCKER', (c) => { labFloor(c); R(c, 0, 14, 16, 2, '#00000055'); R(c, 1, 0, 14, 14, '#4b6a5a'); R(c, 1, 0, 14, 1, '#6b8a7a'); R(c, 7, 0, 2, 14, '#3a5446'); for (const x of [3, 11]) { R(c, x, 2, 2, 1, '#2c3a33'); R(c, x, 4, 2, 1, '#2c3a33'); R(c, x, 8, 1, 2, '#c9cdd3'); } R(c, 2, 10, 4, 2, '#f4f1ea'); R(c, 10, 10, 4, 2, '#f4f1ea'); }],
+  ['LAB_COFFEE', (c) => { labFloor(c); R(c, 0, 14, 16, 2, '#00000055'); R(c, 3, 0, 10, 14, '#2c2c33'); R(c, 3, 0, 10, 1, '#4b5060'); R(c, 5, 2, 6, 3, '#c0302a'); R(c, 6, 3, 4, 1, '#f4f1ea'); R(c, 6, 7, 4, 4, '#14161c'); R(c, 7, 9, 2, 2, '#f4f1ea'); R(c, 7, 9, 2, 1, '#6b4a2e'); R(c, 11, 6, 1, 1, '#4ade80'); }],
+  ['LAB_TREE', (c) => { labFloor(c); R(c, 4, 14, 8, 2, '#00000055'); R(c, 6, 11, 4, 4, '#7a4a2a'); R(c, 7, 1, 2, 2, '#2f6b3f'); R(c, 5, 3, 6, 3, '#2f6b3f'); R(c, 4, 6, 8, 3, '#2a5e37'); R(c, 3, 9, 10, 2, '#24532f'); R(c, 7, 0, 2, 1, '#facc15'); for (const [x, y, col] of [[5, 4, '#60a5fa'], [9, 5, '#f472b6'], [6, 7, '#4ade80'], [10, 8, '#60a5fa'], [4, 9, '#facc15'], [8, 9, '#f472b6']]) R(c, x, y, 1, 1, col); R(c, 11, 10, 3, 2, '#9ca3af'); }],
+  ['LAB_SOFA', (c) => { labFloor(c); R(c, 0, 14, 16, 2, '#00000055'); R(c, 0, 3, 16, 11, '#7a5a3a'); R(c, 0, 3, 16, 4, '#8a6a4a'); R(c, 0, 7, 16, 1, '#5a3e29'); R(c, 4, 8, 6, 4, '#c0302a'); R(c, 5, 9, 4, 1, '#f4f1ea'); R(c, 11, 4, 3, 2, '#a3a3a3'); }],
+  ['LAB_TABLE', (c) => { labFloor(c); R(c, 0, 13, 16, 2, '#00000055'); R(c, 0, 2, 16, 11, '#b8a07a'); R(c, 0, 2, 16, 1, '#d1bd98'); R(c, 0, 12, 16, 1, '#8a7656'); R(c, 2, 4, 5, 3, '#16171c'); R(c, 3, 5, 3, 1, '#7ac8f0'); R(c, 9, 4, 4, 4, '#c9cdd3'); R(c, 10, 5, 2, 2, '#3a2a1e'); R(c, 3, 9, 9, 1, '#ef4444'); R(c, 4, 10, 6, 1, '#3b82f6'); }],
+  ['LAB_BOXES', (c) => { labFloor(c); R(c, 0, 14, 16, 2, '#00000055'); R(c, 0, 4, 9, 10, '#b98a52'); R(c, 0, 4, 9, 1, '#d4a76a'); R(c, 7, 1, 9, 13, '#a87a48'); R(c, 7, 1, 9, 1, '#c99a5f'); R(c, 9, 5, 5, 3, '#f4f1ea'); R(c, 10, 6, 3, 1, '#c0302a'); R(c, 2, 8, 5, 1, '#6b4a2e'); }],
   ['KU_GAP', (c) => { libFloor(c); R(c, 0, 0, 16, 16, '#090a0e'); R(c, 0, 0, 3, 16, '#dfe2e6'); R(c, 13, 0, 3, 16, '#b08a5a'); R(c, 3, 13, 10, 3, '#16181e'); R(c, 6, 14, 3, 1, '#2a2c33'); }],
   ['KU_PLAN', (c) => { libFloor(c); R(c, 3, 10, 1, 5, '#3a3f4a'); R(c, 12, 10, 1, 5, '#3a3f4a'); R(c, 2, 14, 12, 1, '#00000044'); R(c, 1, 0, 14, 11, '#1b1d24'); R(c, 2, 1, 12, 9, '#f3f7ef'); R(c, 2, 1, 12, 2, '#3f8a4a'); R(c, 3, 1, 3, 1, '#ffffff'); R(c, 3, 4, 3, 1, '#8a5f3a'); R(c, 3, 6, 3, 1, '#8a5f3a'); R(c, 9, 4, 3, 1, '#8a5f3a'); R(c, 9, 6, 3, 1, '#8a5f3a'); R(c, 3, 9, 10, 1, '#8fc6ea'); R(c, 7, 3, 1, 1, '#c0302a'); }],
   ['KU_LEXIT', (c) => { libFloor(c); R(c, 0, 1, 16, 15, '#8a6544'); R(c, 1, 2, 14, 14, '#1b1d24'); R(c, 2, 3, 5, 13, '#c9a06a'); R(c, 9, 3, 5, 13, '#c9a06a'); R(c, 2, 3, 12, 13, '#9fc0ea33'); R(c, 7, 3, 2, 13, '#5a3e29'); R(c, 5, 0, 6, 2, '#2e8a4a'); R(c, 6, 0, 2, 1, '#ffffff'); R(c, 6, 9, 1, 2, '#c9cdd3'); R(c, 9, 9, 1, 2, '#c9cdd3'); }],
@@ -780,6 +813,19 @@ function kuPave(c) { R(c, 0, 0, 16, 16, '#8e8c86'); R(c, 0, 0, 8, 8, '#95938d');
 function kuTile(c) { const r = rng(183); R(c, 0, 0, 16, 16, '#7f7a70'); for (let y = 0; y < 16; y += 3) for (let x = (y / 3) % 2 ? -2 : 0; x < 16; x += 4) { const xx = Math.max(0, x), w = Math.min(x + 3, 16) - xx; if (w > 0) R(c, xx, y, w, 2, ['#9b958a', '#a39d92', '#948e83', '#a8a296'][Math.floor(r() * 4)]); } speckle(c, ['#dfe7f2', '#e8eef6', '#cfd8e4'], 12, 184); }
 function libFloor(c) { R(c, 0, 0, 16, 16, '#3c4a5e'); R(c, 0, 0, 8, 8, '#405069'); R(c, 8, 8, 8, 8, '#405069'); speckle(c, ['#46566e', '#36435a', '#4a5b74'], 24, 171); R(c, 0, 0, 16, 1, '#34405a'); R(c, 0, 0, 1, 16, '#34405a'); }
 function libWall(c) { R(c, 0, 0, 16, 16, '#d6cdb8'); R(c, 0, 0, 16, 2, '#e4dccb'); R(c, 0, 9, 16, 7, '#a87a48'); for (let x = 0; x < 16; x += 8) { R(c, x, 9, 1, 6, '#8a6038'); R(c, x + 1, 10, 6, 1, '#b8895a'); } R(c, 0, 9, 16, 1, '#c9a06a'); R(c, 0, 15, 16, 1, '#5a3e29'); }
+
+// ✏️ DAY 18 helpers: Rundgården's Faxe limestone (pale, with snow), the inner facade of Politigården, the basement lab
+function pgFloor(c, kind) {
+  R(c, 0, 0, 16, 16, kind ? '#8f8a7c' : '#d9d2c0');
+  R(c, 0, 0, 16, 1, kind ? '#7c776a' : '#c4bca8'); R(c, 0, 8, 16, 1, kind ? '#7c776a' : '#c4bca8'); R(c, 0, 0, 1, 8, kind ? '#7c776a' : '#c4bca8'); R(c, 8, 8, 1, 8, kind ? '#7c776a' : '#c4bca8');
+  speckle(c, kind ? ['#9b968a', '#857f71'] : ['#e8e2d2', '#cbc3ae', '#f2eee6'], 14, kind ? 391 : 392);
+}
+function pgFace(c, door) {
+  R(c, 0, 0, 16, 16, '#c9bfa5'); R(c, 0, 0, 16, 1, '#ddd4bd'); R(c, 0, 15, 16, 1, '#8c8268'); R(c, 0, 7, 16, 1, '#b5ab90');
+  if (!door) { R(c, 4, 2, 8, 4, '#2a2620'); R(c, 5, 3, 6, 3, '#f2c66a'); R(c, 7, 3, 1, 3, '#2a2620'); R(c, 4, 9, 8, 5, '#2a2620'); R(c, 5, 10, 6, 4, '#3a3d46'); R(c, 7, 10, 1, 4, '#2a2620'); }
+}
+function labWall(c) { R(c, 0, 0, 16, 16, '#c9d3c0'); R(c, 0, 0, 16, 2, '#dfe6d6'); R(c, 0, 10, 16, 6, '#7d8f7a'); R(c, 0, 10, 16, 1, '#93a58f'); R(c, 0, 15, 16, 1, '#4b5a49'); R(c, 0, 1, 16, 1, '#8b93a1'); R(c, 0, 3, 16, 1, '#a3abb8'); }
+function labFloor(c) { R(c, 0, 0, 16, 16, '#5c6066'); R(c, 0, 0, 8, 8, '#62666d'); R(c, 8, 8, 8, 8, '#62666d'); speckle(c, ['#6c7078', '#53575d'], 16, 393); R(c, 0, 0, 16, 1, '#52565c'); R(c, 0, 0, 1, 16, '#52565c'); }
 // an oak bookshelf seen from the front: three rows of spines, title bands, a leaning book, shelf labels
 function shelfFront(c, seed) {
   libFloor(c); R(c, 0, 0, 16, 15, '#2c1d15'); R(c, 0, 0, 16, 1, '#c9a06a'); R(c, 0, 0, 1, 15, '#a87a48'); R(c, 15, 0, 1, 15, '#8a6038');
@@ -838,6 +884,7 @@ export const SOLID = [
   'STREE', 'SHEDGE', 'FENCE', 'SROOF', 'BARN', 'BARN_W', 'SLAMP', 'BTOP', 'BWALL', 'BWALL_W', 'STALL', 'BBARS', 'PIT', 'LOFTEDGE', 'SWALL', 'SWALL_W', 'TUNW',
   'MBLOCK', 'WBLOCK', 'MWALL', 'SHOP_BOOK', 'SHOP_CLOTH', 'SHOP_TOY', 'SHOP_GOLD', 'SHOP_GOLDDOOR', 'SHOP_DOOR', 'CAFE_WALL', 'CAFE_COUNTER', 'FACADE', 'FACADE_TOP', 'YARDGATE',
   'TIMBER', 'TIMBER_W', 'TIMBER_D', 'SCLOCK', 'KARTOTEK', 'ARKLAMP', 'ARKREOL', 'ARKREOL_T',
+  'PG_RING', 'PG_ROOF', 'PG_FACE', 'PG_TREE', 'LAB_WALL', 'LAB_BOARD', 'LAB_CLOCK', 'LAB_POSTER', 'LAB_RACK_T', 'LAB_RACK', 'LAB_GAP', 'LAB_DESK', 'LAB_PC', 'LAB_MIX', 'LAB_REEL', 'LAB_LOCKER', 'LAB_COFFEE', 'LAB_TREE', 'LAB_SOFA', 'LAB_TABLE', 'LAB_BOXES',
   'KU_XTREE_T', 'KU_XTREE_B', 'KU_TREE', 'KU_FSIDE', 'KU_LSIDE', 'KU_PLANT', 'KU_VEND', 'KU_FACADE', 'KU_HILLBASE', 'KU_BED', 'KU_LAMP', 'KU_BENCH2', 'KU_BIKES', 'KU_LIBWIN', 'KU_LIBWIN_B', 'KU_SIGN1', 'KU_SIGN2', 'KU_SIGN3', 'SNOWPILE', 'KU_FWALL', 'KU_LOCKER', 'KU_STAIRS', 'KU_BUST', 'KU_NOTICE', 'KU_IBENCH', 'KU_LWALL', 'KU_LWIN', 'KU_SHELF', 'KU_SHELF2', 'KU_SHELF3', 'KU_SHELFB', 'KU_SILL', 'KU_PILLAR', 'KU_TABLE', 'KU_TABLE2', 'KU_DESK', 'KU_DESKPC', 'KU_TROLLEY', 'KU_COPY', 'KU_GAP', 'KU_PLAN', 'KU_BASKET', 'KU_GLOBE', 'KU_XTREE',
   'BO_WALL', 'BO_WIN', 'BO_SHELF', 'BO_MIRROR', 'BO_DART', 'BO_CHALK', 'BO_TV', 'BO_TVR', 'BO_TABLE', 'BO_TABLE2', 'BO_BAR', 'BO_TAPS', 'BO_WREATH', 'BO_PODIUM', 'BO_JUKE', 'BO_XTREE', 'CRATES', 'PAPERBIN', 'CPORT', 'CPOST', 'TARP_L', 'TARP_R', 'MAILBOX',
   'F_TABLE_PHONE', 'F_BASKET', 'F_POSTER', 'F_XTREE_T', 'F_XTREE_B', 'F_TOILET', 'F_SINK', 'F_BEDH_L', 'F_BEDH_R', 'F_CLOSET_R', 'F_TV_L', 'F_TV_R', 'F_SOFA_G', 'F_RTABLE', 'F_RTABLE_PHONE', 'F_CHAIR_N', 'F_CHAIR_S', 'F_CHAIR_W', 'F_CHAIR_E', 'F_COUNTER_ESP', 'F_STABLE_L', 'F_STABLE_R', 'F_BEDD_TL', 'F_BEDD_BL', 'F_BEDD_TR', 'F_BEDD_BR', 'F_COUNTER_SINK', 'F_TOILET_R', 'IWIN_SIDE', 'F_SOFA_U', 'F_CHAISE_T', 'F_CHAISE_B', 'F_CLOSET3_L', 'F_CLOSET3_M', 'F_CLOSET3_R',
@@ -889,6 +936,31 @@ function drawPerson(c, ox, dir, step, p) {
     P(10, 5, 1, 1, '#1b1d24');
     if (p.specs) { P(11, 5, 1, 1, p.specs.mid); P(9, 5, 1, 1, p.specs.side); P(10, 4, 1, 1, p.specs.top); }
   }
+  if (p.nisse) drawNisse(P, dir);
+}
+// ✏️ day 18: the department's nissehue (red, white trim, the tip flopping to one side with a pompom)
+function drawNisse(P, dir) {
+  const red = '#c4232b', dark = '#8e1a22', white = '#f4f1ea';
+  P(5, 0, 6, 1, red); P(4, 1, 8, 1, red); P(4, 2, 8, 1, white); P(5, 1, 2, 1, dark);
+  if (dir === 'left') { P(11, 0, 2, 1, red); P(12, 1, 1, 1, red); P(12, 2, 2, 2, white); }
+  else if (dir === 'right') { P(3, 0, 2, 1, red); P(3, 1, 1, 1, red); P(2, 2, 2, 2, white); }
+  else { P(10, 0, 2, 1, dark); P(11, 1, 2, 1, red); P(12, 2, 1, 1, red); P(12, 3, 2, 2, white); }
+}
+
+// ✏️ what the dog can wear (day 9 straw hat, day 10 red scarf, day 17 studenterhue): [x, y, w, h, colour] in a small picture
+export const WEAR = {
+  scarf: { w: 10, h: 5, px: [[1, 0, 8, 2, '#c0302a'], [2, 0, 1, 2, '#f4f1ea'], [5, 0, 1, 2, '#f4f1ea'], [6, 2, 2, 3, '#c0302a'], [6, 4, 2, 1, '#f4f1ea']] },
+  straw: { w: 10, h: 5, px: [[2, 0, 6, 3, '#e0bf62'], [2, 2, 6, 1, '#c0302a'], [0, 3, 10, 1, '#f0d584'], [1, 4, 8, 1, '#b3923f']] },
+  stud: { w: 10, h: 5, px: [[2, 0, 6, 2, '#f4f1ea'], [1, 1, 8, 1, '#ffffff'], [2, 2, 6, 1, '#a8202a'], [4, 1, 2, 1, '#e0b83f'], [2, 3, 7, 1, '#16171c'], [3, 4, 5, 1, '#2c2c33']] },
+};
+export const HAT_OFF = { down: [0, -6], up: [0, -6], left: [-4, -6], right: [4, -6] };
+export const SCARF_OFF = { down: [0, -1], up: [0, -1], left: [-3, -1], right: [3, -1] };
+// which hat and scarf the dog wears now: what it has earned (flags), minus what she took off in the menu (state.dog.hat / .scarf)
+export function dogWear(flags, dog) {
+  const has = { straw: !!flags.d9_hat, stud: !!flags.d17_hue };
+  const want = dog?.hat;
+  const hat = want === 'none' ? null : want && has[want] ? want : has.stud ? 'stud' : has.straw ? 'straw' : null;
+  return { hat, scarf: !!flags.d10_scarf && dog?.scarf !== false, has: { ...has, scarf: !!flags.d10_scarf } };
 }
 
 export const PEOPLE = {
@@ -988,6 +1060,8 @@ export const PEOPLE = {
   inge: { skin: '#f0d0b4', hair: '#b8b8c0', top: '#3f8a4a', topDark: '#30703a', bottom: '#3a3a48', long: true, glasses: true },
   else: { skin: '#f0d0b4', hair: '#e8e8ec', top: '#6a4a8a', topDark: '#553a70', bottom: '#3a3a48', long: true },
   // ✏️ day 17: Søndre Campus. Mo, the night guard · Niels Ploug, the librarian (since 1989, mustard cardigan, red bow tie) · Signe, a student with a deadline
+  rask: { skin: '#e8c2a2', hair: '#d6d8dc', top: '#5a4a3a', topDark: '#463a2e', bottom: '#2f3340', glasses: true }, // day 18: Poul Rask (71), cardigan
+  ole: { skin: '#e4b892', hair: '#6b6b72', top: '#1f2f4a', topDark: '#17233a', bottom: '#22252e', accent: '#d9c27a' }, // day 18: Ole, vagtmester in Rundgården
   mo: { skin: '#a8714e', hair: '#141414', top: '#22314a', topDark: '#1a263a', bottom: '#1b1d24', accent: '#f2d13a' },
   niels: { skin: '#f0d0b4', hair: '#e2ddd0', top: '#b08a3a', topDark: '#8f6f2c', bottom: '#3a3a48', glasses: true, accent: '#c0302a' },
   signe: { skin: '#f6d2b4', hair: '#c4782e', top: '#2b5c7a', topDark: '#22495f', bottom: '#2a2a35', long: true, accent: '#e9e3d0' },
@@ -1010,7 +1084,7 @@ export const DEFAULT_LOOK = { hair: '#4a2a18', style: 'long', skin: '#f0c6a0', t
 
 const darken = (hex, f = 0.78) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 export function lookToPalette(l) {
-  return { skin: l.skin, hair: l.hair, top: l.top, topDark: darken(l.top), bottom: l.bottom, long: l.style === 'long', glasses: !!l.glasses, accent: l.accent || undefined };
+  return { skin: l.skin, hair: l.hair, top: l.top, topDark: darken(l.top), bottom: l.bottom, long: l.style === 'long', glasses: !!l.glasses, accent: l.accent || undefined, nisse: !!l.nisse };
 }
 export function applyPlayerLook(look) { PEOPLE.player = lookToPalette(look || DEFAULT_LOOK); }
 
@@ -1234,9 +1308,15 @@ function drawDog(c, ox, dir, step, p) {
 let DOG = null; // the palette of the player's dog (null = no dog yet)
 export function applyDog(dog) { DOG = dog ? dogPalette(dog) : null; }
 
-export function dogDataURL(dog, dir = 'right', scale = 8) {
+export function dogDataURL(dog, dir = 'right', scale = 8, wear = null) {
   const c = document.createElement('canvas'); c.width = TS; c.height = TS;
   drawDog(c.getContext('2d'), 0, dir, 0, dogPalette(dog));
+  if (wear) { // the creator's preview: the scarf and the hat on top (same offsets as WorldScene.updateHat)
+    const g = c.getContext('2d');
+    const put = (w, [ox, oy], flip) => { for (const [x, y, ww, h, col] of w.px) { g.fillStyle = col; g.fillRect(flip ? 8 + ox + Math.ceil(w.w / 2) - x - ww : 8 + ox - Math.ceil(w.w / 2) + x, 8 + oy - Math.ceil(w.h / 2) + y, ww, h); } };
+    if (wear.scarf) put(WEAR.scarf, SCARF_OFF[dir], dir === 'left');
+    if (wear.hat) put(WEAR[wear.hat], HAT_OFF[dir], false);
+  }
   const big = document.createElement('canvas'); big.width = TS * scale; big.height = TS * scale;
   const b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(c, 0, 0, TS * scale, TS * scale);
   return big.toDataURL();

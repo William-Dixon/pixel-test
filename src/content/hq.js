@@ -30,6 +30,7 @@ const ORDERS_DAY = {
   14: 'Sofie Dam. Vi har en ransagningskendelse på hendes lejlighed, 5. sal på H.C. Andersens Boulevard. Find ud af, hvem "han" er – ham, der skal betale.',
   15: 'Torben Kjær vil endelig fortælle, hvor han var mandag aften – men kun til dig. Han venter ved bænken på torvet i Næstved. Tjek hans alibi. Hvert minut af det.',
   17: 'Hvad laver du her? Jeg sagde: ikke forbi stationen. Ingen må vide, hvor du skal hen. Metro til Islands Brygge – nu. Mo og Niels venter.',
+  18: 'Kasper venter i kælderen med stikket. Brug porten til Rundgården, ikke hovedindgangen. Og gå ikke forbi mit kontor.',
   16: 'Majas kode. Kasper har lagt listen over alle 48 afsnit på din tavle. Tag hjem til Lærkevej, ned i kælderen, og knæk den seddel. Jørn har nøglen.',
 };
 

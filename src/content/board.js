@@ -6,6 +6,7 @@
 // portrait: a key from PEOPLE in art.js, or null for someone whose identity we don't know yet.
 // items: finds from a day's script (e.g. day 2's ITEMS / PICS).
 import * as day2 from './day2.js';
+import { state } from '../state.js';
 
 const solved = (s, d) => !!s.solved[d];
 const f = (s, k) => !!s.flags[k];
@@ -45,6 +46,11 @@ const VANTE = { day: 17, key: 'vante', title: 'Majas grønne vante', hold: true,
   pic: D8('<rect x="26" y="14" width="24" height="26" fill="#4f7a4a"/><rect x="18" y="20" width="10" height="12" fill="#4f7a4a"/><rect x="26" y="36" width="24" height="6" fill="#d9d4c4"/><path d="M30 20h16M30 26h16M30 32h16" stroke="#3d6239" stroke-width="2"/><rect x="40" y="16" width="5" height="5" fill="#e9e3d0"/>') };
 const USB = { day: 17, key: 'usb', title: 'USB-stik "L" fra lånelommen', hold: true, when: (s) => f(s, 'd17_usb') || solved(s, 17),
   pic: D8('<rect x="18" y="19" width="34" height="12" fill="#16171c"/><rect x="52" y="21" width="12" height="8" fill="#c9cdd3"/><rect x="55" y="23" width="2" height="2" fill="#5c6066"/><rect x="59" y="23" width="2" height="2" fill="#5c6066"/><rect x="26" y="20" width="10" height="10" fill="#e9e3d0"/><path d="M29 22v6h5" stroke="#1c2f7a" stroke-width="2" fill="none"/>') };
+// day 18: the recording from the USB stick, and Rask's discharge letter
+const OPTAG = { day: 18, key: 'optag', title: 'Optagelsen "Interview – L."', when: (s) => f(s, 'd18_lotte') || solved(s, 18),
+  pic: D8('<rect x="8" y="14" width="64" height="22" fill="#0f2742"/><path d="M10 25h4l3-7 4 14 4-10 3 6 4-9 4 12 3-8 4 5 4-3 3 4 4-6 3 3h6" stroke="#7ac8f0" stroke-width="2" fill="none"/>') };
+const UDSKRIV = { day: 18, key: 'udskriv', title: 'Rasks udskrivningsbrev', when: (s) => f(s, 'd18_papir') || solved(s, 18),
+  pic: D8('<rect x="18" y="8" width="44" height="34" fill="#f8f4ea"/><rect x="18" y="8" width="44" height="6" fill="#1f4fa0"/><path d="M23 20h30M23 25h24M23 30h28M23 35h16" stroke="#8a7a5a"/>') };
 const DIARY = { day: 10, key: 'diary', title: 'Lottes dagbog (i kode)', hold: true, when: (s) => f(s, 'd10_diary') || solved(s, 10),
   pic: D8('<rect x="22" y="8" width="36" height="38" fill="#2c4e8a"/><rect x="22" y="8" width="4" height="38" fill="#1c335c"/><rect x="30" y="16" width="22" height="8" fill="#e9e3d0"/><path d="M32 30h4M38 30h3M44 30h5M32 36h6M41 36h4" stroke="#e9e3d0" stroke-width="2"/>') };
 const WOOL = { day: 9, key: 'wool', title: 'Grå uld fra hegnet', hold: true, when: (s) => f(s, 'd9_wool') || solved(s, 9),
@@ -78,6 +84,9 @@ export const BOARD_PEOPLE = [
       { day: 17, when: (s) => f(s, 'd17_maja') || solved(s, 17), text: 'Onsdag 25/11, tyve minutter før lukketid, afleverede hun en bog, hun havde lånt i 2017 – og satte den selv på plads: "Jeg ved præcis, hvor den hører til." (bibliotekaren Niels Ploug)' },
       { day: 17, when: (s) => f(s, 'd17_pc') || solved(s, 17), text: 'Bogen: "Ét spørgsmål mere – interviewets håndværk", 07.4 Bro. Lånt 8/2 2017, afleveret 25/11 2026 kl. 19:52.' },
       { day: 17, when: (s) => f(s, 'd17_usb') || solved(s, 17), text: 'Bogen lå bag reolen ved vinduet, hvor reol 7 stod før ombygningen. I lånelommen: et USB-stik mærket "L" – seks krypterede lydfiler, "interview_L_del1–6". Kun Kasper må åbne det.' },
+      { day: 18, when: (s) => f(s, 'd18_billet') || solved(s, 18), text: 'Lørdag 14/11 tog hun toget til Herning og optog et interview med Lotte på en café ved stationen. Hun havde lovet ikke at sige hvor – men højttaleren i baggrunden siger "Herning Station".' },
+      { day: 18, when: (s) => f(s, 'd18_rask') || solved(s, 18), text: 'Hendes bånd fra kælderen var splejset forkert. Det siger: "Hvad du end gør – så stol ikke på … Rask." Hun troede, manden i uniform var Poul Rask.' },
+      { day: 18, when: (s) => f(s, 'd18_end') || solved(s, 18), text: 'Hun tog fejl: Rask lå på Næstved Sygehus, da hun forsvandt. Den sidste fil ender med: "Han hed –" og så støj.' },
     ],
     items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats', 'Nøgle mærket "K"'), find(2, 'night'), find(2, 'sofa'), TAPE, EPISODES, HERNING, KUCARD, VANTE, USB],
   },
@@ -153,8 +162,12 @@ export const BOARD_PEOPLE = [
       { day: 8, when: (s) => f(s, 'd8_carbon') || solved(s, 8), text: 'Ordren 19/7-2006: "Eftersøgningen indstilles straks. Området nord for landevejen skal IKKE gennemsøges."' },      { day: 11, when: (s) => f(s, 'd11_p2') || solved(s, 11), text: 'Dagbogen, lørdag 8/7-2006: "En mand i uniform gravede et hul ved laden og lagde en taske ned i det." Hun gemte sig bag hegnet.' },
       { day: 11, when: (s) => f(s, 'd11_p3') || solved(s, 11), text: 'Dagbogen, 14/7-2006: Hun var bange for manden i uniform og ville cykle forbi laden efter festen for at se, hvad der var i tasken.' },
       { day: 11, when: (s) => f(s, 'd11_hi') || solved(s, 11), text: 'Hendes mor, Susanne Kjær (Majas moster), bor i Næstved. Lottes værelse er urørt siden 2006.' },
+      { day: 18, when: (s) => f(s, 'd18_lotte') || solved(s, 18), text: '<b>Hun lever.</b> "Jeg hedder Lotte. Jeg lever." Maja optog hende lørdag 14/11. Hun har levet under et andet navn i tyve år.' },
+      { day: 18, when: (s) => f(s, 'd18_lotte') || solved(s, 18), text: 'Natten til 16/7-2006 gravede manden i uniform tasken op igen. Han så hende og truede: "Hvis du siger ét ord, så ved jeg, hvor din mor bor." Hun tog det første tog væk.' },
+      { day: 18, when: (s) => f(s, 'd18_lotte') || solved(s, 18), text: 'Hun har aldrig set hans navn – kun hans ansigt: "Hvis jeg så ham igen, ville jeg vide det. Med det samme."' },
+      { day: 18, when: (s) => f(s, 'd18_billet') || solved(s, 18), text: 'Optagelsen er lavet i Herning: "Velkommen til Herning Station. Toget mod Skjern kører fra spor 2."' },
     ],
-    items: [find(2, 'shelf'), CARBON, LEDGER, BAND, HELMET, WOOL, DIARY],
+    items: [find(2, 'shelf'), CARBON, LEDGER, BAND, HELMET, WOOL, DIARY, OPTAG],
   },
   {
     id: 'torben', name: 'Torben Kjær', role: 'Kjær Ejendomme, Næstved', portrait: 'torben', pos: [68, 86],
@@ -179,7 +192,7 @@ export const BOARD_PEOPLE = [
     items: [find(2, 'table')],
   },
   {
-    id: 'rask', name: 'Poul Rask', role: 'Politichef i Næstved, 2006', portrait: null, pos: [32, 86],
+    id: 'rask', name: 'Poul Rask', role: 'Politichef i Næstved, 2006', get portrait() { return state.flags.d18_ankomst || state.solved[18] ? 'rask' : null; }, pos: [32, 86], // a face only once she has met him (day 18)
     show: (s) => f(s, 'd8_carbon') || solved(s, 8),
     facts: [
       { day: 8, when: () => true, text: 'Hans navn står på ordren, der stoppede eftersøgningen af Lotte: "Politikommissær P. Rask, e.f., tjenestenr. 4471".' },
@@ -190,8 +203,11 @@ export const BOARD_PEOPLE = [
       { day: 15, when: (s) => f(s, 'd15_crutch'), text: 'Et par albuestokke står lænet op ad muren ved hans hoveddør.' },
       { day: 16, when: (s) => f(s, 'd16_end') || solved(s, 16), text: 'Krogh har bedt om en kendelse til hans carport. Dommeren har ikke svaret endnu.' },
       { day: 17, when: (s) => f(s, 'd17_end') || solved(s, 17), text: 'Dommeren svarer på kendelsen til carporten i morgen.' },
+      { day: 18, when: (s) => f(s, 'd18_bil') || solved(s, 18), text: 'Bilen i carporten er en <b>blå Saab</b>, BK 21 906, med flade dæk og en mår under motorhjelmen. Den har ikke kørt i flere år. Sneen smeltede på grund af en motorvarmer. <b>Ikke Volvoen.</b>' },
+      { day: 18, when: (s) => f(s, 'd18_papir') || solved(s, 18), text: 'Ny hofte: indlagt på Næstved Sygehus 28/11–3/12. Natten til 1/12 ringede han på klokken kl. 23:30 og 01:15. Går med to albuestokke i 6 uger.' },
+      { day: 18, when: (s) => f(s, 'd18_ferie') || solved(s, 18), text: 'I juli 2006 var han på Bornholm i tre uger med sin syge kone. "Den ordre har jeg aldrig set. Hvis mit navn står på den, så har nogen brugt det."' },
     ],
-    items: [],
+    items: [UDSKRIV],
   },
   {
     id: 'greycar', name: 'Manden i den grå bil', role: 'Ukendt', portrait: null, pos: [50, 88],

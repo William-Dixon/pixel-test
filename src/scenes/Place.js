@@ -30,6 +30,7 @@ import * as day14 from '../content/day14.js';
 import * as day15 from '../content/day15.js';
 import * as day16 from '../content/day16.js';
 import * as day17 from '../content/day17.js';
+import * as day18 from '../content/day18.js';
 import * as intro from '../content/intro.js';
 import { addWeather, addLights, snowing } from '../weather.js';
 import { dogMenu, announceTrick } from '../dog.js';
@@ -39,12 +40,13 @@ import * as concert from '../concert.js';
 const SCRIPTS = { hjem: intro };
 
 // Script per day: { NPCS: { outside: [], inside: [] }, interact, level, CLUE, afterSolve, afterBag }
-export const CONTENT = { 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10, 11: day11, 12: day12, 13: day13, 14: day14, 15: day15, 16: day16, 17: day17 };
+export const CONTENT = { 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10, 11: day11, 12: day12, 13: day13, 14: day14, 15: day15, 16: day16, 17: day17, 18: day18 };
 
 // Today's chapter if it happens here, otherwise the latest solved chapter here (for revisits)
 export function dayAt(place) {
   const d = currentDay(), n = unlockedDays();
-  if (d <= n && d <= 24 && DAYS[d].loc === place && BUILT.has(d) && CONTENT[d]) return d;
+  // (a day can also happen somewhere else tonight: day 18 drives on to Næstved – its script lists ALSO)
+  if (d <= n && d <= 24 && (DAYS[d].loc === place || CONTENT[d]?.ALSO?.includes(place)) && BUILT.has(d) && CONTENT[d]) return d;
   const solved = Object.keys(state.solved).map(Number).filter((x) => DAYS[x].loc === place && CONTENT[x]);
   return solved.length ? Math.max(...solved) : null;
 }
@@ -70,6 +72,7 @@ export class Place extends WorldScene {
 
     this.setupMap(area.rows.map((r, y) => [...r].map((ch, x) => tileFor(area.legend, ch, x, y))));
     for (const o of area.objects) for (const [x, y] of tilesOf(area, o)) this.addObject(o.id, x, y, o.label);
+    this.content?.onPlace?.(this.placeId); // (day 18: the same script runs at two places)
     for (const n of this.content?.NPCS?.[this.areaId] || []) this.addNpc(n.key || n.id, n.x, n.y, n.dir, n.id, n.name);
     area.decorate?.(this, this.areaId); // big pictures laid over the map (day 17: Søndre Campus)
     const sp = area.spawn[data.at || 'start'] || Object.values(area.spawn)[0];

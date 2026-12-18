@@ -1,6 +1,6 @@
 // Shared logic for walkable scenes: player, movement, interaction, lighting, HUD.
 import Phaser from 'phaser';
-import { TS, SOLID } from '../art.js';
+import { TS, SOLID, WEAR, HAT_OFF, SCARF_OFF, dogWear } from '../art.js';
 import { ui } from '../ui.js';
 import { sfx } from '../audio.js';
 import { openBoard } from '../boardscreen.js';
@@ -119,36 +119,32 @@ export class WorldScene extends Phaser.Scene {
     this.dogIt.x = d.x; this.dogIt.y = d.y;
   }
 
-  // the straw hat from the barn (day 9, all five bones)
+  // what the dog wears: the straw hat from the barn (day 9), the red scarf (day 10), Signe's studenterhue (day 17).
+  // Earned with flags; she can take each one off in the character menu (art.js dogWear).
   updateHat(d) {
-    if (state.flags.d10_scarf) {
-      if (!this.textures.exists('scarf')) {
-        const t = this.textures.createCanvas('scarf', 10, 5), g = t.getContext();
-        for (const [x, y, w, h, c] of [[1, 0, 8, 2, '#c0302a'], [2, 0, 1, 2, '#f4f1ea'], [5, 0, 1, 2, '#f4f1ea'], [6, 2, 2, 3, '#c0302a'], [6, 4, 2, 1, '#f4f1ea']]) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+    const w = dogWear(state.flags, state.dog);
+    const texOf = (k) => {
+      const key = k === 'straw' ? 'strawhat' : k === 'stud' ? 'studhue' : 'scarf';
+      if (!this.textures.exists(key)) {
+        const it = WEAR[k], t = this.textures.createCanvas(key, it.w, it.h), g = t.getContext();
+        for (const [x, y, ww, h, c] of it.px) { g.fillStyle = c; g.fillRect(x, y, ww, h); }
         t.refresh();
       }
-      if (!this.scarf?.scene) this.scarf = this.add.image(0, 0, 'scarf');
-      const [sx, sy] = { down: [0, -1], up: [0, -1], left: [-3, -1], right: [3, -1] }[d.dir] || [0, -1];
+      return key;
+    };
+    if (w.scarf) {
+      const key = texOf('scarf');
+      if (!this.scarf?.scene) this.scarf = this.add.image(0, 0, key);
+      const [sx, sy] = SCARF_OFF[d.dir] || SCARF_OFF.down;
       this.scarf.setPosition(Math.round(d.x + sx), Math.round(d.y + sy)).setDepth(d.depth + 0.00004).setVisible(d.visible).setFlipX(d.dir === 'left');
-    }
-    // day 17: Signe's studenterhue (worn instead of the straw hat from day 9)
-    const stud = !!state.flags.d17_hue;
-    if (!state.flags.d9_hat && !stud) return;
-    if (!this.textures.exists('strawhat')) {
-      const t = this.textures.createCanvas('strawhat', 10, 5), g = t.getContext();
-      for (const [x, y, w, h, c] of [[2, 0, 6, 3, '#e0bf62'], [2, 2, 6, 1, '#c0302a'], [0, 3, 10, 1, '#f0d584'], [1, 4, 8, 1, '#b3923f']]) { g.fillStyle = c; g.fillRect(x, y, w, h); }
-      t.refresh();
-    }
-    if (!this.textures.exists('studhue')) {
-      const t = this.textures.createCanvas('studhue', 10, 5), g = t.getContext();
-      for (const [x, y, w, h, c] of [[2, 0, 6, 2, '#f4f1ea'], [1, 1, 8, 1, '#ffffff'], [2, 2, 6, 1, '#a8202a'], [4, 1, 2, 1, '#e0b83f'], [2, 3, 7, 1, '#16171c'], [3, 4, 5, 1, '#2c2c33']]) { g.fillStyle = c; g.fillRect(x, y, w, h); }
-      t.refresh();
-    }
-    const hatKey = stud ? 'studhue' : 'strawhat';
-    if (!this.hat?.scene) this.hat = this.add.image(0, 0, hatKey);
-    else if (this.hat.texture.key !== hatKey) this.hat.setTexture(hatKey);
-    const [hx, hy] = { down: [0, -6], up: [0, -6], left: [-4, -6], right: [4, -6] }[d.dir] || [0, -6];
-    this.hat.setPosition(Math.round(d.x + hx), Math.round(d.y + hy)).setDepth(d.depth + 0.00005).setVisible(d.visible);
+    } else if (this.scarf?.scene) this.scarf.setVisible(false);
+    if (w.hat) {
+      const key = texOf(w.hat);
+      if (!this.hat?.scene) this.hat = this.add.image(0, 0, key);
+      else if (this.hat.texture.key !== key) this.hat.setTexture(key);
+      const [hx, hy] = HAT_OFF[d.dir] || HAT_OFF.down;
+      this.hat.setPosition(Math.round(d.x + hx), Math.round(d.y + hy)).setDepth(d.depth + 0.00005).setVisible(d.visible);
+    } else if (this.hat?.scene) this.hat.setVisible(false);
   }
 
   updateDogOwn(d) {

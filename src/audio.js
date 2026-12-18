@@ -372,6 +372,8 @@ const SFX = {
   // day 17: the library cat · the fluorescent tubes clicking on
   meow(t) { const g = gainTo(lp(2400, sfxBus, 4)); env(g, t, 0.16, 0.03, 0.35); const o = osc('sawtooth', 520, t, t + 0.5, g); o.frequency.linearRampToValueAtTime(760, t + 0.15); o.frequency.linearRampToValueAtTime(430, t + 0.45); },
   tubes(t) { [0, 0.09, 0.3].forEach((d) => { const g = gainTo(sfxBus); env(g, t + d, 0.08, 0.002, 0.05); noise(t + d, 0.05, lp(3000, g)); }); const g = gainTo(lp(900, sfxBus)); env(g, t + 0.32, 0.03, 0.05, 0.6); osc('sawtooth', 100, t + 0.32, t + 1, g); },
+  // day 18: a mouse squeaks
+  squeak(t) { [0, 0.12].forEach((d) => { const g = gainTo(sfxBus); env(g, t + d, 0.07, 0.004, 0.06); const o = osc('sine', 2600, t + d, t + d + 0.08, g); o.frequency.exponentialRampToValueAtTime(3600, t + d + 0.06); }); },
   // a level is solved
   solved(t) { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].forEach((c, i) => c.forEach((m) => INST.keys(m, t + i * 0.16, 0.4, sfxBus, 0.9))); },
 };
@@ -424,6 +426,7 @@ const VOICES = {
   natvagt: { f: 190, w: 'square' }, oskar: { f: 700, w: 'sine' }, mette: { f: 460, w: 'triangle' },
   lis: { f: 430, w: 'triangle' }, bjarne: { f: 160, w: 'sawtooth' }, dennis: { f: 230, w: 'square' }, kaj: { f: 165, w: 'triangle' }, inge: { f: 510, w: 'triangle' }, else: { f: 560, w: 'sine' },
   mo: { f: 205, w: 'square' }, niels: { f: 175, w: 'triangle' }, signe: { f: 530, w: 'triangle' },
+  rask: { f: 135, w: 'triangle' }, ole: { f: 190, w: 'triangle' },
 };
 const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];
 function voiceFor(who) {
