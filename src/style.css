@@ -1925,3 +1925,31 @@ svg.jphoto { display: block; width: 100%; height: auto; border-radius: 12px; ima
 .d18-ev.good { border-color: #4ade80; }
 .d18-evrec { display: block; background: #0c1a24; border: 2px solid #2f6b8a; color: #e9f6ff; padding: 10px 14px; }
 @media (max-width: 760px) { .d18-mix, .d18-car { grid-template-columns: 1fr; } .d18-ev { grid-template-columns: 1fr; } }
+
+/* ---------- little things at home and on Lærkevej (content/homeextras.js): coffee, the snowman, the credits ---------- */
+.hx-modal { width: min(760px, 96vw); }
+.hx-drinks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+.hx-drink { font-family: inherit; font-size: 19px; background: #1b2230; color: var(--text); border: 2px solid #2c3442; padding: 8px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hx-drink:hover { border-color: var(--amber); background: #2e2a1a; }
+.hx-drink b { font-weight: normal; }
+.hx-who { display: flex; gap: 8px; align-items: center; font-size: 19px; margin-bottom: 6px; }
+.hx-step h3 { margin: 4px 0; color: var(--amber); font-size: 26px; font-weight: normal; }
+.hx-n { color: var(--muted); font-size: 16px; }
+.hx-gauge { position: relative; height: 34px; background: linear-gradient(90deg, #22314a, #3a2a1e); border: 2px solid #3a4456; margin: 14px 0 6px; }
+.hx-zone { position: absolute; top: 0; bottom: 0; background: #4ade8055; border-left: 2px solid #4ade80; border-right: 2px solid #4ade80; }
+.hx-needle { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+.hx-val { font-size: 24px; color: #e9f6ff; text-align: center; }
+.hx-fb { min-height: 28px; color: var(--amber); font-size: 20px; text-align: center; }
+.hx-serve { display: flex; gap: 18px; align-items: center; }
+.hx-serve h3 { margin: 0 0 6px; font-size: 26px; font-weight: normal; color: var(--amber); }
+.hx-serve h3 span { color: #3a4456; }
+.hx-love { background: #2a1a22; border-left: 3px solid #e08ac0; padding: 8px 10px; font-size: 19px; margin-top: 8px; }
+.hx-roll2 { height: 140px; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(#0d1326, #1f2a44 70%, #dfe6ef 70%); border: 2px solid #3a4456; }
+.hx-ball { width: 30px; height: 30px; margin-bottom: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, #cdd7e4 70%, #9fb0c6); cursor: pointer; transition: width .08s, height .08s; }
+.hx-bar { height: 10px; background: #1b2230; margin-top: 8px; } .hx-bar span { display: block; height: 100%; width: 0; background: #7ad1ff; }
+.hx-cred { width: min(640px, 96vw); background: #05070f; }
+.hx-credits { height: 360px; overflow: hidden; position: relative; mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent); }
+.hx-roll { animation: hxroll 26s linear forwards; text-align: center; padding-top: 360px; }
+.hx-roll h2 { color: var(--amber); font-size: 30px; font-weight: normal; margin: 6px 0; }
+.hx-roll p { margin: 10px 0; font-size: 20px; } .hx-roll p span { display: block; color: var(--muted); font-size: 16px; } .hx-roll p b { font-weight: normal; color: #f4f1ea; font-size: 24px; }
+@keyframes hxroll { to { transform: translateY(calc(-100% + 230px)); } }

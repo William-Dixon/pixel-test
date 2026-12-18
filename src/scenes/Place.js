@@ -32,7 +32,8 @@ import * as day16 from '../content/day16.js';
 import * as day17 from '../content/day17.js';
 import * as day18 from '../content/day18.js';
 import * as intro from '../content/intro.js';
-import { addWeather, addLights, snowing } from '../weather.js';
+import { addWeather, addLights, snowing, addSnowCover } from '../weather.js';
+import * as extras from '../content/homeextras.js';
 import { dogMenu, announceTrick } from '../dog.js';
 import * as concert from '../concert.js';
 
@@ -75,6 +76,7 @@ export class Place extends WorldScene {
     this.content?.onPlace?.(this.placeId); // (day 18: the same script runs at two places)
     for (const n of this.content?.NPCS?.[this.areaId] || []) this.addNpc(n.key || n.id, n.x, n.y, n.dir, n.id, n.name);
     area.decorate?.(this, this.areaId); // big pictures laid over the map (day 17: Søndre Campus)
+    extras.setup(this); // little things to do outside the levels: coffee, the toy box, the snowman, Christmas Eve
     const sp = area.spawn[data.at || 'start'] || Object.values(area.spawn)[0];
     this.addPlayer(sp.x, sp.y, sp.dir);
     this.lastSafe = { x: this.player.x, y: this.player.y };
@@ -90,6 +92,7 @@ export class Place extends WorldScene {
       for (const ch of area.glows || []) for (const [x, y] of tilesOf(area, { char: ch })) this.addGlow(x * TS + 8, y * TS + 2, 1.1, 0.55);
       for (const d of area.doors) if (d.to) this.addGlow((d.x + d.w / 2) * TS, d.y * TS + 10, 0.6, 0.4);
       addWeather(this, area.weather); // rain → sleet → snow as December goes on (weather.js)
+      if (!area.noSnowCover) addSnowCover(this); // snow lying on the ground
       if (this.placeId === 'laerkevej') addLights(this, 1); // Christmas lights on her street, more every evening
     } else if (area.underground) {
       this.addNightOverlay(0.16, 0x0a1426);
@@ -272,6 +275,7 @@ export class Place extends WorldScene {
     if (this.companion && it.id === this.companion.id) { await this.companion.talk(); handled = true; }
     // ✏️ E while holding a find: a day script can react with useEvidence(key, targetId, api) → true if it did something
     if (!handled && ui.held) handled = !!(await this.content?.useEvidence?.(ui.held.key, it.id, { startLevel: () => this.runLevel(), area: this.areaId, scene: this }));
+    if (!handled) handled = await extras.interact(it.id, this);
     if (!handled && this.placeId === 'rigspolitiet') handled = await hq.interact(it.id, { day: this.day, area: this.areaId });
     if (!handled && this.content) handled = (await this.content.interact(it.id, { startLevel: () => this.runLevel(), area: this.areaId, scene: this })) !== false;
     if (!handled) handled = await concert.interact(it.id, this);

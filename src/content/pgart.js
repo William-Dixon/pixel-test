@@ -47,6 +47,12 @@ function gaard(scene) {
     const x = RUND.cx + Math.cos(a) * RUND.ring, y = RUND.cy + Math.sin(a) * RUND.ring;
     scene.add.image(Math.round(x), Math.round(y) + 3, pair).setOrigin(0.5, 1).setDepth(10 + (y + 3) / 1000);
   }
+  // Ole's snow piles (the map's 's' tiles lie under the floor picture, so they are drawn here)
+  const pile = tex(scene, 'pg_pile', 18, 12, (g) => { R(g, 1, 10, 16, 2, '#00000033'); R(g, 1, 6, 16, 5, '#cdd7e4'); R(g, 2, 4, 14, 4, '#dfe6ef'); R(g, 4, 2, 10, 3, '#eef3f8'); R(g, 6, 1, 6, 2, '#f4f8fd'); R(g, 11, 7, 4, 2, '#aebbcd'); R(g, 3, 5, 2, 1, '#ffffff'); });
+  for (let y = 0; y < scene.mapH; y++) for (let x = 0; x < scene.mapW; x++) {
+    const t = scene.layer.getTileAt(x, y);
+    if (t && t.index === scene.layer.getTileAt(x, y).index && scene.area?.rows?.[y]?.[x] === 's') scene.add.image(x * TS + 8, y * TS + 12, pile).setOrigin(0.5, 1).setDepth(10 + (y * TS + 12) / 1000);
+  }
   // the Christmas tree in the middle (the staff put it up every year – made up, but it would look like this)
   const tree = scene.add.image(TREE.x, TREE.y + 2, tex(scene, 'pg_tree', 44, 70, drawTree)).setOrigin(0.5, 1).setDepth(10 + (TREE.y + 2) / 1000);
   const lights = scene.add.image(TREE.x, TREE.y + 2, tex(scene, 'pg_tree_l', 44, 70, drawTreeLights)).setOrigin(0.5, 1).setDepth(tree.depth + 0.0001);

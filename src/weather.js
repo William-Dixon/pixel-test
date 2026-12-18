@@ -4,8 +4,10 @@
 import { TS } from './art.js';
 import { unlockedDays } from './time.js';
 
-export const SLEET_FROM = 8;  // ✏️ from this evening: rain with a few snowflakes
-export const SNOW_FROM = 12;  // ✏️ snow instead of rain
+// ✏️ 18 Dec (William): it snows everywhere now – on every evening, also when she replays an earlier day.
+// (Before: rain until 7, sleet from 8, snow from 12. Set these back to 8 and 12 to bring the rain back.)
+export const SLEET_FROM = 1;  // ✏️ from this evening: rain with a few snowflakes
+export const SNOW_FROM = 1;  // ✏️ snow instead of rain
 export const HEAVY_FROM = 18; // ✏️ thick snow
 
 const day = () => Math.max(1, Math.min(24, unlockedDays()));
@@ -53,4 +55,31 @@ export function addLights(scene, rowY) {
     const g = scene.addGlow(x, y + 1, 0.22, 0.45, c);
     scene.tweens.add({ targets: [b, g], alpha: 0.35, yoyo: true, repeat: -1, duration: 700 + ((i * 137) % 900), delay: (i * 211) % 1300 });
   });
+}
+
+// ✏️ snow lying on the ground (outdoor areas, when it snows): a few white flecks on every walkable tile and a
+// drift along the foot of walls, hedges and cars. One picture per area, laid just above the map.
+export function addSnowCover(scene) {
+  if (!snowing()) return;
+  const L = scene.layer, W = scene.mapW, H = scene.mapH, key = `snowcover_${scene.placeId}_${scene.areaId}`;
+  if (!scene.textures.exists(key)) {
+    const t = scene.textures.createCanvas(key, W * TS, H * TS), g = t.getContext();
+    let seed = W * 977 + H * 31;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const heavy = weather() === 'heavy';
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const tile = L.getTileAt(x, y), walk = tile && !tile.collides;
+      if (walk) {
+        const n = (heavy ? 7 : 4) + Math.floor(rnd() * 4);
+        for (let i = 0; i < n; i++) { g.fillStyle = rnd() < 0.6 ? 'rgba(244,248,253,0.75)' : 'rgba(207,218,232,0.7)'; g.fillRect(x * TS + Math.floor(rnd() * 15), y * TS + Math.floor(rnd() * 15), 2, 1); }
+        const above = L.getTileAt(x, y - 1);
+        if (above && above.collides) { // a drift against the wall above
+          g.fillStyle = 'rgba(232,238,246,0.85)'; g.fillRect(x * TS, y * TS, TS, 2);
+          for (let i = 0; i < 4; i++) g.fillRect(x * TS + Math.floor(rnd() * 13), y * TS + 2, 3 + Math.floor(rnd() * 3), 1);
+        }
+      }
+    }
+    t.refresh();
+  }
+  scene.add.image(0, 0, key).setOrigin(0).setDepth(0.5);
 }

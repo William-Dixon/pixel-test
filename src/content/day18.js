@@ -189,7 +189,7 @@ function setup(area, scene) {
     zOnly(['pg_kdoor', 'pg_tree', 'pg_face', 'pg_snow']);
     // a kravlenisse between two columns (only the dog fits), one buried in the snow, one up in the tree
     S.gaps.add('6,13');
-    B.n2 = img('d18_nisse', px(6), px(13) - 2, 10 + px(13) / 1000 + 0.002).setVisible(sq('nis_ask') && !sq('n2'));
+    B.n2 = img('d18_nisse', px(6) + 1, px(13) + 6, 10 + (px(13) + 21) / 1000).setVisible(sq('nis_ask') && !sq('n2'));
     obj('d18_n2', 6, 13, 'En lille nisse', { who: 'dog', when: () => sq('nis_ask') && !sq('n2') });
     S.bones.push({ x: 8, y: 13, f: 'd18_n3' });
     obj('d18_n3', 8, 13, 'Noget, der dufter', { who: 'dog', when: () => S.sniff && sq('nis_ask') && !sq('n3') });
