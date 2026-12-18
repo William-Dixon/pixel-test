@@ -383,6 +383,7 @@ const SFX = {
   tubes(t) { [0, 0.09, 0.3].forEach((d) => { const g = gainTo(sfxBus); env(g, t + d, 0.08, 0.002, 0.05); noise(t + d, 0.05, lp(3000, g)); }); const g = gainTo(lp(900, sfxBus)); env(g, t + 0.32, 0.03, 0.05, 0.6); osc('sawtooth', 100, t + 0.32, t + 1, g); },
   // day 18: a mouse squeaks
   neigh(t) { const g = gainTo(lp(2600, sfxBus, 3)); env(g, t, 0.1, 0.02, 0.6); const o = osc('sawtooth', 620, t, t + 0.75, g); o.frequency.linearRampToValueAtTime(980, t + 0.12); o.frequency.linearRampToValueAtTime(700, t + 0.3); o.frequency.linearRampToValueAtTime(840, t + 0.42); o.frequency.linearRampToValueAtTime(420, t + 0.72); },
+  dice(t) { [0, 0.07, 0.15, 0.26].forEach((d) => { const g = gainTo(lp(2600, sfxBus)); env(g, t + d, 0.18, 0.002, 0.05); noise(t + d, 0.06, g); }); }, // two dice on the table
   knock(t) { [0, 0.22, 0.44].forEach((d) => { const g = gainTo(lp(600, sfxBus)); env(g, t + d, 0.5, 0.002, 0.07); noise(t + d, 0.08, g); const g2 = gainTo(sfxBus); env(g2, t + d, 0.25, 0.002, 0.08); osc('sine', 110, t + d, t + d + 0.1, g2); }); },
   squeak(t) { [0, 0.12].forEach((d) => { const g = gainTo(sfxBus); env(g, t + d, 0.07, 0.004, 0.06); const o = osc('sine', 2600, t + d, t + d + 0.08, g); o.frequency.exponentialRampToValueAtTime(3600, t + d + 0.06); }); },
   // a level is solved

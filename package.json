@@ -13,7 +13,9 @@
   "license": "ISC",
   "dependencies": {
     "@fontsource/vt323": "^5.3.0",
-    "phaser": "^3.90.0"
+    "peerjs": "^1.5.5",
+    "phaser": "^3.90.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "vite": "^8.3.8",

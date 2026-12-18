@@ -1,5 +1,5 @@
 // ✏️ LITTLE THINGS TO DO OUTSIDE THE LEVELS (asked for by William, 18 Dec)
-//   At home (Lærkevej 10): make coffee at the espresso machine (for William or for yourself) · throw the ball from
+//   At home (Lærkevej 10): play Øen (a settlers board game) at the coffee table · throw the ball from
 //   Fluffy's toy box down the hall · Christmas Eve at home once day 24 is solved (decorations, the sofa, credits).
 //   On Lærkevej: build a snowman by the hedge – it stays there for the rest of December.
 // Place.js calls setup(scene) for every area and interact(id, scene) before the day's own script.
@@ -7,7 +7,7 @@ import { ui } from '../ui.js';
 import { state, save } from '../state.js';
 import { sfx } from '../audio.js';
 import { TS } from '../art.js';
-import { pourArt, galleryHtml } from './latteart.js';
+import { openOeen } from './oeen.js';
 
 const N = () => state.name || 'Zille';
 const D = () => state.dog?.name || 'Hunden';
@@ -22,7 +22,7 @@ export function setup(scene) {
 
 export async function interact(id, scene) {
   if (scene.placeId === 'hjem' && home()) {
-    if (id === 'espresso') { await makeCoffee(scene); return true; }
+    if (id === 'coffeetable') { await openOeen(); return true; }
     if (id === 'toybox') { await toyBox(scene); return true; }
     if (id === 'presents') { await presents(); return true; }
     if (id === 'sofa' && state.solved[24] && state.flags.xmasEve) {
@@ -56,139 +56,8 @@ function setupHome(scene) {
   scene.add.image(px(TOYBOX[0]), px(TOYBOX[1]) + 1, 'hx_toybox').setDepth(10 + px(TOYBOX[1]) / 1000);
   solid(scene, ...TOYBOX);
   scene.addObject('toybox', TOYBOX[0], TOYBOX[1], `${D()}s legetøjskasse`);
+  const ct = scene.interactables.find((it) => it.id === 'coffeetable'); if (ct) ct.label = 'Sofabord · spil Øen';
   if (state.solved[24]) christmasEve(scene);
-}
-
-// ---------- the espresso machine ----------
-// ✏️ William: one line per cup, in order (it starts over at the end). Write your own!
-const LOVE = [
-  'Ved du, hvad jeg elsker ved dig? At du altid lige skal løse én sag mere, før du går i seng.',
-  'Jeg elsker, når du griner så meget, at du ikke kan få luft. Det er mit yndlingslyd.',
-  'Jeg elsker, at du altid tager den sidste småkage – og så giver mig halvdelen.',
-  'Jeg elsker, at du bliver ved, også når noget er svært. Det er derfor, du er så god til det her.',
-  'Jeg elsker at vågne ved siden af dig. Også når du har taget hele dynen.',
-  'Jeg elsker, hvordan du snakker til hunden, som om den forstår alt. Den gør det nok også.',
-  'Jeg elsker dig. Det var det hele. Og kaffen er god.',
-];
-const DRINKS = [
-  { id: 'esp', name: 'Espresso', milk: false },
-  { id: 'cap', name: 'Cappuccino', milk: true, art: 'hjerte' },
-  { id: 'lat', name: 'Caffe latte', milk: true, art: 'tulipan' },
-  { id: 'flat', name: 'Flat white', milk: true, art: 'rosetta' },
-];
-const STEPS = [
-  { key: 'grind', title: 'Kværn bønnerne', how: 'Stop kværnen, når vægten står i det grønne felt (18 gram).', unit: 'g', min: 0, max: 30, lo: 17, hi: 19, speed: 9 },
-  { key: 'tamp', title: 'Tamp kaffen', how: 'Tryk, når trykket står i det grønne felt. Hverken for hårdt eller for blødt.', unit: 'kg', min: 0, max: 30, lo: 13, hi: 17, speed: 20 },
-  { key: 'shot', title: 'Træk shottet', how: 'Stop, når shottet har løbet 25–30 sekunder.', unit: 's', min: 0, max: 45, lo: 25, hi: 30, speed: 15 },
-  { key: 'milk', title: 'Skum mælken', how: 'Stop damplansen ved 60–65 grader. Over 70 brænder mælken.', unit: '°C', min: 0, max: 80, lo: 60, hi: 65, speed: 26, milk: true },
-];
-function makeCoffee(scene) {
-  return new Promise((resolve) => {
-    const william = scene.npcs?.getChildren().some((c) => c.key === 'william_home');
-    let milkPts = 2, drink = null, forWho = william ? 'w' : 'me', si = 0, score = 0, raf = null, val = 0, dir = 1, running = false, last = 0;
-    const m = ui.modal(`<h2>☕ Espressomaskinen</h2><div class="hx-cafe"></div>`, 'hx-modal');
-    const box = m.box, root = box.querySelector('.hx-cafe');
-    const steps = () => STEPS.filter((s) => !s.milk || drink.milk);
-    const choose = () => {
-      root.innerHTML = `<p>Husets vigtigste efterforskningsredskab. Hvad skal det være?</p>
-        <div class="hx-drinks">${DRINKS.map((d, i) => `<button class="hx-drink" data-d="${i}">${cupSvg(d, 3, true)}<b>${d.name}</b></button>`).join('')}</div>
-        <p class="hx-sub">Til de tre med mælk hælder du selv mønsteret i skummet.</p>
-        ${william ? `<div class="hx-who"><span>Til:</span><button class="btn small ${forWho === 'w' ? '' : 'ghost'}" data-w="w">${ME}</button><button class="btn small ${forWho === 'me' ? '' : 'ghost'}" data-w="me">Mig selv</button></div>` : ''}
-        <div class="row"><button class="btn ghost gal">🖼️ Galleri</button><button class="btn ghost close">Luk</button></div>`;
-      root.querySelector('.gal').onclick = () => { sfx('click'); root.innerHTML = `<h3 class="hx-galh">Dine kopper</h3>${galleryHtml()}<div class="row"><button class="btn ghost back">Tilbage</button></div>`; root.querySelector('.back').onclick = () => choose(); };
-      root.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => { forWho = b.dataset.w; sfx('click'); choose(); });
-      root.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { drink = DRINKS[+b.dataset.d]; si = 0; score = 0; sfx('click'); step(); });
-      root.querySelector('.close').onclick = () => end(false);
-    };
-    const step = () => {
-      const s = steps()[si];
-      val = s.min; dir = 1; running = true; last = performance.now();
-      root.innerHTML = `<div class="hx-step"><div class="hx-n">${si + 1}/${steps().length} · ${drink.name}</div><h3>${s.title}</h3><p>${s.how}</p>
-        <div class="hx-gauge"><div class="hx-zone" style="left:${((s.lo - s.min) / (s.max - s.min)) * 100}%;width:${((s.hi - s.lo) / (s.max - s.min)) * 100}%"></div><div class="hx-needle"></div></div>
-        <div class="hx-val">0 ${s.unit}</div><div class="hx-fb"></div></div>
-        <div class="row"><button class="btn ghost close">Luk</button><button class="btn stop">STOP [mellemrum]</button></div>`;
-      root.querySelector('.close').onclick = () => end(false);
-      root.querySelector('.stop').onclick = stop;
-      sfx(s.key === 'grind' ? 'scrape' : s.key === 'milk' ? 'sizzle' : 'pour');
-      cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
-    };
-    const tick = (t) => {
-      const s = steps()[si], dt = Math.min(50, t - last) / 1000; last = t;
-      if (running) {
-        // grinding, the shot and the milk only go up (stop too late and it's over); tamping goes up and down
-        val += dir * s.speed * dt * (s.key === 'tamp' ? 1.4 : 1);
-        if (s.key === 'tamp' && (val >= s.max || val <= s.min)) dir *= -1;
-        if (val >= s.max) { val = s.max; stop(); }
-        const n = root.querySelector('.hx-needle'); if (n) n.style.left = `${((val - s.min) / (s.max - s.min)) * 100}%`;
-        const v = root.querySelector('.hx-val'); if (v) v.textContent = `${Math.round(val)} ${s.unit}`;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    function stop() {
-      if (!running) return;
-      running = false;
-      const s = steps()[si], mid = (s.lo + s.hi) / 2, ok = val >= s.lo && val <= s.hi, close = Math.abs(val - mid) <= (s.hi - s.lo) * 1.2;
-      const pts = ok ? 2 : close ? 1 : 0; score += pts; if (s.key === 'milk') milkPts = pts;
-      sfx(pts === 2 ? 'clue' : pts ? 'click' : 'wrong');
-      const FB = {
-        grind: [`${Math.round(val)} g. ${val < s.lo ? 'Lidt for lidt – det bliver tyndt.' : 'For meget – det bliver bittert.'}`, 'Tæt på. Det går nok.', 'Præcis 18 gram. Smuk.'],
-        tamp: ['Hmm. Ujævnt. Kaffen kommer til at løbe skævt.', 'Næsten. Godt nok.', 'Perfekt og plant.'],
-        shot: [val < s.lo ? 'For kort. Surt.' : 'For langt. Bittert.', 'Tæt på – drikkeligt.', '27 sekunder af ren guld.'],
-        milk: [val > 70 ? 'Av, den brændte. Det lugter lidt af kakaomælk.' : 'For kold. Skummet falder sammen.', 'Fin, cremet mælk.', 'Silkeblød. Mikroskum som på en café.'],
-      };
-      root.querySelector('.hx-fb').innerHTML = FB[s.key][pts];
-      const row = root.querySelector('.row'); row.innerHTML = `<button class="btn ghost close">Luk</button><button class="btn next">${si < steps().length - 1 ? 'Næste' : 'Server'}</button>`;
-      row.querySelector('.close').onclick = () => end(false);
-      row.querySelector('.next').onclick = async () => { si++; if (si < steps().length) step(); else if (drink.milk) { cancelAnimationFrame(raf); serve(await pourArt(root, { drink, milkPts })); } else serve(null); };
-      row.querySelector('.next').focus();
-    }
-    const serve = (art) => {
-      cancelAnimationFrame(raf);
-      const max = steps().length * 2, stars = Math.max(1, Math.round((score / max) * 5));
-      state.flags.homeCoffee = (state.flags.homeCoffee || 0) + 1; save();
-      const n = state.flags.homeCoffee, w = forWho === 'w';
-      const verdict = stars >= 5 ? 'Den perfekte kop.' : stars >= 4 ? 'En rigtig god kop.' : stars >= 3 ? 'En helt fin kop.' : 'Den er … varm. Og brun.';
-      const st = (k) => `${'★'.repeat(k)}<span>${'★'.repeat(5 - k)}</span>`;
-      const cup = art ? `<img class="hx-artcup" src="${art.img}" alt="">` : cupSvg(drink, stars, false);
-      root.innerHTML = `<div class="hx-serve">${cup}<div><h3>${drink.name}</h3>
-        <div class="hx-stars">Kaffen ${st(stars)}${art ? `<br>${art.pattern.name} ${st(art.stars)}` : ''}</div><p>${verdict}</p>
-        ${w ? `<div class="hx-love"><b>${ME}:</b> ${art ? artLine(art) : stars >= 3 ? 'Mmm.' : 'Den er … perfekt. Fordi du har lavet den.'} ${LOVE[(n - 1) % LOVE.length]}</div>` : `<div class="hx-love">Du sætter dig i vindueskarmen med koppen og kigger ud på sneen. ${art ? 'Det er næsten synd at drikke den. ' : ''}${D()} lægger hovedet på dit knæ og håber på mælkeskum.</div>`}</div></div>
-        <div class="row"><button class="btn ghost again">Lav en til</button><button class="btn close">${w ? 'Giv ham et kys' : 'Nyd den'}</button></div>`;
-      sfx(w ? 'heart' : 'pour');
-      root.querySelector('.again').onclick = () => { sfx('click'); si = 0; score = 0; choose(); };
-      root.querySelector('.close').onclick = () => end(true);
-    };
-    const key = (e) => { e.stopPropagation(); if (e.code === 'Space' && running) { e.preventDefault(); stop(); } if (e.key === 'Escape') end(false); };
-    window.addEventListener('keydown', key, true);
-    function end(kiss) {
-      window.removeEventListener('keydown', key, true); cancelAnimationFrame(raf); m.close();
-      if (kiss && forWho === 'w') ui.toast('💋 Et kys med smag af kaffe.', 3500);
-      resolve();
-    }
-    choose();
-  });
-}
-// ✏️ what William says about her latte art
-const GUESS = () => ['en svane', `${D()}, set fra oven`, 'Danmarkskortet. Uden Bornholm', 'en sky, der ligner Krogh', 'et spøgelse med hat', 'en kanin, der danser', 'Rundgården, tegnet fra luften'];
-function artLine(art) {
-  const s = art.stars, p = art.pattern.id;
-  if (p === 'fri') return `Vent, jeg ved det … det er ${GUESS()[Math.floor(Math.random() * 7)]}! … Nej? Det er stadig det smukkeste, jeg har set i en kop.`;
-  if (p === 'pote') return s >= 4 ? `En pote! ${D()} kommer til at kræve sin egen kop nu.` : `Er det … en pote? Eller en blomst? ${D()} har allerede godkendt den.`;
-  const name = { hjerte: 'et hjerte', tulipan: 'en tulipan', rosetta: 'en rosetta' }[p];
-  if (s >= 5) return `Det er ${name}! I MIN kop. Jeg drikker den ikke. Jeg tager et billede først.`;
-  if (s >= 4) return `Se, ${name}. Lidt skæv – ligesom mig, når du kigger på mig sådan dér.`;
-  if (s >= 3) return `Er det … ${name}? Jeg siger ja. Det er ${name}.`;
-  return `Det er … meget abstrakt. Jeg elsker abstrakt. Og dig.`;
-}
-// a cup from above, with the latte art (clean when the coffee went well)
-function cupSvg(d, stars, small) {
-  const s = small ? 54 : 150, good = stars >= 4;
-  const art = !d.milk ? '<circle cx="50" cy="50" r="22" fill="#c08a4a" opacity=".55"/>'
-    : !good ? '<ellipse cx="52" cy="48" rx="17" ry="13" fill="#f4ead8"/><ellipse cx="44" cy="56" rx="9" ry="7" fill="#f4ead8"/>'
-      : d.art === 'hjerte' ? '<path d="M50 66 C30 52 30 34 42 34 C47 34 50 39 50 42 C50 39 53 34 58 34 C70 34 70 52 50 66Z" fill="#f4ead8"/>'
-        : d.art === 'tulipan' ? '<ellipse cx="50" cy="60" rx="15" ry="8" fill="#f4ead8"/><ellipse cx="50" cy="47" rx="12" ry="6" fill="#f4ead8"/><ellipse cx="50" cy="37" rx="8" ry="4" fill="#f4ead8"/><rect x="49" y="30" width="2" height="34" fill="#8a5a32"/>'
-          : '<path d="M50 30 L50 70" stroke="#f4ead8" stroke-width="2"/>' + [34, 40, 46, 52, 58, 64].map((y, i) => `<ellipse cx="50" cy="${y}" rx="${16 - i * 2}" ry="3" fill="#f4ead8"/>`).join('');
-  return `<svg viewBox="0 0 100 100" width="${s}" height="${s}"><ellipse cx="50" cy="54" rx="44" ry="42" fill="#00000033"/><circle cx="50" cy="50" r="42" fill="#f4f1ea"/><path d="M90 50 q10 0 10 8 q0 8 -10 8" stroke="#e4e0d6" stroke-width="5" fill="none"/><circle cx="50" cy="50" r="34" fill="${d.milk ? '#a8703e' : '#3a2214'}"/><circle cx="50" cy="50" r="34" fill="none" stroke="#d9a868" stroke-width="2" opacity=".6"/>${art}</svg>`;
 }
 
 // ---------- the toy box: throw the ball down the hall ----------

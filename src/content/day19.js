@@ -685,7 +685,7 @@ function racks() {
       if (tries >= 2 && !ins[0].value) ins[0].value = 'B';
       $('.d19-fb').textContent = tries >= 3 ? 'Det første tegn er et gitter uden prik: en kasse åben opad og til højre. Hvad elskede Lotte mest i 2006?' : 'Find hvert tegn i nøglen: et gitter (uden eller med prik), et kryds eller en cirkel.';
     };
-    const key = (e) => { e.stopPropagation(); if (e.key === 'Escape') end(false); };
+    const key = (e) => { if (e.target.tagName === 'INPUT') return; e.stopPropagation(); if (e.key === 'Escape') end(false); };
     window.addEventListener('keydown', key, true);
     const end = async (ok) => {
       window.removeEventListener('keydown', key, true); m.close();

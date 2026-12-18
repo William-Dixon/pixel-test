@@ -42,6 +42,15 @@ class Boot extends Phaser.Scene {
   }
 }
 
+// ✏️ ØEN ON A PHONE: the QR code on the coffee-table game opens <site>?oeen=<room>. That shows only the board game
+// (content/oeen.js), and nothing else of the site: no story, no save, no cloud. The rest of this file never runs.
+const OEEN_ROOM = new URLSearchParams(location.search).get('oeen');
+if (OEEN_ROOM && /^oeen-[a-z0-9]{4,20}$/.test(OEEN_ROOM)) {
+  document.getElementById('wrap').style.display = 'none';
+  (await import('./content/oeen.js')).startPhone(OEEN_ROOM);
+  await new Promise(() => {});
+}
+
 // 'All solved' test build: every time it's opened, every built day is solved (finds, talks and clues included)
 if (PREVIEW && PRESET === 'solved') {
   if (!state.name) state.name = 'Tester';
