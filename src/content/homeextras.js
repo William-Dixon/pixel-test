@@ -7,6 +7,7 @@ import { ui } from '../ui.js';
 import { state, save } from '../state.js';
 import { sfx } from '../audio.js';
 import { TS } from '../art.js';
+import { pourArt, galleryHtml } from './latteart.js';
 
 const N = () => state.name || 'Zille';
 const D = () => state.dog?.name || 'Hunden';
@@ -84,15 +85,17 @@ const STEPS = [
 function makeCoffee(scene) {
   return new Promise((resolve) => {
     const william = scene.npcs?.getChildren().some((c) => c.key === 'william_home');
-    let drink = null, forWho = william ? 'w' : 'me', si = 0, score = 0, raf = null, val = 0, dir = 1, running = false, last = 0;
+    let milkPts = 2, drink = null, forWho = william ? 'w' : 'me', si = 0, score = 0, raf = null, val = 0, dir = 1, running = false, last = 0;
     const m = ui.modal(`<h2>☕ Espressomaskinen</h2><div class="hx-cafe"></div>`, 'hx-modal');
     const box = m.box, root = box.querySelector('.hx-cafe');
     const steps = () => STEPS.filter((s) => !s.milk || drink.milk);
     const choose = () => {
       root.innerHTML = `<p>Husets vigtigste efterforskningsredskab. Hvad skal det være?</p>
         <div class="hx-drinks">${DRINKS.map((d, i) => `<button class="hx-drink" data-d="${i}">${cupSvg(d, 3, true)}<b>${d.name}</b></button>`).join('')}</div>
+        <p class="hx-sub">Til de tre med mælk hælder du selv mønsteret i skummet.</p>
         ${william ? `<div class="hx-who"><span>Til:</span><button class="btn small ${forWho === 'w' ? '' : 'ghost'}" data-w="w">${ME}</button><button class="btn small ${forWho === 'me' ? '' : 'ghost'}" data-w="me">Mig selv</button></div>` : ''}
-        <div class="row"><button class="btn ghost close">Luk</button></div>`;
+        <div class="row"><button class="btn ghost gal">🖼️ Galleri</button><button class="btn ghost close">Luk</button></div>`;
+      root.querySelector('.gal').onclick = () => { sfx('click'); root.innerHTML = `<h3 class="hx-galh">Dine kopper</h3>${galleryHtml()}<div class="row"><button class="btn ghost back">Tilbage</button></div>`; root.querySelector('.back').onclick = () => choose(); };
       root.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => { forWho = b.dataset.w; sfx('click'); choose(); });
       root.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { drink = DRINKS[+b.dataset.d]; si = 0; score = 0; sfx('click'); step(); });
       root.querySelector('.close').onclick = () => end(false);
@@ -125,7 +128,7 @@ function makeCoffee(scene) {
       if (!running) return;
       running = false;
       const s = steps()[si], mid = (s.lo + s.hi) / 2, ok = val >= s.lo && val <= s.hi, close = Math.abs(val - mid) <= (s.hi - s.lo) * 1.2;
-      const pts = ok ? 2 : close ? 1 : 0; score += pts;
+      const pts = ok ? 2 : close ? 1 : 0; score += pts; if (s.key === 'milk') milkPts = pts;
       sfx(pts === 2 ? 'clue' : pts ? 'click' : 'wrong');
       const FB = {
         grind: [`${Math.round(val)} g. ${val < s.lo ? 'Lidt for lidt – det bliver tyndt.' : 'For meget – det bliver bittert.'}`, 'Tæt på. Det går nok.', 'Præcis 18 gram. Smuk.'],
@@ -136,20 +139,23 @@ function makeCoffee(scene) {
       root.querySelector('.hx-fb').innerHTML = FB[s.key][pts];
       const row = root.querySelector('.row'); row.innerHTML = `<button class="btn ghost close">Luk</button><button class="btn next">${si < steps().length - 1 ? 'Næste' : 'Server'}</button>`;
       row.querySelector('.close').onclick = () => end(false);
-      row.querySelector('.next').onclick = () => { si++; if (si < steps().length) step(); else serve(); };
+      row.querySelector('.next').onclick = async () => { si++; if (si < steps().length) step(); else if (drink.milk) { cancelAnimationFrame(raf); serve(await pourArt(root, { drink, milkPts })); } else serve(null); };
       row.querySelector('.next').focus();
     }
-    const serve = () => {
+    const serve = (art) => {
       cancelAnimationFrame(raf);
       const max = steps().length * 2, stars = Math.max(1, Math.round((score / max) * 5));
       state.flags.homeCoffee = (state.flags.homeCoffee || 0) + 1; save();
       const n = state.flags.homeCoffee, w = forWho === 'w';
       const verdict = stars >= 5 ? 'Den perfekte kop.' : stars >= 4 ? 'En rigtig god kop.' : stars >= 3 ? 'En helt fin kop.' : 'Den er … varm. Og brun.';
-      root.innerHTML = `<div class="hx-serve">${cupSvg(drink, stars, false)}<div><h3>${drink.name} ${'★'.repeat(stars)}<span>${'★'.repeat(5 - stars)}</span></h3><p>${verdict}${drink.milk ? ` ${stars >= 4 ? `Der er ${drink.art === 'hjerte' ? 'et fint lille hjerte' : drink.art === 'tulipan' ? 'en fin lille tulipan' : 'et fint lille blad'} i skummet.` : 'Latte-art\'en ligner mest en sky. En sød sky.'}` : ''}</p>
-        ${w ? `<div class="hx-love"><b>${ME}:</b> ${stars >= 3 ? 'Mmm.' : 'Den er … perfekt. Fordi du har lavet den.'} ${LOVE[(n - 1) % LOVE.length]}</div>` : `<div class="hx-love">Du sætter dig i vindueskarmen med koppen og kigger ud på sneen. ${D()} lægger hovedet på dit knæ og håber på mælkeskum.</div>`}</div></div>
+      const st = (k) => `${'★'.repeat(k)}<span>${'★'.repeat(5 - k)}</span>`;
+      const cup = art ? `<img class="hx-artcup" src="${art.img}" alt="">` : cupSvg(drink, stars, false);
+      root.innerHTML = `<div class="hx-serve">${cup}<div><h3>${drink.name}</h3>
+        <div class="hx-stars">Kaffen ${st(stars)}${art ? `<br>${art.pattern.name} ${st(art.stars)}` : ''}</div><p>${verdict}</p>
+        ${w ? `<div class="hx-love"><b>${ME}:</b> ${art ? artLine(art) : stars >= 3 ? 'Mmm.' : 'Den er … perfekt. Fordi du har lavet den.'} ${LOVE[(n - 1) % LOVE.length]}</div>` : `<div class="hx-love">Du sætter dig i vindueskarmen med koppen og kigger ud på sneen. ${art ? 'Det er næsten synd at drikke den. ' : ''}${D()} lægger hovedet på dit knæ og håber på mælkeskum.</div>`}</div></div>
         <div class="row"><button class="btn ghost again">Lav en til</button><button class="btn close">${w ? 'Giv ham et kys' : 'Nyd den'}</button></div>`;
       sfx(w ? 'heart' : 'pour');
-      root.querySelector('.again').onclick = () => { sfx('click'); choose(); };
+      root.querySelector('.again').onclick = () => { sfx('click'); si = 0; score = 0; choose(); };
       root.querySelector('.close').onclick = () => end(true);
     };
     const key = (e) => { e.stopPropagation(); if (e.code === 'Space' && running) { e.preventDefault(); stop(); } if (e.key === 'Escape') end(false); };
@@ -161,6 +167,18 @@ function makeCoffee(scene) {
     }
     choose();
   });
+}
+// ✏️ what William says about her latte art
+const GUESS = () => ['en svane', `${D()}, set fra oven`, 'Danmarkskortet. Uden Bornholm', 'en sky, der ligner Krogh', 'et spøgelse med hat', 'en kanin, der danser', 'Rundgården, tegnet fra luften'];
+function artLine(art) {
+  const s = art.stars, p = art.pattern.id;
+  if (p === 'fri') return `Vent, jeg ved det … det er ${GUESS()[Math.floor(Math.random() * 7)]}! … Nej? Det er stadig det smukkeste, jeg har set i en kop.`;
+  if (p === 'pote') return s >= 4 ? `En pote! ${D()} kommer til at kræve sin egen kop nu.` : `Er det … en pote? Eller en blomst? ${D()} har allerede godkendt den.`;
+  const name = { hjerte: 'et hjerte', tulipan: 'en tulipan', rosetta: 'en rosetta' }[p];
+  if (s >= 5) return `Det er ${name}! I MIN kop. Jeg drikker den ikke. Jeg tager et billede først.`;
+  if (s >= 4) return `Se, ${name}. Lidt skæv – ligesom mig, når du kigger på mig sådan dér.`;
+  if (s >= 3) return `Er det … ${name}? Jeg siger ja. Det er ${name}.`;
+  return `Det er … meget abstrakt. Jeg elsker abstrakt. Og dig.`;
 }
 // a cup from above, with the latte art (clean when the coffee went well)
 function cupSvg(d, stars, small) {
