@@ -124,7 +124,7 @@ export class WorldScene extends Phaser.Scene {
   updateHat(d) {
     const w = dogWear(state.flags, state.dog);
     const texOf = (k) => {
-      const key = k === 'straw' ? 'strawhat' : k === 'stud' ? 'studhue' : 'scarf';
+      const key = k === 'straw' ? 'strawhat' : k === 'stud' ? 'studhue' : k === 'roset' ? 'rosethat' : 'scarf';
       if (!this.textures.exists(key)) {
         const it = WEAR[k], t = this.textures.createCanvas(key, it.w, it.h), g = t.getContext();
         for (const [x, y, ww, h, c] of it.px) { g.fillStyle = c; g.fillRect(x, y, ww, h); }

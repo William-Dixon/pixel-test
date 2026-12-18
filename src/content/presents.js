@@ -20,8 +20,7 @@ export const PRESENTS = {
   16: { title: 'Gave #16 · Koden', text: 'Maja gemte det vigtigste dér, hvor hun følte sig hjemme. Det gør din partner også: Din gave venter på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
   17: { title: 'Gave #17 · Reol 7', text: 'Maja gemte det vigtigste i en bog, hun havde lånt alt for længe. Din gave har ikke ventet ni år – kun lidt. Den venter på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
   18: { title: 'Gave #18 · Stemmen', text: 'En stemme, du ikke havde hørt i tyve år, kan ændre alt. Din gave er heldigvis tættere på end Herning: Den venter på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
-  18: { title: 'Gave #18', text: 'Skriv hint til gave 18 her.' },
-  19: { title: 'Gave #19', text: 'Skriv hint til gave 19 her.' },
+  19: { title: 'Gave #19 · Et nyt navn', text: 'I aften sad du i et lille køkken i Snejbjerg og ventede på, at Lotte ville fortælle sin historie. Den slags kræver noget at gumle på. Din gave er snacks til oplæsning – så er I klar, når der skal læses højt. Spørg Wille. 📖🍿' },
   20: { title: 'Gave #20', text: 'Skriv hint til gave 20 her.' },
   21: { title: 'Gave #21', text: 'Skriv hint til gave 21 her.' },
   22: { title: 'Gave #22', text: 'Skriv hint til gave 22 her.' },

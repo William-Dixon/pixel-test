@@ -33,8 +33,8 @@ export function characterCreator(editing = false) {
         <button class="cc-txt" data-nisse="1">🎅 På</button><button class="cc-txt" data-nisse="0">Af</button></div></div>` : '');
     // ✏️ what the dog has earned to wear (day 9 straw hat, day 10 scarf, day 17 studenterhue): she can take it off
     const has = dogWear(state.flags, dog).has;
-    const hatOpts = [['none', 'Ingen'], ...(has.straw ? [['straw', 'Stråhat']] : []), ...(has.stud ? [['stud', 'Studenterhue']] : [])];
-    const wearRows = (has.straw || has.stud ? `<div class="cc-row"><div class="cc-label">Hat</div><div class="cc-opts">
+    const hatOpts = [['none', 'Ingen'], ...(has.straw ? [['straw', 'Stråhat']] : []), ...(has.stud ? [['stud', 'Studenterhue']] : []), ...(has.roset ? [['roset', 'Roset']] : [])];
+    const wearRows = (has.straw || has.stud || has.roset ? `<div class="cc-row"><div class="cc-label">Hat</div><div class="cc-opts">
         ${hatOpts.map(([k, n]) => `<button class="cc-txt" data-hat="${k}">${n}</button>`).join('')}</div></div>` : '')
       + (has.scarf ? `<div class="cc-row"><div class="cc-label">Tørklæde</div><div class="cc-opts">
         <button class="cc-txt" data-scarf="1">Rødt tørklæde</button><button class="cc-txt" data-scarf="0">Intet</button></div></div>` : '');

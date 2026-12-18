@@ -218,6 +218,15 @@ const TRACKS = {
     pad: 0.7, bass: 'r.......', arp: '0...1...', arpInst: 'pluck', arpVel: 0.35, sparkle: 0.18,
     melInst: 'keys', melVel: 0.45, melody: [[[0, 76, 3], [4, 74, 4]], [[0, 71, 6]], [[0, 72, 2], [2, 74, 2], [4, 76, 4]], [[0, 75, 8]]],
   },
+  // ✏️ day 19: Snejbjerg – a small village in the snow, a slow waltz on bells and keys (3/4 feel in 6 steps)
+  snejbjerg: {
+    bpm: 84, chords: [C(41, [57, 60, 65, 69]), C(36, [55, 60, 64, 67]), C(38, [57, 62, 65, 69]), C(34, [58, 62, 65, 70])],
+    pad: 0.6, bass: 'r..f..r.', arp: '0.12.10.', arpInst: 'keys', arpVel: 0.45, sparkle: 0.3,
+    melInst: 'bell', melVel: 0.5, melody: [
+      [[0, 72, 3], [3, 74, 1], [4, 77, 4]], [[0, 76, 4], [4, 72, 4]], [[0, 74, 3], [3, 72, 1], [4, 69, 4]], [[0, 70, 6]],
+      [[0, 72, 3], [3, 74, 1], [4, 77, 3], [7, 79, 1]], [[0, 81, 4], [4, 79, 2], [6, 76, 2]], [[0, 77, 2], [2, 74, 2], [4, 72, 4]], [[0, 77, 8]],
+    ],
+  },
   metro: {
     bpm: 66, chords: [C(45, [57, 64, 69]), C(45, [57, 64, 72]), C(43, [55, 62, 67]), C(41, [57, 60, 65])],
     pad: 1.2, bass: 'r...r...', arp: '0.1.2.1.', arpInst: 'pluck', arpVel: 0.4, kick: 'x.......',
@@ -373,6 +382,8 @@ const SFX = {
   meow(t) { const g = gainTo(lp(2400, sfxBus, 4)); env(g, t, 0.16, 0.03, 0.35); const o = osc('sawtooth', 520, t, t + 0.5, g); o.frequency.linearRampToValueAtTime(760, t + 0.15); o.frequency.linearRampToValueAtTime(430, t + 0.45); },
   tubes(t) { [0, 0.09, 0.3].forEach((d) => { const g = gainTo(sfxBus); env(g, t + d, 0.08, 0.002, 0.05); noise(t + d, 0.05, lp(3000, g)); }); const g = gainTo(lp(900, sfxBus)); env(g, t + 0.32, 0.03, 0.05, 0.6); osc('sawtooth', 100, t + 0.32, t + 1, g); },
   // day 18: a mouse squeaks
+  neigh(t) { const g = gainTo(lp(2600, sfxBus, 3)); env(g, t, 0.1, 0.02, 0.6); const o = osc('sawtooth', 620, t, t + 0.75, g); o.frequency.linearRampToValueAtTime(980, t + 0.12); o.frequency.linearRampToValueAtTime(700, t + 0.3); o.frequency.linearRampToValueAtTime(840, t + 0.42); o.frequency.linearRampToValueAtTime(420, t + 0.72); },
+  knock(t) { [0, 0.22, 0.44].forEach((d) => { const g = gainTo(lp(600, sfxBus)); env(g, t + d, 0.5, 0.002, 0.07); noise(t + d, 0.08, g); const g2 = gainTo(sfxBus); env(g2, t + d, 0.25, 0.002, 0.08); osc('sine', 110, t + d, t + d + 0.1, g2); }); },
   squeak(t) { [0, 0.12].forEach((d) => { const g = gainTo(sfxBus); env(g, t + d, 0.07, 0.004, 0.06); const o = osc('sine', 2600, t + d, t + d + 0.08, g); o.frequency.exponentialRampToValueAtTime(3600, t + d + 0.06); }); },
   // a level is solved
   solved(t) { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].forEach((c, i) => c.forEach((m) => INST.keys(m, t + i * 0.16, 0.4, sfxBus, 0.9))); },
@@ -427,6 +438,7 @@ const VOICES = {
   lis: { f: 430, w: 'triangle' }, bjarne: { f: 160, w: 'sawtooth' }, dennis: { f: 230, w: 'square' }, kaj: { f: 165, w: 'triangle' }, inge: { f: 510, w: 'triangle' }, else: { f: 560, w: 'sine' },
   mo: { f: 205, w: 'square' }, niels: { f: 175, w: 'triangle' }, signe: { f: 530, w: 'triangle' },
   rask: { f: 135, w: 'triangle' }, ole: { f: 190, w: 'triangle' },
+  jytte: { f: 470, w: 'triangle' }, kirsten: { f: 330, w: 'square' }, stine: { f: 620, w: 'triangle' }, lene: { f: 430, w: 'sine' },
 };
 const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];
 function voiceFor(who) {

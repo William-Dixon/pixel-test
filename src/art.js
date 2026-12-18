@@ -952,14 +952,16 @@ export const WEAR = {
   scarf: { w: 10, h: 5, px: [[1, 0, 8, 2, '#c0302a'], [2, 0, 1, 2, '#f4f1ea'], [5, 0, 1, 2, '#f4f1ea'], [6, 2, 2, 3, '#c0302a'], [6, 4, 2, 1, '#f4f1ea']] },
   straw: { w: 10, h: 5, px: [[2, 0, 6, 3, '#e0bf62'], [2, 2, 6, 1, '#c0302a'], [0, 3, 10, 1, '#f0d584'], [1, 4, 8, 1, '#b3923f']] },
   stud: { w: 10, h: 5, px: [[2, 0, 6, 2, '#f4f1ea'], [1, 1, 8, 1, '#ffffff'], [2, 2, 6, 1, '#a8202a'], [4, 1, 2, 1, '#e0b83f'], [2, 3, 7, 1, '#16171c'], [3, 4, 5, 1, '#2c2c33']] },
+  // ✏️ day 19: the blue rosette from Snejbjerg Rideskole ("Årets hjælper"), pinned on the head, ribbons hanging down
+  roset: { w: 10, h: 7, px: [[3, 0, 4, 1, '#2f5fc0'], [2, 1, 6, 3, '#2f5fc0'], [3, 1, 4, 1, '#5a8ae0'], [4, 2, 2, 1, '#f2c76b'], [3, 4, 1, 3, '#2f5fc0'], [6, 4, 1, 3, '#2f5fc0'], [4, 4, 1, 2, '#c4232b'], [5, 4, 1, 2, '#f4f1ea']] },
 };
 export const HAT_OFF = { down: [0, -6], up: [0, -6], left: [-4, -6], right: [4, -6] };
 export const SCARF_OFF = { down: [0, -1], up: [0, -1], left: [-3, -1], right: [3, -1] };
 // which hat and scarf the dog wears now: what it has earned (flags), minus what she took off in the menu (state.dog.hat / .scarf)
 export function dogWear(flags, dog) {
-  const has = { straw: !!flags.d9_hat, stud: !!flags.d17_hue };
+  const has = { straw: !!flags.d9_hat, stud: !!flags.d17_hue, roset: !!flags.d19_roset };
   const want = dog?.hat;
-  const hat = want === 'none' ? null : want && has[want] ? want : has.stud ? 'stud' : has.straw ? 'straw' : null;
+  const hat = want === 'none' ? null : want && has[want] ? want : has.roset ? 'roset' : has.stud ? 'stud' : has.straw ? 'straw' : null;
   return { hat, scarf: !!flags.d10_scarf && dog?.scarf !== false, has: { ...has, scarf: !!flags.d10_scarf } };
 }
 
@@ -1065,6 +1067,12 @@ export const PEOPLE = {
   mo: { skin: '#a8714e', hair: '#141414', top: '#22314a', topDark: '#1a263a', bottom: '#1b1d24', accent: '#f2d13a' },
   niels: { skin: '#f0d0b4', hair: '#e2ddd0', top: '#b08a3a', topDark: '#8f6f2c', bottom: '#3a3a48', glasses: true, accent: '#c0302a' },
   signe: { skin: '#f6d2b4', hair: '#c4782e', top: '#2b5c7a', topDark: '#22495f', bottom: '#2a2a35', long: true, accent: '#e9e3d0' },
+  // ✏️ day 19: Snejbjerg. Jytte in Brugsen (red apron) · Kirsten who runs the riding school (big brown cardigan) ·
+  // Stine (16), who helps in the stable · Lene Hestbech – Lotte, twenty years later (brown hair, a knitted sweater)
+  jytte: { skin: '#f0c6a0', hair: '#b8582e', top: '#c0302a', topDark: '#9a2622', bottom: '#2c3e5c', long: true, glasses: true, accent: '#f4f1ea' },
+  kirsten: { skin: '#e9c09b', hair: '#c9c9cf', top: '#5a3a28', topDark: '#46301f', bottom: '#3a4f3a', accent: '#c9a25a' },
+  stine: { skin: '#f6d2b4', hair: '#e0c070', top: '#e78ab0', topDark: '#c96f94', bottom: '#3a4f7a', long: true },
+  lene: { skin: '#f0c6a0', hair: '#6b4a2e', top: '#3f5a3a', topDark: '#30462c', bottom: '#3a3a48', long: true, accent: '#d9d4c4' },
 };
 
 const DIRS = ['down', 'left', 'right', 'up'];
