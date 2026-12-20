@@ -2,7 +2,7 @@
 // Classic rules on a random island of 19 hexes: two settlements and two roads each to start (snake order),
 // roll the dice, collect resources, build roads, settlements and cities, buy development cards, trade with the
 // bank, the harbours or each other. A 7 moves the robber (and everyone with more than 7 cards discards half).
-// Longest road (5+) and largest army (3+ knights) are worth 2 points each. First to 10 points wins.
+// Longest road (5+) and largest army (3+ knights) are worth 2 points each. First to 10 points wins (10–15, chosen on the start screen; saved as G.win).
 // 2–4 players at one screen (pass it around), each a person or the computer. The game is saved in
 // state.flags.oeen after every move, so she can stop and carry on another evening.
 import { ui } from '../ui.js';
@@ -35,7 +35,9 @@ const DEVN = { ridder: 'Ridder', point: 'Sejrspoint', vej: 'Vejbygning', overflo
 const DEVHOW = { ridder: 'Flyt røveren, og tag et kort fra en nabo.', point: 'Ét skjult point. Tæller af sig selv.', vej: 'Byg to veje gratis.', overflod: 'Tag to valgfrie råvarer fra banken.', monopol: 'Vælg en råvare: alle andre giver dig alt, hvad de har af den.' };
 const COLORS = [['#c8322c', 'Rød'], ['#2f6fd0', 'Blå'], ['#f08a24', 'Orange'], ['#f4f1ea', 'Hvid']];
 const LIMIT = { road: 15, settle: 5, city: 4 };
-const WIN = 10;
+const WIN = 10, GOALS = [10, 11, 12, 13, 14, 15]; // ✏️ how many points she can choose to play to
+let GOAL = WIN; // the choice on the start screen
+const goal = () => G?.win || WIN; // old saves have no G.win: 10
 
 const S = 46, SQ3 = Math.sqrt(3);
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -164,7 +166,7 @@ function checkArmy() {
 }
 function checkWin() {
   if (G.winner >= 0) return true;
-  if (points(G.turn) >= WIN) { G.winner = G.turn; G.phase = 'over'; log(`🏆 ${P().name} vinder med ${points(G.turn)} point!`); sfx('solved'); return true; }
+  if (points(G.turn) >= goal()) { G.winner = G.turn; G.phase = 'over'; log(`🏆 ${P().name} vinder med ${points(G.turn)} point!`); sfx('solved'); return true; }
   return false;
 }
 
@@ -391,22 +393,42 @@ function applyMove(seat, m) {
       p.res[m.give] -= k; p.res[m.get]++; sfx('coin'); log(`🏦 ${p.name} bytter ${k} ${RI[m.give]} til 1 ${RI[m.get]}.`); return true;
     }
     case 'offer': {
-      if (!main || !okInt(m.to, G.players.length) || m.to === seat || !okHand(m.give) || !okHand(m.want)) return false;
-      const give = cleanHand(m.give), want = cleanHand(m.want), q = G.players[m.to];
+      const all = m.to === -1; // -1 = ask everyone at once
+      if (!main || !(all || (okInt(m.to, G.players.length) && m.to !== seat)) || !okHand(m.give) || !okHand(m.want)) return false;
+      const give = cleanHand(m.give), want = cleanHand(m.want);
       if (!sum(give) || !sum(want) || !has(p, give)) return false;
+      if (all) { // everyone gets the same offer; the computer answers at once, the people answer on their screen or phone
+        const ans = G.players.map((q, i) => (i === seat ? null : q.ai ? aiYes(q, give, want) : null));
+        G.offer = { from: seat, to: -1, give, want, ans };
+        log(`🤝 ${p.name} spørger alle om et byt …`);
+        G.players.forEach((q, i) => { if (i !== seat && q.ai) log(`🤖 ${q.name} siger ${ans[i] ? 'ja' : 'nej tak'}.`); });
+        closeIfAllNo(); return true;
+      }
+      const q = G.players[m.to];
       if (q.ai) { // the computer answers at once
-        const yes = has(q, want) && (sum(give) > sum(want) || (sum(give) === sum(want) && Math.random() < 0.35 && !(want.ma && q.res.ma <= 3)));
-        if (yes) deal(seat, m.to, give, want); else { log(`🤖 ${q.name} siger nej tak til et byt.`); sfx('wrong'); }
+        if (aiYes(q, give, want)) deal(seat, m.to, give, want); else { log(`🤖 ${q.name} siger nej tak til et byt.`); sfx('wrong'); }
         return true;
       }
       G.offer = { from: seat, to: m.to, give, want }; log(`🤝 ${p.name} tilbyder ${q.name} et byt …`); return true;
     }
     case 'answer': {
-      const o = G.offer; if (!o || o.to !== seat) return false;
+      const o = G.offer;
+      if (o && o.to === -1) { // an answer to an offer to everyone: the one who asked picks among those who said yes
+        if (seat === o.from || o.ans[seat] !== null) return false;
+        o.ans[seat] = !!m.ok && has(p, o.want);
+        log(o.ans[seat] ? `${p.name} siger ja.` : `${p.name} siger nej tak.`); sfx(o.ans[seat] ? 'tick' : 'wrong');
+        closeIfAllNo(); return true;
+      }
+      if (!o || o.to !== seat) return false;
       G.offer = null;
       if (m.ok && has(G.players[o.from], o.give) && has(p, o.want)) deal(o.from, o.to, o.give, o.want);
       else log(`${p.name} siger nej tak.`);
       return true;
+    }
+    case 'pick': { // choose who to trade with, among those who said yes to an offer to everyone
+      const o = G.offer; if (!o || o.to !== -1 || o.from !== seat || !okInt(m.p, G.players.length) || o.ans[m.p] !== true) return false;
+      if (!has(p, o.give) || !has(G.players[m.p], o.want)) return false;
+      G.offer = null; deal(seat, m.p, o.give, o.want); return true;
     }
     case 'cancel': if (!G.offer || G.offer.from !== seat) return false; G.offer = null; log(`${p.name} trækker sit tilbud tilbage.`); return true;
     case 'discard': {
@@ -420,6 +442,16 @@ function applyMove(seat, m) {
   }
   return false;
 }
+// will the computer take this trade? (it gets more cards than it gives, and sometimes an even swap)
+function aiYes(q, give, want) {
+  return has(q, want) && (sum(give) > sum(want) || (sum(give) === sum(want) && Math.random() < 0.35 && !(want.ma && q.res.ma <= 3)));
+}
+// an offer to everyone ends by itself when everyone has said no
+function closeIfAllNo() {
+  const o = G.offer; if (!o || o.to !== -1) return;
+  const others = G.players.map((_, i) => i).filter((i) => i !== o.from);
+  if (others.every((i) => o.ans[i] === false)) { G.offer = null; log('Ingen vil bytte.'); }
+}
 function deal(a, b, give, want) {
   const p = G.players[a], q = G.players[b];
   RES.forEach((r) => { p.res[r] += want[r] - give[r]; q.res[r] += give[r] - want[r]; });
@@ -429,7 +461,7 @@ function deal(a, b, give, want) {
 // =================================================================================
 // ---------- the window ----------
 // VIEW: who this screen plays for. On the PC: every seat that is neither a robot nor a phone. On a phone: its own seat.
-let M = null, mode = null, busy = false, PEND = null, PHONE = null, HOST = null;
+let M = null, mode = null, busy = false, PEND = null, PHONE = null, HOST = null, ASK = null; // ASK: the seat answering an offer on this screen
 const saveGame = () => { if (PHONE) return; state.flags.oeen = JSON.parse(JSON.stringify(G)); save(); };
 const local = (i) => !G.players[i].ai && !G.players[i].remote;
 const meSeat = () => (PHONE ? PHONE.seat : local(G.turn) ? G.turn : null);
@@ -464,8 +496,9 @@ function startScreen() {
   const draw = () => {
     root.innerHTML = `<div class="oe-start">
       <h2>Øen</h2>
-      <div class="sub">Et brætspil om nybyggere på en ø. Byg veje, bosættelser og byer, byt råvarer – og nå 10 point først. Spil ved skærmen, med telefoner (scan en QR-kode) eller mod computeren.</div>
+      <div class="sub">Et brætspil om nybyggere på en ø. Byg veje, bosættelser og byer, byt råvarer – og nå ${GOAL} point først. Spil ved skærmen, med telefoner (scan en QR-kode) eller mod computeren.</div>
       <div class="oe-n">Antal spillere: ${[2, 3, 4].map((k) => `<button class="btn ${k === n ? '' : 'ghost'} small" data-n="${k}">${k}</button>`).join(' ')}</div>
+      <div class="oe-n">Point for at vinde: ${GOALS.map((k) => `<button class="btn ${k === GOAL ? '' : 'ghost'} small" data-goal="${k}">${k}</button>`).join(' ')}</div>
       <div class="oe-pl">${def.slice(0, n).map(([who, nm, kind], i) => `<div class="oe-row" style="--pc:${COLORS[i][0]}">
         <button class="oe-face" data-pick="${i}" title="Vælg person" ${kind === 'phone' ? 'disabled' : ''}>${kind === 'phone' ? '<span>📱</span>' : `<img src="${face(who)}" alt="">`}<i></i></button>
         <input value="${kind === 'phone' ? '' : nm}" data-i="${i}" maxlength="14" ${kind === 'phone' ? 'disabled placeholder="vælges på telefonen"' : ''}>
@@ -474,6 +507,7 @@ function startScreen() {
       <div class="oe-rules"><b>Kort fortalt:</b> Alle sætter 2 bosættelser og 2 veje (den anden bosættelse giver råvarer med det samme). På din tur slår du med terningerne: felter med det tal giver råvarer til alle, der bor ved dem. Slår nogen 7, flytter de røveren. <br>Vej = 🌲🧱 · Bosættelse = 🌲🧱🐑🌾 (1 point) · By = 🌾🌾⛰️⛰️⛰️ (2 point) · Udviklingskort = 🐑🌾⛰️. Længste vej (5+) og største hær (3+ riddere) giver 2 point. <a class="oe-howai">Hvordan spiller computeren?</a></div>
       <div class="row"><button class="btn ghost quit">Luk</button><button class="btn go">${def.slice(0, n).some((d) => d[2] === 'phone') ? 'Videre: QR-kode ➜' : 'Start spillet'}</button></div></div>`;
     root.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { read(); n = +b.dataset.n; if (picking >= n) picking = -1; sfx('click'); draw(); });
+    root.querySelectorAll('[data-goal]').forEach((b) => b.onclick = () => { read(); GOAL = +b.dataset.goal; sfx('click'); draw(); });
     root.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => { read(); picking = picking === +b.dataset.pick ? -1 : +b.dataset.pick; sfx('click'); draw(); });
     root.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { read(); const seat = def[picking], k = b.dataset.c; seat[1] = nameOf(k); seat[0] = k; picking = -1; sfx('tick'); draw(); });
     root.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { read(); def[+b.dataset.a][2] = b.dataset.v; if (picking === +b.dataset.a && b.dataset.v === 'phone') picking = -1; sfx('click'); draw(); });
@@ -492,7 +526,8 @@ function startScreen() {
 function begin(seats) {
   G = newGame(seats.map((s) => ({ who: s.who, name: s.name, ai: s.kind === 'ai', remote: s.kind === 'phone', cid: s.cid || null })));
   if (HOST) G.room = HOST.room;
-  GEO = null; G.turn = 0; log(`— Nyt spil. ${P().name} starter med at bygge —`); saveGame(); broadcast(); render();
+  G.win = GOAL;
+  GEO = null; G.turn = 0; log(`— Nyt spil til ${G.win} point. ${P().name} starter med at bygge —`); saveGame(); broadcast(); render();
 }
 
 // ---------- the lobby: the QR code and the seats, until every phone seat is taken ----------
@@ -823,11 +858,17 @@ function render() {
     }
   }
   const tradeRow = myTurn && G.phase === 'main' && !G.offer ? `<div class="oe-acts"><button class="btn ghost small bank">🏦 Byt med banken</button>${G.players.length > 1 ? '<button class="btn ghost small ptrade">🤝 Byt med en spiller</button>' : ''}<button class="btn end">Afslut tur ➜</button></div>` : '';
-  const askMe = G.offer && (G.offer.to === me || (!PHONE && local(G.offer.to))), tgt = G.offer ? G.players[G.offer.to] : null;
+  // who answers an offer on this screen: on a phone its own seat; on the PC the first seat at the screen that hasn't answered
+  const all = G.offer && G.offer.to === -1;
+  ASK = !G.offer ? null : all
+    ? (PHONE ? (me !== G.offer.from && G.offer.ans[me] === null ? me : null) : G.players.map((_, i) => i).find((i) => i !== G.offer.from && G.offer.ans[i] === null && local(i)) ?? null)
+    : (G.offer.to === me || (!PHONE && local(G.offer.to)) ? G.offer.to : null);
+  const askMe = ASK != null, tgt = askMe ? G.players[ASK] : null;
   const who = (i) => `<b>${G.players[i].name}</b>`;
   const wait = (i) => (G.players[i].ai ? `<span class="oe-think">${who(i)} tænker</span>` : G.players[i].remote && !PHONE ? `Venter på ${who(i)} 📱${online(i) ? '' : ' <span class="oe-off">– telefonen er ikke forbundet</span>'}` : PHONE ? `Venter på ${who(i)} …` : '');
   let prompt;
   if (G.phase === 'over') prompt = `🏆 ${who(G.winner)} vinder med ${points(G.winner)} point!`;
+  else if (all) prompt = askMe ? `🤝 ${who(G.offer.from)} spørger alle: vil du bytte?` : G.offer.from === me ? (G.offer.ans.some((a) => a) ? 'Vælg, hvem du vil bytte med.' : 'Venter på svar fra de andre …') : `${who(G.offer.from)} spørger alle om et byt …`;
   else if (G.offer) prompt = askMe ? `🤝 ${who(G.offer.from)} vil bytte med dig.` : G.offer.from === me ? `Venter på svar fra ${who(G.offer.to)} …` : `${who(G.offer.from)} venter på svar fra ${who(G.offer.to)} …`;
   else if (G.phase === 'discard') prompt = me != null && G.discard.includes(me) ? 'Røveren! Du har mere end 7 kort og skal smide halvdelen.' : `Røveren! Venter på, at ${G.discard.map(who).join(' og ')} smider kort …`;
   else if (me !== pi) prompt = wait(pi);
@@ -838,8 +879,9 @@ function render() {
         : G.phase === 'steal' ? `${who(pi)}: hvem vil du tage et kort fra?`
           : G.phase === 'free' ? `${who(pi)}: byg ${G.free} gratis ${G.free === 1 ? 'vej' : 'veje'}.`
             : mode ? `${PHONE ? 'Tryk' : 'Klik'} på brættet for at bygge ${{ road: 'en vej', settle: 'en bosættelse', city: 'en by' }[mode]}. <a class="oe-cancel">Fortryd</a>` : `${who(pi)}: byg, byt eller spil et kort – og afslut turen.`;
-  const offerBox = askMe ? `<div class="oe-offer"><div>${who(G.offer.from)} giver dig <b>${fmt(G.offer.give)}</b><br>og vil have <b>${fmt(G.offer.want)}</b>.${PHONE || tgt === mine ? '' : ` <small>(${tgt.name} svarer)</small>`}</div><div class="row"><button class="btn ghost nej">Nej tak</button><button class="btn ja" ${tgt.cards == null && has(tgt, G.offer.want) ? '' : 'disabled'}>Ja, byt</button></div>${tgt.cards == null && has(tgt, G.offer.want) ? '' : '<small>Du har ikke de kort.</small>'}</div>`
-    : G.offer && G.offer.from === me ? '<div class="oe-acts"><button class="btn ghost small canceloffer">Træk tilbuddet tilbage</button></div>' : '';
+  const offerBox = askMe ? `<div class="oe-offer"><div>${who(G.offer.from)} giver ${all ? '' : 'dig '}<b>${fmt(G.offer.give)}</b><br>og vil have <b>${fmt(G.offer.want)}</b>.${all ? ' <small>(Spurgt til alle)</small>' : ''}${PHONE || tgt === mine ? '' : ` <small>(${tgt.name} svarer)</small>`}</div><div class="row"><button class="btn ghost nej">Nej tak</button><button class="btn ja" ${tgt.cards == null && has(tgt, G.offer.want) ? '' : 'disabled'}>Ja, byt</button></div>${tgt.cards == null && has(tgt, G.offer.want) ? '' : '<small>Du har ikke de kort.</small>'}</div>`
+    : G.offer && G.offer.from === me ? `${all ? `<div class="oe-offer"><div>Du giver <b>${fmt(G.offer.give)}</b> og vil have <b>${fmt(G.offer.want)}</b>.</div><div class="oe-who">${G.players.map((q, i) => (i === me ? '' : `<div style="--pc:${q.col}"><span>${q.name}</span>${G.offer.ans[i] === true ? `<button class="btn small" data-pickt="${i}">✓ Byt med ${q.name}</button>` : G.offer.ans[i] === false ? '<em>nej tak</em>' : '<em class="oe-think">tænker</em>'}</div>`)).join('')}</div></div>` : ''}<div class="oe-acts"><button class="btn ghost small canceloffer">Træk tilbuddet tilbage</button></div>`
+    : '';
   const takeover = !PHONE && p.remote && !online(pi) && G.phase !== 'over' ? '<div class="oe-acts"><button class="btn ghost small takeover">🤖 Lad computeren tage over</button></div>' : '';
   const confirm = PEND ? `<div class="oe-confirm"><span>${{ settle: '🏠 Bosættelse her?', city: '🏰 By her?', road: '▬ Vej her?', robber: '🦹 Røveren her?' }[PEND.k]}</span><button class="btn ghost small pno">Fortryd</button><button class="btn pyes">✓ ${PEND.k === 'robber' ? 'Flyt' : 'Byg'} her</button></div>` : '';
   const rolling = Date.now() - ROLLED < 700;
@@ -863,7 +905,7 @@ function render() {
     root.innerHTML = `<div class="oe-game" style="--cur:${p.col}">
       <div class="oe-leftcol">${boardSvg()}${dice}${costs}</div>
       <div class="oe-right">
-        <div class="oe-head"><div class="oe-title">Øen<small>først til ${WIN} point</small></div><span>${G.players.some((q) => q.remote) ? '<button class="btn ghost small qr">📱 QR</button> ' : ''}<button class="btn ghost small rules">📜 Regler</button> <button class="btn ghost small quit">💾 Gem og luk</button></span></div>
+        <div class="oe-head"><div class="oe-title">Øen<small>først til ${goal()} point</small></div><span>${G.players.some((q) => q.remote) ? '<button class="btn ghost small qr">📱 QR</button> ' : ''}<button class="btn ghost small rules">📜 Regler</button> <button class="btn ghost small quit">💾 Gem og luk</button></span></div>
         ${players}
         <div class="oe-prompt">${prompt}</div>
         ${offerBox}${takeover}${steals}${hand}
@@ -889,8 +931,9 @@ function wire(root) {
   on('.end', () => { mode = null; send({ k: 'end' }); });
   on('.dev', () => send({ k: 'dev' }));
   on('.oe-cancel', () => { mode = null; PEND = null; render(); });
-  on('.ja', () => send({ k: 'answer', ok: true }, G.offer?.to));
-  on('.nej', () => send({ k: 'answer', ok: false }, G.offer?.to));
+  on('.ja', () => send({ k: 'answer', ok: true }, ASK));
+  on('.nej', () => send({ k: 'answer', ok: false }, ASK));
+  root.querySelectorAll('[data-pickt]').forEach((b) => b.onclick = () => send({ k: 'pick', p: +b.dataset.pickt }));
   on('.canceloffer', () => send({ k: 'cancel' }));
   on('.takeover', () => { const q = P(); q.ai = true; q.remote = false; log(`🤖 Computeren tager over for ${q.name}.`); saveGame(); broadcast(); render(); });
   on('.pno', () => { PEND = null; render(); });
@@ -937,10 +980,10 @@ function playerTrade() {
   const row = (h, nm, max) => RES.map((r) => `<span class="oe-st r-${r}">${RI[r]}<button data-${nm}="${r}" data-d="-1">−</button><b>${h[r]}</b><button data-${nm}="${r}" data-d="1" ${max && h[r] >= max[r] ? 'disabled' : ''}>+</button></span>`).join('');
   const draw = () => {
     s.box.firstChild.innerHTML = `<h3>🤝 Byt med en spiller</h3>
-      <div class="oe-tr"><span>Med:</span>${G.players.map((q, i) => (i === me ? '' : `<button class="btn small ${i === to ? '' : 'ghost'}" data-to="${i}">${q.name}${q.ai ? ' 🤖' : q.remote ? ' 📱' : ''}</button>`)).join(' ')}</div>
+      <div class="oe-tr"><span>Med:</span>${G.players.length > 2 ? `<button class="btn small ${to === -1 ? '' : 'ghost'}" data-to="-1">👥 Alle</button> ` : ''}${G.players.map((q, i) => (i === me ? '' : `<button class="btn small ${i === to ? '' : 'ghost'}" data-to="${i}">${q.name}${q.ai ? ' 🤖' : q.remote ? ' 📱' : ''}</button>`)).join(' ')}</div>
       <div class="oe-tr"><span>Du giver:</span><div class="oe-steps">${row(give, 'g', p.res)}</div></div>
       <div class="oe-tr"><span>Du får:</span><div class="oe-steps">${row(want, 'w', null)}</div></div>
-      <div class="sub">${G.players[to].ai ? 'Computeren svarer med det samme.' : G.players[to].remote ? `Tilbuddet dukker op på ${G.players[to].name}s telefon.` : `${G.players[to].name} svarer her på skærmen.`}</div>
+      <div class="sub">${to === -1 ? 'Alle får det samme tilbud. Siger flere ja, vælger du, hvem du bytter med.' : G.players[to].ai ? 'Computeren svarer med det samme.' : G.players[to].remote ? `Tilbuddet dukker op på ${G.players[to].name}s telefon.` : `${G.players[to].name} svarer her på skærmen.`}</div>
       <div class="row"><button class="btn ghost no">Luk</button><button class="btn ok" ${sum(give) && sum(want) ? '' : 'disabled'}>Foreslå byttet</button></div>`;
     s.box.querySelectorAll('[data-to]').forEach((b) => b.onclick = () => { to = +b.dataset.to; draw(); });
     s.box.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { give[b.dataset.g] = Math.max(0, Math.min(p.res[b.dataset.g], give[b.dataset.g] + +b.dataset.d)); draw(); });
@@ -1079,7 +1122,7 @@ function phoneLobby(seats, running) {
 
 function rules() {
   const s = sub(`<h3>Regler</h3><div class="oe-rtext">
-    <p><b>Mål:</b> 10 point. Bosættelse = 1, by = 2, sejrspoint-kort = 1, længste vej (mindst 5 i træk) = 2, største hær (mindst 3 riddere) = 2.</p>
+    <p><b>Mål:</b> ${goal()} point. Bosættelse = 1, by = 2, sejrspoint-kort = 1, længste vej (mindst 5 i træk) = 2, største hær (mindst 3 riddere) = 2.</p>
     <p><b>Start:</b> Alle sætter en bosættelse og en vej, og så baglæns igen. Den anden bosættelse giver én råvare fra hvert felt omkring den.</p>
     <p><b>Din tur:</b> Slå terningerne. Hvert felt med det tal giver råvarer til alle bosættelser (1) og byer (2) ved det – undtagen feltet med røveren. Byg, byt og spil højst ét udviklingskort. Afslut turen.</p>
     <p><b>Bygge:</b> Veje skal hænge sammen med dine egne veje eller huse. Bosættelser skal ligge ved din vej og mindst to sider fra alle andre huse. En by bygges oven på din egen bosættelse.</p>

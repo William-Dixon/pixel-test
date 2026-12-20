@@ -2183,6 +2183,7 @@ svg.jphoto { display: block; width: 100%; height: auto; border-radius: 12px; ima
 .oe-ln { font-size: 21px; color: #f4ecd6; font-weight: normal; } .oe-ln i { color: #a8987a; }
 .oe-offer { background: linear-gradient(#3a2a5a, #241a3a); border: 2px solid #ffd98a; border-radius: 6px; padding: 8px 10px; margin: 6px 0; font-size: 19px; color: #f4ecd6; animation: oe-glow 1.2s ease-in-out infinite alternate; }
 .oe-offer .row { margin-top: 6px; } .oe-offer small { color: #c9b58a; }
+.oe-who { display: grid; gap: 4px; margin-top: 6px; } .oe-who > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-left: 4px solid var(--pc); padding: 2px 0 2px 8px; } .oe-who em { font-style: normal; color: #c9b58a; } /* Øen: answers to an offer to everyone */
 @keyframes oe-glow { from { box-shadow: 0 0 4px #ffd98a44; } to { box-shadow: 0 0 14px #ffd98aaa; } }
 .oe-confirm { display: flex; gap: 6px; align-items: center; background: #ffd98a; color: #2a1e12; border-radius: 6px; padding: 6px 8px; margin: 6px 0; font-size: 19px; }
 .oe-confirm span { flex: 1; } .oe-confirm .btn { flex: none; white-space: nowrap; } .oe-confirm .btn.ghost { color: #2a1e12; border-color: #8a6a40; }
