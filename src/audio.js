@@ -227,6 +227,18 @@ const TRACKS = {
       [[0, 72, 3], [3, 74, 1], [4, 77, 3], [7, 79, 1]], [[0, 81, 4], [4, 79, 2], [6, 76, 2]], [[0, 77, 2], [2, 74, 2], [4, 72, 4]], [[0, 77, 8]],
     ],
   },
+  // ✏️ day 20: Lotte's kitchen – warm and slow, keys over a soft pad, like a kettle that hasn't quite boiled
+  lotte: {
+    bpm: 66, chords: [C(41, [57, 60, 65, 69]), C(45, [57, 60, 64, 69]), C(38, [57, 62, 65, 69]), C(43, [55, 59, 62, 67])],
+    pad: 0.9, bass: 'r.......', arp: '0..1..2.', arpInst: 'keys', arpVel: 0.35, sparkle: 0.12,
+    melInst: 'keys', melVel: 0.4, melody: [[[0, 77, 4], [4, 76, 4]], [[0, 72, 6]], [[0, 74, 3], [3, 72, 1], [4, 69, 4]], [[0, 71, 8]]],
+  },
+  // ✏️ day 21: Glostrup – a quiet villa road, a house that is too tidy: a slow minor pulse and a ticking pluck
+  glostrup: {
+    bpm: 76, chords: [C(45, [57, 60, 64, 69]), C(41, [57, 60, 65, 69]), C(38, [57, 62, 65, 69]), C(40, [56, 59, 64, 68])],
+    pad: 0.8, bass: 'r...r...', arp: '0.0.1.0.', arpInst: 'pluck', arpVel: 0.3, rim: '....x...', sparkle: 0.06,
+    melInst: 'bell', melVel: 0.3, melody: [[[0, 76, 6]], [[0, 77, 4], [4, 76, 4]], [[0, 74, 6]], [[0, 71, 3], [4, 68, 4]]],
+  },
   metro: {
     bpm: 66, chords: [C(45, [57, 64, 69]), C(45, [57, 64, 72]), C(43, [55, 62, 67]), C(41, [57, 60, 65])],
     pad: 1.2, bass: 'r...r...', arp: '0.1.2.1.', arpInst: 'pluck', arpVel: 0.4, kick: 'x.......',
@@ -439,6 +451,8 @@ const VOICES = {
   lis: { f: 430, w: 'triangle' }, bjarne: { f: 160, w: 'sawtooth' }, dennis: { f: 230, w: 'square' }, kaj: { f: 165, w: 'triangle' }, inge: { f: 510, w: 'triangle' }, else: { f: 560, w: 'sine' },
   mo: { f: 205, w: 'square' }, niels: { f: 175, w: 'triangle' }, signe: { f: 530, w: 'triangle' },
   rask: { f: 135, w: 'triangle' }, ole: { f: 190, w: 'triangle' },
+  hassan: { f: 210, w: 'square' }, gunhild: { f: 520, w: 'sine' },
+  gitte: { f: 500, w: 'triangle' },
   jytte: { f: 470, w: 'triangle' }, kirsten: { f: 330, w: 'square' }, stine: { f: 620, w: 'triangle' }, lene: { f: 430, w: 'sine' },
 };
 const STEPS = [1, 1.122, 1.26, 1.335, 1.498, 1.682];

@@ -3,6 +3,7 @@
 // East along Engvej, behind the paddock: a small red house (Engvej 3). The puzzles are in content/day19.js,
 // the big pictures (church, signs, horses, lights) in content/snejart.js.
 import { snejDecor } from './snejart.js';
+import { lotteDecor } from './lotteart.js';
 
 // the street: snow everywhere, brick houses, the church block (K, drawn over by snejart.js), the stable (red barn)
 const SNJ = {
@@ -18,6 +19,13 @@ const SHOP = {
 // the stable: boxes with straw, bars in front, the tack room (sadelrummet) on the right, Kirsten's desk
 const STALD = {
   '#': 'BTOP', w: 'BWALL', i: 'BWALL_W', '.': 'BFLOOR', '|': 'STALL', '%': 'BBARS', ',': 'STRAW', E: 'BEXIT', B: 'BOARD', D: 'DESK', L: 'STALL',
+};
+
+// ✏️ day 20: inside Engvej 3 – Lotte's kitchen and living room (the tiled stove, rosettes, the table where she tells it all)
+const LOTTE = {
+  '#': 'IWALL_TOP', W: 'IWALL', w: 'IWINDOW', ',': 'WOOD', g: 'F_COUNTER', G: 'F_STOVE', '~': 'F_COUNTER_SINK', F: 'F_FRIDGE',
+  K: 'F_DRESSER', O: 'F_SHELF', p: 'F_PLANT', t: 'F_TABLE', '^': 'F_CHAIR_N', v: 'F_CHAIR_S', '<': 'F_CHAIR_W', '>': 'F_CHAIR_E',
+  R: 'F_RUG', S: 'F_SOFA', b: 'F_BASKET', E: 'EXIT_W',
 };
 
 const stable = { music: 'snejbjerg', amb: 'insideSnow' };
@@ -146,14 +154,46 @@ export const SNEJBJERG = {
         'ffffffff.............T',
         'TTTTTTTTTTTTTTTTTTTTTT',
       ],
-      spawn: { west: { x: 1, y: 7, dir: 'right' } },
-      doors: [{ x: 0, y: 6, w: 1, h: 3, to: 'outside', at: 'engvej' }],
+      spawn: { west: { x: 1, y: 7, dir: 'right' }, door: { x: 10, y: 4, dir: 'down' } },
+      doors: [{ x: 0, y: 6, w: 1, h: 3, to: 'outside', at: 'engvej' }], // (the front door of nr. 3 is opened by day20.js: E on it)
       glows: [],
       objects: [
         { id: 'sj_ldoor', tiles: [[10, 3]], label: 'Engvej 3' },
         { id: 'sj_lwin', tiles: [[8, 3], [12, 3]], label: 'Vindue' },
         { id: 'sj_lmail', char: 'x', label: 'Postkasse' },
         { id: 'sj_lhedge', tiles: [[4, 4], [6, 4], [12, 4], [14, 4]], label: 'Hæk', say: 'En klippet bøgehæk med brune blade, der aldrig rigtig falder af. Hækken er klippet helt lige. Nogen her holder af orden.' },
+      ],
+    },
+
+    // ✏️ day 20: Engvej 3 inside. Kitchen on the left (the table with the shoebox), the tiled stove (kakkelovn) in the middle,
+    // the living room on the right with Lene's rosettes over the shelves. The pictures are drawn by content/lotteart.js.
+    lotte: {
+      name: 'Engvej 3 · Lottes køkken', music: 'lotte', amb: 'homeSnow', legend: LOTTE, decorate: lotteDecor,
+      rows: [
+        '################',
+        '#WWwWWWWWWWwWWW#',
+        '#gG~gF,K,,OO,p,#',
+        '#,,,,,,,,,,,,,,#',
+        '#,,^,,,,,,,RRR,#',
+        '#,<tt>,,,,,RRR,#',
+        '#,,v,,,,,,,,,,,#',
+        '#,,,,,,,,,,SSS,#',
+        '#,,,,,,,,,,,,,b#',
+        '#######E########',
+      ],
+      spawn: { door: { x: 7, y: 8, dir: 'up' } },
+      doors: [{ x: 7, y: 9, w: 1, h: 1, to: 'engvej', at: 'door' }],
+      objects: [
+        { id: 'lo_table', char: 't', label: 'Køkkenbordet' },
+        { id: 'lo_stove', char: 'K', label: 'Kakkelovnen' },
+        { id: 'lo_shelf', char: 'O', label: 'Rosetterne' },
+        { id: 'lo_kitchen', tiles: [[1, 2], [2, 2], [3, 2], [4, 2]], label: 'Køkkenet' },
+        { id: 'lo_fridge', char: 'F', label: 'Køleskab', say: 'Køleskabet. Mælk, æg fra hønsene, en halv rugbrød og en seddel med magnet: "Nova: 2 gulerødder + kram". Seddlen er fem uger gammel.' },
+        { id: 'lo_window', char: 'w', label: 'Vindue', say: 'Gennem vinduet: mørke marker, sne og for enden af Engvej to små lys – Hassans civile bil med motoren slukket.' },
+        { id: 'lo_sofa', char: 'S', label: 'Sofa', say: 'En slidt grøn sofa med et hjemmestrikket tæppe. Der ligger en strikkepind med en halvfærdig hue i en kurv ved siden af.' },
+        { id: 'lo_basket', char: 'b', label: 'En kurv', say: 'En stor flettet kurv med et tæppe. Der har ikke ligget en hund i den i mange år – men den står der stadig.' },
+        { id: 'lo_plant', char: 'p', label: 'Julestjerne', say: 'En julestjerne i en potte, pakket ind i guldpapir. Den har det bedre end den i Brugsen.' },
+        { id: 'lo_rug', char: 'R', label: 'Kludetæppe', say: 'Et kludetæppe i rødt og brunt. Hjemmevævet. Det ligger helt lige.' },
       ],
     },
   },

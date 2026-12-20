@@ -30,11 +30,17 @@ export function characterCreator(editing = false) {
       </div></div>`).join('')
       // ✏️ day 18: the nissehue from Rigspolitiet (after three side missions) – on or off
       + (state.flags.d18_nisse ? `<div class="cc-row"><div class="cc-label">Nissehue</div><div class="cc-opts">
-        <button class="cc-txt" data-nisse="1">🎅 På</button><button class="cc-txt" data-nisse="0">Af</button></div></div>` : '');
+        <button class="cc-txt" data-nisse="1">🎅 På</button><button class="cc-txt" data-nisse="0">Af</button></div></div>` : '')
+      // ✏️ day 20: Lotte's knitted hat (after three side missions) – on or off (only one hat at a time)
+      + (state.flags.d20_hue ? `<div class="cc-row"><div class="cc-label">Strikhue</div><div class="cc-opts">
+        <button class="cc-txt" data-hue="1">🧶 På</button><button class="cc-txt" data-hue="0">Af</button></div></div>` : '')
+      // ✏️ day 22: Dorte's rensdyrgevir (after three side missions) – on or off (only one thing on the head at a time)
+      + (state.flags.d22_gevir ? `<div class="cc-row"><div class="cc-label">Rensdyrgevir</div><div class="cc-opts">
+        <button class="cc-txt" data-gevir="1">🦌 På</button><button class="cc-txt" data-gevir="0">Af</button></div></div>` : '');
     // ✏️ what the dog has earned to wear (day 9 straw hat, day 10 scarf, day 17 studenterhue): she can take it off
     const has = dogWear(state.flags, dog).has;
-    const hatOpts = [['none', 'Ingen'], ...(has.straw ? [['straw', 'Stråhat']] : []), ...(has.stud ? [['stud', 'Studenterhue']] : []), ...(has.roset ? [['roset', 'Roset']] : [])];
-    const wearRows = (has.straw || has.stud || has.roset ? `<div class="cc-row"><div class="cc-label">Hat</div><div class="cc-opts">
+    const hatOpts = [['none', 'Ingen'], ...(has.straw ? [['straw', 'Stråhat']] : []), ...(has.stud ? [['stud', 'Studenterhue']] : []), ...(has.roset ? [['roset', 'Roset']] : []), ...(has.k9 ? [['k9', 'Politikasket']] : []), ...(has.nisse ? [['nisse', 'Nissehue']] : [])];
+    const wearRows = (has.straw || has.stud || has.roset || has.k9 || has.nisse ? `<div class="cc-row"><div class="cc-label">Hat</div><div class="cc-opts">
         ${hatOpts.map(([k, n]) => `<button class="cc-txt" data-hat="${k}">${n}</button>`).join('')}</div></div>` : '')
       + (has.scarf ? `<div class="cc-row"><div class="cc-label">Tørklæde</div><div class="cc-opts">
         <button class="cc-txt" data-scarf="1">Rødt tørklæde</button><button class="cc-txt" data-scarf="0">Intet</button></div></div>` : '');
@@ -104,6 +110,8 @@ export function characterCreator(editing = false) {
       box.querySelectorAll('[data-hat]').forEach((b) => b.classList.toggle('on', (w.hat || 'none') === b.dataset.hat));
       box.querySelectorAll('[data-scarf]').forEach((b) => b.classList.toggle('on', w.scarf === (b.dataset.scarf === '1')));
       box.querySelectorAll('[data-nisse]').forEach((b) => b.classList.toggle('on', !!look.nisse === (b.dataset.nisse === '1')));
+      box.querySelectorAll('[data-hue]').forEach((b) => b.classList.toggle('on', !!look.hue === (b.dataset.hue === '1')));
+      box.querySelectorAll('[data-gevir]').forEach((b) => b.classList.toggle('on', !!look.gevir === (b.dataset.gevir === '1')));
       renderCoats();
       // steps
       box.querySelectorAll('.cc-page').forEach((p) => p.classList.toggle('hidden', +p.dataset.page !== step));
@@ -139,7 +147,9 @@ export function characterCreator(editing = false) {
     box.querySelectorAll('[data-breed]').forEach((b) => b.onclick = () => { dog.breed = b.dataset.breed; dog.coat = 0; render(); });
     box.querySelectorAll('[data-hat]').forEach((b) => b.onclick = () => { dog.hat = b.dataset.hat; render(); });
     box.querySelectorAll('[data-scarf]').forEach((b) => b.onclick = () => { dog.scarf = b.dataset.scarf === '1'; render(); });
-    box.querySelectorAll('[data-nisse]').forEach((b) => b.onclick = () => { look.nisse = b.dataset.nisse === '1'; render(); });
+    box.querySelectorAll('[data-nisse]').forEach((b) => b.onclick = () => { look.nisse = b.dataset.nisse === '1'; if (look.nisse) { look.hue = false; look.gevir = false; } render(); });
+    box.querySelectorAll('[data-hue]').forEach((b) => b.onclick = () => { look.hue = b.dataset.hue === '1'; if (look.hue) { look.nisse = false; look.gevir = false; } render(); });
+    box.querySelectorAll('[data-gevir]').forEach((b) => b.onclick = () => { look.gevir = b.dataset.gevir === '1'; if (look.gevir) { look.nisse = false; look.hue = false; } render(); });
     box.querySelectorAll('.cc-step').forEach((b) => b.onclick = () => goTo(+b.dataset.step));
     $('.back').onclick = () => goTo(Math.max(0, step - 1));
     $('.next').onclick = () => (step < 2 ? goTo(step + 1) : finish());

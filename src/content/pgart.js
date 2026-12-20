@@ -69,6 +69,7 @@ function gaard(scene) {
     scene.addGlow(RUND.cx + Math.cos(a) * (RUND.wall + 6), RUND.cy + Math.sin(a) * (RUND.wall + 6) - 12, 0.5, 0.3, 0xffd890);
   }
   scene.addGlow(7 * TS + 8, 2 * TS + 4, 0.6, 0.5, 0xbfe0ff); // the lamp over the basement door
+  scene.addGlow(18 * TS + 8, 2 * TS + 4, 0.5, 0.42, 0xffe0a8); // ✏️ day 22: the lamp over the archive door
 }
 
 function drawCourt(g, W, H) {

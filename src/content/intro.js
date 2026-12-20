@@ -609,6 +609,30 @@ const CALLS = {
     () => 'Snejbjerg. 2.500 mennesker, en kirke, en brugs og en rideskole. Lotte bor der. Under et andet navn.',
     () => `Ingen uniform, ingen blink, ingen kollegaer. Hun er bange for politiet, og hun har ret til at være det. Tag ${D()} med. Toget til Herning går fra Hovedbanegården.`,
   ],
+  20: [
+    () => `Krogh. ${N()}? Nåede du at sove lidt, efter det sidste tog? Godt. Hassan har siddet i bilen for enden af Engvej hele natten. Ingen biler, ingen mennesker. Bare sne.`,
+    () => 'Lotte ringede til ham kl. syv i morges. Hun vil fortælle det hele. Men kun til dig – i sit eget køkken.',
+    () => 'Kasper har lagt et program på din computer: en fantomtegning. Hvis hun kan huske hans ansigt, vil jeg se det.',
+    () => `Samme vej som i går: toget til Herning, lokaltoget til Snejbjerg. Tag ${D()} med. Hun bad specifikt om hunden.`,
+  ],
+  21: [
+    () => `Krogh. ${N()}? Kasper har fået svar fra teleselskabet. Det skjulte nummer, der ringede til Maja kl. 23:40: et taletidskort. Købt kontant, ikke registreret. Men det var tændt hele natten – og masterne har set det.`,
+    () => 'Og Henrik Bach har et alibi. Han gav mig det selv, den første dag: "Jeg var hjemme i Glostrup hele natten. Spørg bare naboen."',
+    () => 'Så det gør vi. Dommeren har givet os en kendelse på hans hus: Fasanvænget 9, Glostrup. Han er der ikke – "ved fjorden", siger han. Kasper og Hassan venter i en civil bil.',
+    () => `Stille og roligt, ${N()}. Ingen må vide, vi er der. Heller ikke ham. Og svar på hans sms'er, som du plejer – ellers bliver han mistænksom. Tag ${D()} med. S-toget går fra Hovedbanegården.`,
+  ],
+  22: [
+    () => `Krogh. ${N()}? Hassan kom tilbage fra Glostrup kl. fire i nat. Bevisposerne står på dit skrivebord: en fyldepen, et par grå uldhandsker og en hårbørste fra hans badeværelse.`,
+    () => 'Anklageren vil have fire ting, før hun skriver under på en anholdelse: bilen, ordren fra 2006, brevet og håret. Fire beviser, der står fast, når en forsvarer begynder at pille i dem.',
+    () => 'Kom ind ad hoveddøren i aften. Du må gerne gå forbi mit kontor nu. Faktisk skal du.',
+    () => 'Og Henrik har ringet til mig fire gange siden i går. Jeg har ikke taget den. Hvis han skriver til dig: svar, som du plejer.',
+  ],
+  23: [
+    () => `Krogh. ${N()}? Anklageren har skrevet under. Henrik Bach er sigtet for frihedsberøvelse. Men vi ved ikke, hvor han er. Og vi ved ikke, hvor Maja er.`,
+    () => 'Hassan venter i Stabsrummet på 3. sal. Jeg har bedt ham komme, fordi der er noget, der har plaget mig hele natten: Hvordan vidste Henrik altid, hvor du var?',
+    () => 'Kasper sidder med tingbogen og matrikelkortet. Et rødt hus ved fjorden, "Birthe Holst". Find det.',
+    () => `Det er den 23. I morgen er det juleaften, ${N()}. Jeg vil have hende hjem til jul.`,
+  ],
   11: [
     () => `Krogh. ${N()}, Kasper har siddet med Lottes dagbog hele natten. Han siger, det er "en slags tegneserie". Han har givet op.`,
     () => 'Lottes mor, Susanne Kjær, bor stadig i Næstved. Det skæve bindingsværkshus ved torvet, med den grønne dør. Hun har ikke rørt Lottes værelse siden 2006.',
@@ -621,7 +645,7 @@ async function phoneHome(scene) {
   const n = unlockedDays(), d = currentDay();
   let info = null;
   if (d > 24) info = 'Din telefon. Sagen er opklaret. Krogh har sendt en enkelt sms: "Tak." Det er det længste, hun nogensinde har skrevet.';
-  else if (d <= n) info = `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. ${d === 7 || d === 16 ? 'Det er lige udenfor: Lærkevej 9.' : d === 17 ? 'Søndre Campus – metroen fra Nørrebro St. til Islands Brygge. Ikke forbi stationen.' : d === 18 ? 'Rigspolitiet – porten til Rundgården, ned i kælderen til Kasper. Metroen går fra Nørrebro St.' : d === 19 ? 'Snejbjerg – toget fra Hovedbanegården til Herning, og lokaltoget videre. Ingen uniform.' : 'Tag på Rigspolitiet – metroen går fra Nørrebro St.'}`;
+  else if (d <= n) info = `Din telefon. Krogh har allerede givet dig aftenens sag: <b>${DAYS[d].title}</b>. ${d === 7 || d === 16 ? 'Det er lige udenfor: Lærkevej 9.' : d === 17 ? 'Søndre Campus – metroen fra Nørrebro St. til Islands Brygge. Ikke forbi stationen.' : d === 18 ? 'Rigspolitiet – porten til Rundgården, ned i kælderen til Kasper. Metroen går fra Nørrebro St.' : d === 19 ? 'Snejbjerg – toget fra Hovedbanegården til Herning, og lokaltoget videre. Ingen uniform.' : d === 20 ? 'Snejbjerg igen – Lotte venter på Engvej 3. Toget fra Hovedbanegården til Herning, og lokaltoget videre.' : d === 21 ? 'Glostrup – S-toget fra Hovedbanegården. Fasanvænget 9. Ingen må vide, I er der.' : d === 22 ? 'Rigspolitiet – hoveddøren i aften. Bevisposerne fra Glostrup står på dit skrivebord. Metroen går fra Nørrebro St.' : d === 23 ? 'Rigspolitiet – Hassan venter i Stabsrummet, Kasper i kælderen. Metroen går fra Nørrebro St.' : 'Tag på Rigspolitiet – metroen går fra Nørrebro St.'}`;
   else if (!BUILT.has(d) || !hasCode(d)) info = `Din telefon. Ingen nye opkald. Kapitel ${d} er ikke klar endnu.`;
   if (!friendsUnlocked()) { // before day 3: only Krogh in the phone
     if (info) { await ui.say(null, info); return; }
@@ -676,20 +700,20 @@ async function kroghCall(scene, d) {
     : [`Krogh. ... ${N()}? Godt, du ringer.`, ORDERS[loc] || `Næste kapitel: ${DAYS[d].title}. ${DAYS[d].sub}.`];
   await ui.talk(lines.map((t) => [BOSS, t, 'birgitte']));
   const next = d === 7 || d === 16 || d === 17; // days 7 and 16 are on her own street, and on day 17 she mustn't tell anyone at the station: straight out the door
-  const c = await ui.choose(BOSS, next ? 'Du behøver ikke komme forbi Rigspolitiet. Bare gå ud ad døren.' : d === 19 ? 'Kom ikke forbi Rigspolitiet. Tag direkte på Hovedbanegården.' : 'Kom forbi Rigspolitiet først, så får du detaljerne.', [next ? 'Jeg går derover nu.' : 'Jeg er på vej.', 'Lige om lidt.'], 'birgitte');
+  const c = await ui.choose(BOSS, next ? 'Du behøver ikke komme forbi Rigspolitiet. Bare gå ud ad døren.' : d === 19 || d === 20 || d === 21 ? 'Kom ikke forbi Rigspolitiet. Tag direkte på Hovedbanegården.' : 'Kom forbi Rigspolitiet først, så får du detaljerne.', [next ? 'Jeg går derover nu.' : 'Jeg er på vej.', 'Lige om lidt.'], 'birgitte');
   if (c === 0) {
-    await ui.say(BOSS, next ? (d === 16 ? 'Godt. Jørn venter ved kældertrappen.' : d === 17 ? 'Godt. Metroen fra Nørrebro. Og ikke et ord til nogen.' : 'Godt. Hassan holder på gaden. Og tag en lommelygte med.') : d === 18 ? 'Godt. Porten. Kælderen. Kasper.' : d === 19 ? 'Godt. Afgangstavlen i hallen: Herning, og så lokaltoget. Ring, når du har fundet hende.' : 'Godt. Jeg venter.', 'birgitte');
+    await ui.say(BOSS, next ? (d === 16 ? 'Godt. Jørn venter ved kældertrappen.' : d === 17 ? 'Godt. Metroen fra Nørrebro. Og ikke et ord til nogen.' : 'Godt. Hassan holder på gaden. Og tag en lommelygte med.') : d === 18 ? 'Godt. Porten. Kælderen. Kasper.' : d === 19 ? 'Godt. Afgangstavlen i hallen: Herning, og så lokaltoget. Ring, når du har fundet hende.' : d === 20 ? 'Godt. Herning, lokaltoget, Engvej 3. Og lyt mere, end du taler.' : d === 21 ? 'Godt. Afgangstavlen i hallen: S-tog til Glostrup. Og læg ikke din telefon fra dig.' : d === 22 ? 'Godt. Hoveddøren. Mit kontor. Og tag hunden med – Kasper savner den.' : d === 23 ? 'Godt. Stabsrummet, 3. sal. Trappen er i hjørnet ved mit kontor.' : 'Godt. Jeg venter.', 'birgitte');
     sfx('hangup');
     scene.leaving = true; scene.playing = false; ui.showPrompt(null); scene.player.setVelocity(0);
     sfx('door');
     scene.cameras.main.fadeOut(600, 0, 0, 0);
     // day 18: up the metro stairs on Polititorvet (the gate to Rundgården is outside, not past Krogh's office)
-    const dest = next ? { place: 'laerkevej', area: 'outside', at: 'home' } : d === 18 ? { place: 'rigspolitiet', area: 'outside', at: 'start' } : d === 19 ? { place: 't_kbh', area: 'hall', at: 'train' } : null;
+    const dest = next ? { place: 'laerkevej', area: 'outside', at: 'home' } : d === 18 ? { place: 'rigspolitiet', area: 'outside', at: 'start' } : d === 19 || d === 20 || d === 21 ? { place: 't_kbh', area: 'hall', at: 'train' } : null;
     scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => window.dispatchEvent(new CustomEvent('code-opened', { detail: dest })));
   } else {
     await ui.say(BOSS, 'Fint. Men ikke for længe – sagen bliver ikke varmere af at vente.', 'birgitte');
     sfx('hangup');
-    ui.toast(`🔓 Kapitel ${d} · ${DAYS[d].title} er åbent. ${next ? 'Gå ud på Lærkevej' : d === 19 ? 'Tag toget fra Hovedbanegården' : 'Tag på Rigspolitiet'}, når du er klar.`, 6000);
+    ui.toast(`🔓 Kapitel ${d} · ${DAYS[d].title} er åbent. ${next ? 'Gå ud på Lærkevej' : d === 19 || d === 20 || d === 21 ? 'Tag toget fra Hovedbanegården' : 'Tag på Rigspolitiet'}, når du er klar.`, 6000);
   }
 }
 

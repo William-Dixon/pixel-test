@@ -6,11 +6,23 @@ import { PHOTO } from './day2mini.js';
 import { LEDGER, ORDER, kr } from './day8.js';
 import { receiptKept } from './day13.js';
 import { EPISODES } from './episodes.js';
+import { face, HENRIK_NOW, HENRIK_PHOTO } from './faces.js';
+import { SUMMERHOUSE, RECEIPT_HTML } from './day21.js';
 
 const cal = (h, rows) => `<div class="ev-cal"><h3>${h}</h3>${rows.map(([d, t]) => `<div><b>${d}</b><span>${t}</span></div>`).join('')}</div>`;
 const knit = Array.from({ length: 5 }, (_, r) => Array.from({ length: 6 }, (_, c) => `<path d="M${488 + c * 12} ${300 + r * 10}l6 7l6 -7"/>`).join('')).join('');
 
 const ART = {
+  // ✏️ day 22
+  poser: () => `<svg viewBox="0 0 600 300"><rect width="600" height="300" fill="#202838"/>${[[60, '#1d2a4a', 'FYLDEPEN'], [230, '#8f9199', 'ULDHANDSKER'], [400, '#6a4a2e', 'HÅRBØRSTE']].map(([x, c, t]) => `<g><rect x="${x}" y="40" width="140" height="210" rx="6" fill="#e9eef422" stroke="#c9d3e0" stroke-width="3"/><rect x="${x}" y="40" width="140" height="22" fill="#c4232b"/><text x="${x + 70}" y="56" text-anchor="middle" font-size="14" fill="#fff">BACH, H. · 21/12</text>${t === 'FYLDEPEN' ? `<rect x="${x + 64}" y="90" width="12" height="120" rx="5" fill="${c}"/><path d="M${x + 64} 210l6 22l6 -22z" fill="#c9a25a"/>` : t === 'ULDHANDSKER' ? `<path d="M${x + 30} 100h50v90h-50z M${x + 80} 120h20v30h-20z" fill="${c}"/><path d="M${x + 36} 110h38M${x + 36} 126h38M${x + 36} 142h38M${x + 36} 158h38" stroke="#7d8088" stroke-width="3"/>` : `<rect x="${x + 40}" y="90" width="60" height="50" rx="8" fill="${c}"/><rect x="${x + 62}" y="140" width="16" height="80" rx="4" fill="${c}"/><path d="M${x + 46} 100h48M${x + 46} 112h48M${x + 46} 124h48" stroke="#b4b4ba" stroke-width="3"/>`}<text x="${x + 70}" y="240" text-anchor="middle" font-size="16" fill="#e9eef4">${t}</text></g>`).join('')}</svg>`,
+  julekort: () => `<div class="d22-xmas"><div class="d22-xmasl">🎄</div><div class="d22-xmasr"><p>Kære alle på 3. sal,</p><p>Glædelig jul og godt nytår. Pas på hinanden – og på Krogh. Sidste år kom jeg ikke til julefrokosten, så I slap. I år prøver jeg igen.</p><p>Mange hilsner<br>Henrik</p><small>dec. 2025</small></div></div>`,
+  kort4471: () => `<div class="d22-pcard big"><div class="d22-pcardh">RIGSPOLITIET · PERSONALEKORT · TJENESTENR. 4471</div><div class="d22-pcardb">${face(HENRIK_PHOTO, { w: 130 })}<div><b>BACH, Henrik</b><br>f. 1955 · ansat 1977<br>Næstved Politi 1998–2009<br>Vicepolitikommissær fra 2004<br>Konst. stationsleder 10/7–1/8-2006<br><span class="d22-sig">H. Bach</span></div></div></div>`,
+  dmr: () => `<div class="d22-card ok big"><div class="d22-cardh">DMR · CX 47 318 · Volvo V70 · grå · 2004</div><p><span>Ejer:</span> Birthe Holst · CPR 120351-xxxx</p><p><span>Adresse:</span> Fasanvænget 9, 2600 Glostrup</p><p><span>CPR:</span> død 03.04.2020 · gift 1978 med Henrik Bach</p><p><span>Forsikring:</span> betales af Henrik Bach</p></div>`,
+  dnaprofil: () => `<table class="d22-dna big"><tr><th></th><th>D3</th><th>vWA</th><th>FGA</th><th>D8</th><th>D21</th><th>TH01</th></tr><tr class="hair"><td>Håret fra brevet</td><td>15/17</td><td>16/18</td><td>21/24</td><td>13/14</td><td>29/30</td><td>7/9.3</td></tr><tr class="match"><td>Hårbørsten (Henrik)</td><td>15/17</td><td>16/18</td><td>21/24</td><td>13/14</td><td>29/30</td><td>7/9.3</td></tr><tr><td>Torben Kjær</td><td class="x">14/17</td><td class="x">16/16</td><td class="x">20/24</td><td class="x">13/13</td><td class="x">28/30</td><td class="x">6/9.3</td></tr><tr><td>Poul Rask</td><td class="x">15/16</td><td class="x">17/18</td><td>21/24</td><td class="x">12/14</td><td class="x">29/31</td><td>7/9.3</td></tr></table>`,
+  // ✏️ day 23
+  log: () => `<table class="d23-log big"><tr><th>Dato</th><th>Kl.</th><th>HBA4471 åbnede</th></tr><tr><td>17/12</td><td>23:58</td><td>Første login siden 2016 · sagens forside, døgnrapporter</td></tr><tr><td>18/12</td><td>22:41</td><td>Kendelse: carport, Skovbrynet 7 · udskrivningsbrev</td></tr><tr><td>19/12</td><td>16:58</td><td>Rejseanmodning: København H → Herning</td></tr><tr><td>20/12</td><td>21:12</td><td>Sagens forside</td></tr><tr><td>21/12</td><td>22:30</td><td>Sagens forside</td></tr></table>`,
+  tingbog: () => `<div class="d22-card ok big"><div class="d22-cardh">Tingbogen · matr. nr. 14ø, Lyndby By, Lyndby</div><p><span>Ejer:</span> Birthe Holst, f. 12.03.1951</p><p><span>Type:</span> Sommerhusgrund, 1.240 m² · hus 1962 · anneks 1974</p><p><span>Købt:</span> 1987 · ejer død 2020, dødsboet aldrig skiftet</p><p><span>Ved:</span> Roskilde Fjord, nord for Kirke Hyllinge</p></div>${SUMMERHOUSE}`,
+  varme: () => `<svg viewBox="0 0 400 240"><defs><radialGradient id="evhg"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd23a"/><stop offset=".7" stop-color="#e8402a"/><stop offset="1" stop-color="#6a1a6a" stop-opacity="0"/></radialGradient><radialGradient id="evwg"><stop offset="0" stop-color="#ff9a3a"/><stop offset=".6" stop-color="#9a2a6a"/><stop offset="1" stop-color="#2a1a5a" stop-opacity="0"/></radialGradient></defs><rect width="400" height="240" fill="#0a0f3a"/><path d="M300 0C320 70 290 150 312 240H400V0Z" fill="#06092a"/><rect x="90" y="80" width="90" height="60" fill="#2a1f6a" stroke="#4a3a9a"/><rect x="230" y="135" width="44" height="32" fill="#1f1a5a" stroke="#3a3a8a"/><rect x="66" y="176" width="54" height="30" fill="#12164a" stroke="#2a2a6a"/><circle cx="150" cy="70" r="20" fill="url(#evhg)"/><circle cx="120" cy="112" r="14" fill="url(#evhg)" opacity=".9"/><ellipse cx="252" cy="151" rx="14" ry="7" fill="url(#evwg)"/><rect x="236" y="150" width="4" height="5" fill="#3a5aff"/><ellipse cx="92" cy="190" rx="18" ry="9" fill="#1a2a8a" opacity=".8"/><text x="8" y="232" font-size="10" fill="#7a8ac8">-14 °C · 23.12 · 21:47 · 14ø Lyndby By</text></svg>`,
   episodes: () => `<ol class="d14-eps ev">${EPISODES.map((t) => `<li>${t}</li>`).join('')}</ol>`,
   herning: () => `<div class="d14-ticket big"><b>DSB · Orange</b><div><span>Lør 14. november 2026</span></div><div><span>København H</span><b>07:34</b></div><div><span>Herning St.</span><b>10:41</b></div><hr><div><span>Retur: Herning St.</span><b>17:19</b></div><div><span>København H</span><b>20:26</b></div><small>1 voksen · Maja Lund · billetnr. 2261-0918</small></div>`,
   receipt: () => `<div class="d13-mini big">${receiptKept()}</div>`,
@@ -80,7 +92,21 @@ const ART = {
     <div class="ev-pages"><button class="btn small ghost" data-turn="-1">◀ Bladr</button><button class="btn small ghost" data-turn="1">Bladr ▶</button></div>`,
 };
 
+// days 20–21
+ART.fantom = () => `<div class="d20-reveal">${face({ hairCol: '#a8885a', eyeCol: '#9fb4c4', skin: '#e6b892', top: '#5b6470', bg: '#e9e6dc', ...HENRIK_NOW }, { w: 220 })}</div>`;
+ART.sim = () => `<div class="d21-sim big"><div class="d21-simcard"><b>LEBARA</b><span>Taletidskort</span><i>+45 26 81 39 47</i><em class="hole"></em></div></div>`;
+ART.kvit = () => RECEIPT_HTML;
+ART.sommerhus = () => SUMMERHOUSE;
+
 const TEXT = {
+  poser: () => 'Hassan tog dem med fra Fasanvænget 9 natten til 22/12: Henriks sorte fyldepen fra skrivebordsskuffen, hans grå strikkede uldhandsker fra knagen i gangen og en hårbørste fra badeværelset.',
+  julekort: (s) => (s.flags.d22_skrift || s.solved[22] ? 'Henriks julekort til afdelingen, december 2025, fra opslagstavlen ved kaffeautomaten. <b>Samme hånd som trusselsbrevet</b> – S-løkken, det lukkede k, hældningen og den skrå prik over i.' : 'Hang på opslagstavlen ved kaffeautomaten. Skrevet med fyldepen, i pæn, gammeldags skråskrift. Underskrevet: Henrik.'),
+  kort4471: () => 'Fra personalearkivet under Rundgården. Nummer 4471 har tilhørt tre mennesker – i 2006 var det Henrik Bachs. Poul Rask havde 2207.',
+  dmr: () => 'Motorregistret. Det var derfor, Kaspers søgning på mændene i Majas liv ikke fandt noget: bilen står i en død kvindes navn.',
+  dnaprofil: () => 'Svaret fra Retsgenetisk Institut. Håret med rod fra folden i trusselsbrevet passer i alle seks felter med hårbørsten fra Glostrup. Torben og Rask er udelukket.',
+  log: () => 'Kaspers udtræk fra sagssystemet. Henriks gamle login blev aldrig lukket, da han gik på pension i 2016. Den 17/12 – samme dag, som Krogh holdt op med at fortælle ham noget – loggede han ind igen. Hver gang fra mobilnettet ved Lyndby.',
+  tingbog: () => 'Birthe Holsts sommerhus står stadig i hendes navn. Ingen adresse – kun et matrikelnummer. Rødt træhus, flagstang, bådebro. Som i 1989.',
+  varme: () => 'Hassans drone, 120 meter oppe, 23/12 kl. 21:47. Brændeovnen er tændt. En mand sidder ved vinduet. Bilen er kold. Og i annekset, bag en kold hængelås, ligger et menneske stille – og bevæger sig. <b>Maja lever.</b>',
   episodes: () => 'Fra Majas laptop: titlerne på alle 48 afsnit af "Kolde Spor", fra "Pigen fra mosen" (2021) til "Sandheden om Sandby", der aldrig udkom.',
   herning: () => 'En e-billet i Majas mail. <b>Lørdag 14/11 kørte hun til Herning og hjem igen samme aften.</b> Til Sofie sagde hun, at hun skulle "møde en, der ikke findes".',
   receipt: (s) => (s.solved[13] ? 'Fra dørlommen i Emils bil. Ringen er købt hos Bodil Guldsmed kl. 22:40 – og graveret 23:41–23:52, mens Maja satte sig ind i Volvoen. <b>Emils alibi holder.</b>' : 'Fra dørlommen i Emils bil, revet i stykker og samlet igen. To stykker er væk under en kaffeplet. <b>30.11 kl. 22:40 · ordre 2611 · en ring, str. 54, med gravering.</b>'),
@@ -89,6 +115,10 @@ const TEXT = {
   vante: () => 'Maja glemte den i studiebiblioteket onsdag 25/11. Bibliotekaren Niels Ploug havde gemt den i hittegodskassen. Den dufter af lavendel og te.',
   optag: () => 'Majas optagelse fra lørdag 14/11, låst op og sat sammen i Kaspers kælder. Lotte Kjær lever. Navnet på manden er gået tabt i støj.',
   udskriv: () => 'Poul Rasks udskrivningsbrev fra Næstved Sygehus. Han lå på sygehuset, da Maja forsvandt.',
+  fantom: () => 'Fantomtegningen efter Lottes beskrivelse, ældet tyve år i Kaspers program. <b>Lotte pegede bagefter på Henrik Bachs billede fra 2006 i en fotokonfrontation med seks billeder.</b>',
+  sim: () => 'Plastikrammen fra et taletidskort, fundet i Henriks skrivebordsskuffe. <b>Nummeret er det samme, som ringede skjult til Maja kl. 23:40 natten til 1. december.</b>',
+  kvit: () => 'Fra genbrugsspanden i Henriks garage. Søndag 29/11 – dagen før – købte han tæpper, suppe, stearinlys, batterier og en hængelås. Kontant.',
+  sommerhus: () => 'Gemt bag billedet af Birthe på Henriks kommode. Et lille rødt træhus ved vandet med flagstang og bådebro. <b>"Birthe Holst" – Birthes pigenavn?</b> Hvor ligger det?',
   usb: (s) => (s.solved[18] ? 'Kopien af "Interview – L." fra lånelommen i "Ét spørgsmål mere".' : 'Fra lånelommen i "Ét spørgsmål mere", gemt bag reolen ved vinduet. Seks lydfiler, alle krypteret. <b>Kun Kasper må åbne det.</b>'),
   wool: () => 'En dusk grå uld, der sad fast i pigtråden, hvor fodsporene gik over hegnet ved laden. <b>Samme slags grå uldfibre som på trusselsbrevet og ved kældervinduet på Lærkevej.</b>',
   band: () => 'Den slags papirbånd, politiet satte om beslaglagte penge. Det lå gravet ned under laden. <b>De 400.000 kr. fra kosterlageret har ligget her.</b>',

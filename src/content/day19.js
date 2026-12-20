@@ -842,7 +842,12 @@ export async function afterSolve() {
   ]);
 }
 export async function afterBag() {
-  await ui.say(null, `For enden af Engvej holder Hassan i en civil bil med motoren slukket. I køkkenet hos Lotte tikker et ur, og ${D()} sover. Ingen af jer siger meget. Det behøver I ikke.`);
+  await ui.talk([
+    [null, `I køkkenet hos Lotte tikker et ur, og ${D()} sover over hendes fødder. Ingen af jer siger meget. Det behøver I ikke.`],
+    [null, 'Ved halv ti-tiden rejser hun sig og tager kopperne.'],
+    [LOTTE, 'Du må gerne gå nu. Det er ikke fordi … Jeg skal bare sove én nat og vide, at døren er låst, og at jeg selv låste den. Kom tilbage i morgen. Med hunden.', 'lene'],
+    [null, `For enden af Engvej holder Hassan i en civil bil med motoren slukket. Han blinker én gang med lygterne: han bliver her hele natten. Du og ${D()} når det sidste tog fra Herning kl. 22:19.`],
+  ]);
 }
 export function recapHtml() {
   return '<p>Lotte = Lene Hestbech, Engvej 3, Snejbjerg · kom juli 2006 (Kirsten, rideskolen) · afbud til julemarkedet 14/11 · ikke med på billedet med politiet 2019 · "BELLA" i hendes kode på sadelholderen.</p>';

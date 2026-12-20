@@ -32,6 +32,10 @@ import * as day16 from '../content/day16.js';
 import * as day17 from '../content/day17.js';
 import * as day18 from '../content/day18.js';
 import * as day19 from '../content/day19.js';
+import * as day20 from '../content/day20.js';
+import * as day21 from '../content/day21.js';
+import * as day22 from '../content/day22.js';
+import * as day23 from '../content/day23.js';
 import * as intro from '../content/intro.js';
 import { addWeather, addLights, snowing, addSnowCover } from '../weather.js';
 import * as extras from '../content/homeextras.js';
@@ -42,7 +46,7 @@ import * as concert from '../concert.js';
 const SCRIPTS = { hjem: intro };
 
 // Script per day: { NPCS: { outside: [], inside: [] }, interact, level, CLUE, afterSolve, afterBag }
-export const CONTENT = { 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10, 11: day11, 12: day12, 13: day13, 14: day14, 15: day15, 16: day16, 17: day17, 18: day18, 19: day19 };
+export const CONTENT = { 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10, 11: day11, 12: day12, 13: day13, 14: day14, 15: day15, 16: day16, 17: day17, 18: day18, 19: day19, 20: day20, 21: day21, 22: day22, 23: day23 };
 
 // Today's chapter if it happens here, otherwise the latest solved chapter here (for revisits)
 export function dayAt(place) {
@@ -229,6 +233,8 @@ export class Place extends WorldScene {
       const s = STOPS[door.exitOf];
       target = s.exit ? { ...s.exit } : null;
       if (!target) return this.blocked(s.msg || 'Der er ikke noget for dig heroppe.');
+      // a station whose place opens on a later day (Glostrup before day 21)
+      if (s.day && !state.solved[s.day] && !(currentDay() >= s.day && unlockedDays() >= s.day)) return this.blocked(s.locked || 'Der er ikke noget for dig heroppe endnu.');
     }
     // a door that opens on a later day (e.g. Maja's basement on Lærkevej before day 7)
     if (door.day && !state.solved[door.day] && !(currentDay() >= door.day && unlockedDays() >= door.day)) {

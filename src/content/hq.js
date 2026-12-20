@@ -25,6 +25,7 @@ export const ORDERS = {
   frb: 'Emils bil holder på Frederiksberg, foran hans brors opgang. Find ud af, hvor han kørte hen mandag aften.',
   campus: 'Søndre Campus. Studiebiblioteket i bygning 22. Find reol 7.',
   snejbjerg: 'Snejbjerg, vest for Herning. Lotte bor der under et andet navn. Ingen uniform, ingen blink.',
+  glostrup: 'Glostrup. Fasanvænget 9. Kendelsen er underskrevet – og ingen må vide, at vi kommer.',
 };
 // a day that goes back to a place it has been before gets its own line (day 14: Sofie's flat, not the party on the roof)
 const ORDERS_DAY = {
@@ -33,6 +34,8 @@ const ORDERS_DAY = {
   17: 'Hvad laver du her? Jeg sagde: ikke forbi stationen. Ingen må vide, hvor du skal hen. Metro til Islands Brygge – nu. Mo og Niels venter.',
   18: 'Kasper venter i kælderen med stikket. Brug porten til Rundgården, ikke hovedindgangen. Og gå ikke forbi mit kontor.',
   19: 'Hvad laver du her? Toget til Herning går fra Hovedbanegården – og så lokaltoget til Snejbjerg. Ingen uniform. Hun er bange for os, og hun har ret til at være det.',
+  20: 'Hvad laver du her? Lotte venter på dig i Snejbjerg – i sit eget køkken. Toget til Herning, lokaltoget, Engvej 3. Og tag computeren med.',
+  21: 'Ikke her. Ikke i dag. S-toget til Glostrup fra Hovedbanegården – Kasper og Hassan venter på Fasanvænget. Gå stille, og sig ikke til nogen, hvor du skal hen.',
   16: 'Majas kode. Kasper har lagt listen over alle 48 afsnit på din tavle. Tag hjem til Lærkevej, ned i kælderen, og knæk den seddel. Jørn har nøglen.',
 };
 

@@ -71,7 +71,8 @@ export const STOPS = {
   },
   t_glostrup: {
     name: 'Glostrup', sign: 'GLOSTRUP', kind: 'train', net: 'rail', lines: ['S-tog'], ll: [12.4030, 55.6650],
-    exit: { place: 'glostrup', area: 'outside', at: 'start' },
+    exit: { place: 'glostrup', area: 'outside', at: 'start' }, day: 21,
+    locked: '<b>Glostrup</b><br><br>Villaveje, hække og lyskæder. Du går et stykke op ad Hovedvejen og vender om. Der er ikke noget for dig her endnu.',
     look: { wall: 'grey', variant: 0 },
     about: 'Glostrup Station. S-toget til København H kører hvert 10. minut.',
   },

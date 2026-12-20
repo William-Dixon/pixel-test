@@ -56,6 +56,35 @@ const DIARY = { day: 10, key: 'diary', title: 'Lottes dagbog (i kode)', hold: tr
 const WOOL = { day: 9, key: 'wool', title: 'Grå uld fra hegnet', hold: true, when: (s) => f(s, 'd9_wool') || solved(s, 9),
   pic: D8('<path d="M22 30q6-14 18-8q10-10 18 2q8 4 2 12q-6 6-16 2q-10 6-18-2q-8-2-4-6z" fill="#9a9da4"/><path d="M30 26q6 4 12 0M40 32q6 3 12-1" stroke="#7d8088" stroke-width="2" fill="none"/><path d="M8 18h64M8 34h64" stroke="#55585f" stroke-width="2"/>') };
 
+// day 20: Lotte's identikit · day 21: from Henrik's house in Glostrup
+const FANTOM = { day: 20, key: 'fantom', title: 'Lottes fantomtegning (+20 år)', when: (s) => f(s, 'd20_aeldet') || solved(s, 20),
+  pic: D8('<rect x="26" y="4" width="28" height="42" fill="#e9e6dc"/><rect x="31" y="12" width="18" height="26" rx="8" fill="#e6b892"/><rect x="30" y="9" width="20" height="6" fill="#b4b4ba"/><rect x="34" y="21" width="4" height="2" fill="#5a4a3a"/><rect x="42" y="21" width="4" height="2" fill="#5a4a3a"/><rect x="43" y="18" width="1" height="5" fill="#f4e6dc"/><rect x="37" y="31" width="6" height="1" fill="#8a5a4a"/><rect x="28" y="38" width="24" height="8" fill="#5b6470"/>') };
+const SIM = { day: 21, key: 'sim', title: 'SIM-rammen fra Henriks skuffe', hold: true, when: (s) => f(s, 'd21_k_sim') || solved(s, 21),
+  pic: D8('<rect x="16" y="12" width="48" height="28" rx="3" fill="#f4f1ea"/><rect x="16" y="12" width="48" height="7" fill="#1f4fa0"/><rect x="44" y="24" width="12" height="10" rx="2" fill="#141a26"/><path d="M21 27h18M21 32h14" stroke="#8a7a5a"/>') };
+const KVIT = { day: 21, key: 'kvit', title: 'Kvittering · Netto 29/11', hold: true, when: (s) => f(s, 'd21_kvit') || solved(s, 21),
+  pic: D8('<rect x="28" y="4" width="24" height="42" fill="#f8f4ea"/><path d="M32 10h16M32 15h12M32 20h16M32 25h14M32 30h16M32 35h10" stroke="#8a7a5a"/><rect x="32" y="39" width="16" height="3" fill="#2a2a30"/>') };
+const SOMMERHUS = { day: 21, key: 'sommerhus', title: '"Birthe Holst, sommerhuset 1989"', hold: true, when: (s) => f(s, 'd21_k_foto') || solved(s, 21),
+  pic: D8('<rect x="14" y="8" width="52" height="36" fill="#e9dcc0"/><rect x="17" y="11" width="46" height="26" fill="#9ec4dc"/><rect x="17" y="30" width="46" height="7" fill="#5a8aa8"/><rect x="24" y="22" width="14" height="9" fill="#a8382c"/><path d="M22 23l9-6 9 6z" fill="#3a3a40"/><rect x="48" y="15" width="1" height="15" fill="#f4f1ea"/><rect x="49" y="15" width="6" height="4" fill="#c4232b"/>') };
+
+// day 22: the evidence from Glostrup, Henrik's Christmas card, his personnel card, the car and the DNA
+const POSER = { day: 22, key: 'poser', title: 'Bevisposerne fra Glostrup', when: (s) => f(s, 'd22_poser') || solved(s, 22),
+  pic: D8('<rect x="6" y="10" width="20" height="32" fill="#e9eef455"/><rect x="11" y="16" width="4" height="20" fill="#1d2a4a"/><rect x="30" y="8" width="20" height="34" fill="#e9eef455"/><rect x="33" y="18" width="14" height="14" fill="#8f9199"/><rect x="54" y="12" width="20" height="30" fill="#e9eef455"/><rect x="58" y="18" width="12" height="8" fill="#6a4a2e"/><rect x="58" y="26" width="12" height="8" fill="#b4b4ba"/><rect x="6" y="10" width="20" height="3" fill="#c4232b"/><rect x="30" y="8" width="20" height="3" fill="#c4232b"/><rect x="54" y="12" width="20" height="3" fill="#c4232b"/>') };
+const JULEKORT = { day: 22, key: 'julekort', title: 'Henriks julekort til afdelingen', hold: true, when: (s) => f(s, 'd22_kort') || solved(s, 22),
+  pic: D8('<rect x="14" y="8" width="52" height="36" fill="#f6f2e6"/><rect x="14" y="8" width="18" height="36" fill="#2f5a3a"/><path d="M23 14l5 8h-10z M23 20l6 9h-12z" fill="#e9e3d0"/><path d="M36 18h24M36 24h20M36 30h22M44 38h14" stroke="#1d2a4a" stroke-width="1.5"/>') };
+const PCARD = { day: 22, key: 'kort4471', title: 'Personalekort · tjenestenr. 4471', when: (s) => f(s, 'd22_kort4471') || solved(s, 22),
+  pic: D8('<rect x="12" y="10" width="56" height="32" fill="#efe6cc"/><rect x="12" y="10" width="56" height="6" fill="#8a6a3a"/><rect x="16" y="20" width="14" height="18" fill="#c9b79d"/><rect x="19" y="23" width="8" height="10" rx="3" fill="#e6b892"/><path d="M34 24h28M34 29h20M34 34h24" stroke="#5a4a3a" stroke-width="1.5"/><text x="58" y="15" font-size="5" fill="#f6f2e6">4471</text>') };
+const DMRP = { day: 22, key: 'dmr', title: 'Motorregistret: CX 47 318', when: (s) => f(s, 'd22_dmr') || solved(s, 22),
+  pic: D8('<rect x="14" y="14" width="52" height="20" rx="2" fill="#f4f6f8" stroke="#22262e"/><rect x="14" y="14" width="7" height="20" fill="#1f4fa0"/><text x="44" y="29" font-size="11" text-anchor="middle" font-family="monospace" fill="#16171c">CX47318</text>') };
+const DNAP = { day: 22, key: 'dnaprofil', title: 'DNA-svar: håret i trusselsbrevet', when: (s) => f(s, 'd22_dna') || solved(s, 22),
+  pic: D8('<rect x="8" y="10" width="64" height="30" fill="#0f1726"/><path d="M10 36h60" stroke="#3a4a66"/><path d="M14 36q3-20 6 0M24 36q3-14 6 0M36 36q3-22 6 0M46 36q3-16 6 0M56 36q3-19 6 0M63 36q3-12 6 0" stroke="#7ac8f0" fill="none" stroke-width="1.5"/>') };
+// day 23: the access log, the land register, the drone
+const LOG = { day: 23, key: 'log', title: 'Adgangslog · login HBA4471', when: (s) => f(s, 'd23_log') || solved(s, 23),
+  pic: D8('<rect x="12" y="8" width="56" height="34" fill="#0b1a12"/><path d="M16 15h30M16 21h40M16 27h26M16 33h36" stroke="#4ade80" stroke-width="2"/><rect x="50" y="12" width="14" height="5" fill="#c4232b"/>') };
+const TING = { day: 23, key: 'tingbog', title: 'Tingbogen: matr. 14ø, Lyndby By', when: (s) => f(s, 'd23_ting') || solved(s, 23),
+  pic: D8('<rect x="10" y="8" width="60" height="34" fill="#efe9d8"/><path d="M58 8c4 12-2 24 3 34h9V8z" fill="#9ec4dc"/><path d="M14 20h40M14 31h40M34 10v30" stroke="#d6c8a4" stroke-width="3"/><rect x="36" y="22" width="14" height="8" fill="none" stroke="#c4232b" stroke-width="2"/>') };
+const VARME = { day: 23, key: 'varme', title: 'Varmebilledet fra dronen', when: (s) => f(s, 'd23_varme') || solved(s, 23),
+  pic: D8('<rect x="6" y="6" width="68" height="38" fill="#0a0f3a"/><rect x="18" y="16" width="22" height="14" fill="#2a1f6a"/><circle cx="32" cy="14" r="5" fill="#ffd23a"/><circle cx="24" cy="24" r="4" fill="#e8402a"/><rect x="48" y="28" width="12" height="8" fill="#1f1a5a"/><ellipse cx="54" cy="32" rx="4" ry="2" fill="#ff9a3a"/>') };
+
 export const BOARD_PEOPLE = [
   {
     id: 'maja', name: 'Maja Lund', role: 'Savnet · vært på "Kolde Spor"', portrait: 'maja', pos: [50, 40],
@@ -87,6 +116,9 @@ export const BOARD_PEOPLE = [
       { day: 18, when: (s) => f(s, 'd18_billet') || solved(s, 18), text: 'Lørdag 14/11 tog hun toget til Herning og optog et interview med Lotte på en café ved stationen. Hun havde lovet ikke at sige hvor – men højttaleren i baggrunden siger "Herning Station".' },
       { day: 18, when: (s) => f(s, 'd18_rask') || solved(s, 18), text: 'Hendes bånd fra kælderen var splejset forkert. Det siger: "Hvad du end gør – så stol ikke på … Rask." Hun troede, manden i uniform var Poul Rask.' },
       { day: 18, when: (s) => f(s, 'd18_end') || solved(s, 18), text: 'Hun tog fejl: Rask lå på Næstved Sygehus, da hun forsvandt. Den sidste fil ender med: "Han hed –" og så støj.' },
+      { day: 20, when: (s) => f(s, 'd20_sms') || solved(s, 20), text: 'Hendes sidste sms til Lotte, man 30/11 kl. 23:51: "Min kilde fra politiet henter mig nu. Han har billedet med. Snart er det slut, L."' },
+      { day: 21, when: (s) => f(s, 'd21_master') || solved(s, 21), text: 'Hendes telefon fulgte Henriks: Nørrebro St. kl. 23:54 – og blev slukket på Motorring 3 ved Rødovre kl. 00:09.' },
+      { day: 23, when: (s) => f(s, 'd23_varme') || solved(s, 23), text: '<b>Hun lever.</b> Dronens varmekamera over matr. 14ø ved Lyndby, 23/12 kl. 21:47: et menneske ligger stille i annekset bag en hængelås – og bevæger sig.' },
     ],
     items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats', 'Nøgle mærket "K"'), find(2, 'night'), find(2, 'sofa'), TAPE, EPISODES, HERNING, KUCARD, VANTE, USB],
   },
@@ -127,7 +159,7 @@ export const BOARD_PEOPLE = [
     items: [],
   },
   {
-    id: 'henrik', name: 'Henrik Bach', role: 'Pensioneret politimand · din kontakt', portrait: 'henrik', pos: [16, 68],
+    id: 'henrik', name: 'Henrik Bach', get role() { return state.flags.d20_genkendt || state.solved[20] ? 'Manden fra laden · pensioneret kriminalkommissær' : 'Pensioneret politimand · din kontakt'; }, portrait: 'henrik', pos: [16, 68],
     show: (s) => f(s, 'd1_henrik'),
     facts: [
       { day: 1, when: (s) => f(s, 'd1_henrik'), text: 'Ledte efterforskningen af Sandby-sagen i 2006. Bor nu i Glostrup.' },
@@ -144,8 +176,25 @@ export const BOARD_PEOPLE = [
       { day: 12, when: (s) => solved(s, 12), text: 'Kører ud i sin afdøde kone Birthes gamle sommerhus ved fjorden et par dage.' },
       { day: 13, when: (s) => f(s, 'd13_hsms'), text: 'Om Emil, igen: "Man skal lukke alle døre, før man kan se, hvilken der står åben."' },
       { day: 13, when: (s) => solved(s, 13), text: 'Da Emil blev renset: "Så tog jeg fejl med ham. Så er der én mindre på listen."' },
+      { day: 20, when: (s) => f(s, 'd20_genkendt') || solved(s, 20), text: '<b>Det er ham.</b> Lottes fantomtegning, ældet tyve år: langt ansigt, lyse øjne tæt sammen, et lille ar gennem venstre øjenbryn.' },
+      { day: 20, when: (s) => f(s, 'd20_pegede') || solved(s, 20), text: 'I en fair fotokonfrontation pegede Lotte på hans billede fra 2006 (nr. 4): "Ti. Elleve. Jeg har set det ansigt hver nat i tyve år."' },
+      { day: 21, when: (s) => f(s, 'd21_timer') || solved(s, 21), text: 'Alibiet "hjemme i Glostrup hele natten" er et tænd/sluk-ur: lampen og radioen tænder 16:30 og slukker 02:30 hver dag. Naboen Gunhild så lyset – ikke ham. Han bad hende selv fortælle det til politiet.' },
+      { day: 21, when: (s) => f(s, 'd21_k_sim') || solved(s, 21), text: 'Det skjulte nummer, der ringede til Maja kl. 23:40 (+45 26 81 39 47), er et taletidskort. Rammen lå i hans skuffe.' },
+      { day: 21, when: (s) => f(s, 'd21_k_gnid') || solved(s, 21), text: 'Aftryk i hans bordkalender, 30/11: "23:40 ring M. · Nbro St. 23:55 · foto R. med".' },
+      { day: 21, when: (s) => f(s, 'd21_master') || solved(s, 21), text: 'Masterne: H.C. Andersens Blvd 23:40 → Nørrebro St. 23:54 → Rødovre 00:09 → Roskilde 00:31 → ved fjorden nord for Kirke Hyllinge fra 00:58 og hele natten. Glostrup-masten så ham aldrig.' },
+      { day: 21, when: (s) => f(s, 'd21_kvit') || solved(s, 21), text: 'Søndag 29/11 kl. 16:12, Netto Glostrup: to fleecetæpper, suppe til ti dage, stearinlys, batterier og en hængelås. Kontant.' },
+      { day: 21, when: (s) => f(s, 'd21_k_noegler') || solved(s, 21), text: 'På hans nøglebræt mangler BIL og SOMMERHUS. Aviserne har ligget på trappen siden 1/12.' },
+      { day: 22, when: (s) => f(s, 'd22_bil') || solved(s, 22), text: 'Den grå Volvo, CX 47 318, er registreret på hans kone, Birthe Holst (f. 12/3-1951, død 2020). Ejerskiftet blev aldrig meldt. Han betaler forsikringen.' },
+      { day: 22, when: (s) => f(s, 'd22_ordre') || solved(s, 22), text: 'Tjenestenummer 4471 var hans i 2006. Han var konstitueret chef i Næstved 10/7–1/8-2006, mens Rask var på Bornholm, og underskrev stopordren "e.f." – efter fuldmagt.' },
+      { day: 22, when: (s) => f(s, 'd22_skrift') || solved(s, 22), text: 'Trusselsbrevet er skrevet med hans hånd: S-løkken, det lukkede k, hældningen og den skrå "prik" over i – som i hans julekort til afdelingen.' },
+      { day: 22, when: (s) => f(s, 'd22_brev') || solved(s, 22), text: 'Hans fyldepen har en flækket spids, der sætter dobbeltstreger – de samme som i trusselsbrevet. Hans grå uldhandsker passer med fibrene i brevet, ved laden og ved Majas kældervindue.' },
+      { day: 22, when: (s) => f(s, 'd22_dna') || solved(s, 22), text: 'Det grå hår i folden på trusselsbrevet er hans (6 af 6 felter, hårbørsten fra Glostrup). Han siger, han aldrig har været i Majas lejlighed.' },
+      { day: 22, when: (s) => solved(s, 22), text: '<b>Sigtet</b> for frihedsberøvelse af Maja Lund. Opholdssted: "ved fjorden".' },
+      { day: 23, when: (s) => f(s, 'd23_kilder') || solved(s, 23), text: 'Hassan har aldrig talt med ham. Krogh fortalte ham ting 13.–16/12. Fra 17/12 læste han med i sagssystemet med sit gamle login HBA4471, som aldrig blev lukket. De første gange var han der selv.' },
+      { day: 23, when: (s) => f(s, 'd23_ting') || solved(s, 23), text: 'Birthe Holst ejer stadig matr. 14ø, Lyndby By: et sommerhus ved Roskilde Fjord, nord for Kirke Hyllinge. Rødt træhus, flagstang, bådebro – og et anneks.' },
+      { day: 23, when: (s) => f(s, 'd23_varme') || solved(s, 23), text: 'Varmekameraet, 23/12: brændeovnen er tændt, og en mand sidder ved vinduet ud mod isen. Han har "dækket op til to" juleaften.' },
     ],
-    items: [],
+    items: [FANTOM, SIM, KVIT, SOMMERHUS, POSER, JULEKORT, PCARD, DNAP, LOG, TING, VARME],
   },
   {
     id: 'lotte', name: 'Lotte Kjær', role: 'Forsvandt i Sandby, 2006', portrait: 'lotte', pos: [84, 68],
@@ -170,6 +219,8 @@ export const BOARD_PEOPLE = [
       { day: 19, when: (s) => f(s, 'd19_elim') || solved(s, 19), text: 'Blandt Kirstens otte staldpiger på Snejbjerg Rideskole: <b>Lene</b>, 37, kom i sommeren 2006, meldte afbud til julemarkedet 14/11 og stillede sig ikke op til billedet, da politiet kom på besøg i 2019.' },
       { day: 19, when: (s) => f(s, 'd19_bella') || solved(s, 19), text: 'På Lenes sadelholder står der BELLA – i Lottes egen kode.' },
       { day: 19, when: (s) => f(s, 'd19_door') || solved(s, 19), text: '<b>Fundet.</b> Hun hedder Lene Hestbech og bor på Engvej 3 i Snejbjerg. I aften lukkede hun døren op.' },
+      { day: 20, when: (s) => f(s, 'd20_baand') || solved(s, 20), text: 'Natten til 16/7-2006 så hun manden tælle pengebundter med politiets blå-stribede papirbånd i lyset fra bilen. Hun tog toget fra Næstved kl. 05:12.' },
+      { day: 20, when: (s) => f(s, 'd20_rask') || solved(s, 20), text: 'Hun har aldrig set Poul Rask.' },
     ],
     items: [find(2, 'shelf'), CARBON, LEDGER, BAND, HELMET, WOOL, DIARY, OPTAG],
   },
@@ -210,19 +261,23 @@ export const BOARD_PEOPLE = [
       { day: 18, when: (s) => f(s, 'd18_bil') || solved(s, 18), text: 'Bilen i carporten er en <b>blå Saab</b>, BK 21 906, med flade dæk og en mår under motorhjelmen. Den har ikke kørt i flere år. Sneen smeltede på grund af en motorvarmer. <b>Ikke Volvoen.</b>' },
       { day: 18, when: (s) => f(s, 'd18_papir') || solved(s, 18), text: 'Ny hofte: indlagt på Næstved Sygehus 28/11–3/12. Natten til 1/12 ringede han på klokken kl. 23:30 og 01:15. Går med to albuestokke i 6 uger.' },
       { day: 18, when: (s) => f(s, 'd18_ferie') || solved(s, 18), text: 'I juli 2006 var han på Bornholm i tre uger med sin syge kone. "Den ordre har jeg aldrig set. Hvis mit navn står på den, så har nogen brugt det."' },
+      { day: 22, when: (s) => f(s, 'd22_ordre') || solved(s, 22), text: '<b>4471 er ikke ham.</b> Hans tjenestenummer var 2207. Ordren blev skrevet i hans navn af den konstituerede chef – Henrik Bach.' },
     ],
     items: [UDSKRIV],
   },
   {
-    id: 'greycar', name: 'Manden i den grå bil', role: 'Ukendt', portrait: null, pos: [50, 88],
+    id: 'greycar', get name() { return state.flags.d22_bil || state.solved[22] ? 'Den grå Volvo · CX 47 318' : 'Manden i den grå bil'; }, get role() { return state.flags.d22_bil || state.solved[22] ? 'Birthe Holsts bil – Henrik kører den' : 'Ukendt'; }, portrait: null, pos: [50, 88],
     show: (s) => f(s, 'd2_greycar') || f(s, 'd3_greycar'),
     facts: [
       { day: 2, when: (s) => f(s, 'd2_greycar'), text: 'Naboen, fru Holm, så en ældre mand sidde i en grå bil og kigge op mod Majas vinduer flere aftener i ugen før.' },
       { day: 3, when: (s) => f(s, 'd3_greycar'), text: 'Pølsemanden Bent: en grå stationcar holdt i busbanen under festen. En ældre mand med telefonen for øret. Kørte kl. 23:41 – lige efter opkaldet.' },
       { day: 4, when: (s) => solved(s, 4), text: 'Grå Volvo stationcar, nummerplade C? 4? ?18. Hentede Maja under banen ved Nørrebro St. kl. 23:54. Ældre mand med gråt hår bag rattet.' },
       { day: 8, when: (s) => solved(s, 8), text: 'Kasper: Pladen passer ikke på nogen af mændene i Majas liv. Måske står bilen i en andens navn.' },
+      { day: 21, when: (s) => f(s, 'd21_garage') || solved(s, 21), text: 'Henriks garage i Glostrup er tom: en tør olieplet, hvor bilen har stået. Bilnøglen mangler på hans nøglebræt.' },
+      { day: 22, when: (s) => f(s, 'd22_dmr') || solved(s, 22), text: 'Hele pladen: <b>CX 47 318</b>. Volvo V70, grå, 2004. Ejer: Birthe Holst, Fasanvænget 9, Glostrup – død 2020.' },
+      { day: 23, when: (s) => f(s, 'd23_varme') || solved(s, 23), text: 'Står under carporten ved sommerhuset på matr. 14ø. Kold, med sne på taget: den har ikke kørt længe.' },
     ],
-    items: [],
+    items: [DMRP],
   },
 ];
 

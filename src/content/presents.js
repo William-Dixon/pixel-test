@@ -21,9 +21,9 @@ export const PRESENTS = {
   17: { title: 'Gave #17 · Reol 7', text: 'Maja gemte det vigtigste i en bog, hun havde lånt alt for længe. Din gave har ikke ventet ni år – kun lidt. Den venter på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
   18: { title: 'Gave #18 · Stemmen', text: 'En stemme, du ikke havde hørt i tyve år, kan ændre alt. Din gave er heldigvis tættere på end Herning: Den venter på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
   19: { title: 'Gave #19 · Et nyt navn', text: 'I aften sad du i et lille køkken i Snejbjerg og ventede på, at Lotte ville fortælle sin historie. Den slags kræver noget at gumle på. Din gave er snacks til oplæsning – så er I klar, når der skal læses højt. Spørg Wille. 📖🍿' },
-  20: { title: 'Gave #20', text: 'Skriv hint til gave 20 her.' },
-  21: { title: 'Gave #21', text: 'Skriv hint til gave 21 her.' },
-  22: { title: 'Gave #22', text: 'Skriv hint til gave 22 her.' },
-  23: { title: 'Gave #23', text: 'Skriv hint til gave 23 her.' },
+  20: { title: 'Gave #20 · Ansigtet', text: 'I aften fik et ansigt et navn. Din gave har et ansigt, du kender rigtig godt – den venter på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
+  21: { title: 'Gave #21 · Alibiet brister', text: 'Henriks alibi var et tænd/sluk-ur. Din gave behøver intet alibi: Den har ventet tålmodigt på dig derhjemme hele dagen. Spørg din partner. 💝' }, // ✏️ William: neutral for now
+  22: { title: 'Gave #22 · Beviserne', text: 'I aften skulle alt kunne bevises. Din gave behøver ingen beviser – den venter bare på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
+  23: { title: 'Gave #23 · Sommerhuset', text: 'I aften fandt du et lille rødt hus ved en fjord. Din gave ligger tættere på end Lyndby – den venter på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
   24: { title: 'Den sidste gave', text: 'Skriv hint til den sidste gave her.' },
 };

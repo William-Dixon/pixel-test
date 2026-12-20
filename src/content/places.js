@@ -12,6 +12,7 @@ import { TILE } from '../art.js';
 import { flag } from '../state.js';
 import { SANDBY } from './sandby.js';
 import { SNEJBJERG } from './snejbjerg.js';
+import { GLOSTRUP } from './glostrup.js';
 import { STATION_PLACES } from './stations.js';
 import { campusDecor } from './campusart.js';
 import { pgDecor } from './pgart.js';
@@ -69,6 +70,10 @@ const LAB = {
   '#': 'IWALL_TOP', W: 'LAB_WALL', '.': 'LAB_FLOOR', U: 'LAB_STAIRS', B: 'LAB_BOARD', k: 'LAB_CLOCK', p: 'LAB_POSTER', V: 'LAB_RACK_T', v: 'LAB_RACK', g: 'LAB_GAP',
   D: 'LAB_DESK', C: 'LAB_PC', A: 'LAB_MIX', R: 'LAB_REEL', L: 'LAB_LOCKER', x: 'LAB_COFFEE', T: 'LAB_TREE', h: 'LAB_SOFA', t: 'LAB_TABLE', b: 'LAB_BOXES',
 };
+// ✏️ day 22: Politiets personalearkiv in the basement under Rundgården (the old personnel cards, rosters and badge numbers)
+const PARKIV = { ...IN, '.': 'FLOOR', ':': 'CONC', W: 'CWALL', Q: 'KARTOTEK', l: 'ARKLAMP', s: 'ARKREOL_T', f: 'ARKREOL', U: 'LAB_STAIRS', D: 'DESK' };
+// ✏️ day 23: Stabsrummet on the 3rd floor – a screen wall, a long table, a glass wall to the corridor
+const STAB = { ...IN, G: 'GLASSWALL', t: 'ITABLE', V: 'MONWALL' };
 const BLVD = { ...OUT, '+': 'MDOWN', D: 'DOORWAY_stone', '%': 'BUSLANE', '&': 'BUSLANE_TXT', p: 'PV_L', q: 'PV_R', M: 'METRO' };
 
 // ---------- legend for a rooftop terrace ----------
@@ -284,7 +289,7 @@ export const PLACES = {
         rows: [
           '#########FFFFFFFF#########',
           '########F::::::::F########',
-          '######FK::::::::::FF######',
+          '######FK::::::::::KF######',
           '#####F:::ooo::ooo:::F#####',
           '#####::ooo......ooo::#####',
           '####F::o..........o::F####',
@@ -304,13 +309,16 @@ export const PLACES = {
           '#########::::::::#########',
           '############EE############',
         ],
-        spawn: { gate: { x: 12, y: 18, dir: 'up' }, kaelder: { x: 7, y: 3, dir: 'down' }, start: { x: 12, y: 18, dir: 'up' } },
+        spawn: { gate: { x: 12, y: 18, dir: 'up' }, kaelder: { x: 7, y: 3, dir: 'down' }, arkiv: { x: 18, y: 3, dir: 'down' }, start: { x: 12, y: 18, dir: 'up' } },
         doors: [
           { x: 12, y: 20, w: 2, h: 1, to: 'outside', at: 'gaard' },
           { x: 7, y: 2, w: 1, h: 1, to: 'kaelder', at: 'stairs' },
+          // ✏️ day 22: the other basement door – Politiets personalearkiv
+          { x: 18, y: 2, w: 1, h: 1, to: 'arkiv', at: 'stairs', day: 22, locked: 'En smal kælderdør med et emaljeskilt: "PERSONALEARKIV · ADGANG KUN EFTER AFTALE". Den er låst.' },
         ],
         objects: [
-          { id: 'pg_kdoor', char: 'K', label: 'Kælderdøren' },
+          { id: 'pg_kdoor', tiles: [[7, 2]], label: 'Kælderdøren' },
+          { id: 'pg_adoor', tiles: [[18, 2]], label: 'Personalearkivet' },
           { id: 'pg_tree', char: 'X', label: 'Juletræet' },
           { id: 'pg_face', char: 'F', label: 'Vinduerne' },
           { id: 'pg_snow', char: 's', label: 'Snebunke' },
@@ -358,6 +366,66 @@ export const PLACES = {
         ],
       },
 
+      // ✏️ day 22: Politiets personalearkiv (made up), down the other basement stair in Rundgården. Day script: content/day22.js
+      arkiv: {
+        name: 'Personalearkivet · Politigården',
+        legend: PARKIV,
+        rows: [
+          '######################',
+          '#UUWWWWWWWWWWWWWWWWWW#',
+          '#...QQQQQQ...........#',
+          '#....................#',
+          '#.ssss.ssss.ssss.ss..#',
+          '#.ffff.ffff.ffff.ff..#',
+          '#....................#',
+          '#.ssss.ssss.ssss.....#',
+          '#.ffff.ffff.ffff..T..#',
+          '#....................#',
+          '#p...........M..DDl..#',
+          '######################',
+        ],
+        spawn: { stairs: { x: 2, y: 2, dir: 'down' } },
+        doors: [{ x: 1, y: 1, w: 2, h: 1, to: 'gaard', at: 'arkiv' }],
+        objects: [
+          { id: 'ar_kartotek', char: 'Q', label: 'Kartoteket' },
+          { id: 'ar_shelf', char: 's', label: 'Reolerne' },
+          { id: 'ar_shelf', char: 'f', label: 'Reolerne' },
+          { id: 'ar_desk', char: 'D', label: 'Gittes skrivebord' },
+          { id: 'ar_lamp', char: 'l', label: 'Arkitektlampe' },
+          { id: 'ar_coffee', char: 'M', label: 'Kaffeautomat' },
+          { id: 'ar_tree', char: 'T', label: 'Juletræ' },
+          { id: 'ar_plant', char: 'p', label: 'Plante' },
+        ],
+      },
+
+      // ✏️ day 23: Stabsrummet, 3rd floor (through the door at the bottom right of the office). Day script: content/day23.js
+      stab: {
+        name: 'Stabsrummet · Rigspolitiet',
+        legend: STAB,
+        rows: [
+          '##################',
+          '#WWVVVVWWWwWWWwWW#',
+          '#................#',
+          '#K....tttttt...p.#',
+          '#.....tttttt.....#',
+          '#P...............#',
+          '#M...........DD..#',
+          '########EE########',
+        ],
+        spawn: { door: { x: 8, y: 6, dir: 'up' } },
+        doors: [{ x: 8, y: 7, w: 2, h: 1, to: 'inside', at: 'stab' }],
+        objects: [
+          { id: 'st_screens', char: 'V', label: 'Skærmvæggen' },
+          { id: 'st_table', char: 't', label: 'Mødebordet' },
+          { id: 'st_cab', char: 'K', label: 'Skab' },
+          { id: 'st_pc', char: 'P', label: 'Computer' },
+          { id: 'st_coffee', char: 'M', label: 'Kaffemaskine' },
+          { id: 'st_desk', char: 'D', label: 'Skrivebord' },
+          { id: 'st_win', char: 'w', label: 'Vindue' },
+          { id: 'st_plant', char: 'p', label: 'Plante' },
+        ],
+      },
+
       inside: {
         name: 'Rigspolitiet',
         legend: IN,
@@ -374,11 +442,15 @@ export const PLACES = {
           '#K....cccccc....M.K#',
           '#K....cccccc......p#',
           '#.................T#',
-          '#########EE#########',
+          '#########EE####EE###',
         ],
         // 'hq' = where you start an evening at work (by your desk)
-        spawn: { door: { x: 9, y: 11, dir: 'up' }, hq: { x: 6, y: 6, dir: 'up' } },
-        doors: [{ x: 9, y: 12, w: 2, h: 1, to: 'outside', at: 'door' }],
+        spawn: { door: { x: 9, y: 11, dir: 'up' }, hq: { x: 6, y: 6, dir: 'up' }, stab: { x: 15, y: 11, dir: 'up' } },
+        doors: [
+          { x: 9, y: 12, w: 2, h: 1, to: 'outside', at: 'door' },
+          // ✏️ day 23: the stair up to Stabsrummet
+          { x: 15, y: 12, w: 2, h: 1, to: 'stab', at: 'door', day: 23, locked: 'Trappen op til Stabsrummet på 3. sal. Et skilt: "KUN EFTER AFTALE MED LEDELSEN". Krogh har ikke inviteret dig.' },
+        ],
         objects: [
           { id: 'desk', tiles: [[6, 5], [7, 5]], label: 'Dit skrivebord', say: 'Dit skrivebord. En lille kaktus holder vagt.' },
           { id: 'caseboard', char: 'I', label: 'Efterforskningstavlen' },
@@ -1507,7 +1579,7 @@ export const PLACES = {
   },
 };
 
-Object.assign(PLACES, STATION_PLACES, { sandby: SANDBY, snejbjerg: SNEJBJERG });
+Object.assign(PLACES, STATION_PLACES, { sandby: SANDBY, snejbjerg: SNEJBJERG, glostrup: GLOSTRUP });
 
 export function tileFor(legend, ch, x, y) {
   const t = legend[ch];
