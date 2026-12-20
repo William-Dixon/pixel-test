@@ -95,7 +95,7 @@ function newGame(players) {
   return {
     v: 1, board, deck, robber: board.hexes.findIndex((h) => h.res === 'de'),
     players: players.map((p, i) => ({ who: p.who, name: p.name, ai: p.ai, remote: !!p.remote, cid: p.cid || null, col: COLORS[i][0], res: empty(), dev: [], fresh: [], knights: 0, played: false })),
-    build: {}, roads: {}, turn: 0, phase: 'setup', setup: 0, dice: null, longest: -1, army: -1, log: [], winner: -1, free: 0, discard: [],
+    build: {}, roads: {}, turn: 0, phase: 'setup', setup: 0, dice: null, longest: -1, army: -1, log: [], winner: -1, free: 0, discard: [], fx: [], fxn: 0,
   };
 }
 // the order of setup turns: 0 1 2 3 3 2 1 0 (each places a settlement and then a road)
@@ -109,6 +109,8 @@ const can = (p, cost) => RES.every((r) => (p.res[r] || 0) >= (cost[r] || 0));
 const pay = (p, cost) => RES.forEach((r) => { p.res[r] -= cost[r] || 0; });
 const count = (pi, kind) => kind === 'road' ? Object.values(G.roads).filter((x) => x === pi).length : Object.values(G.build).filter((b) => b.p === pi && !!b.city === (kind === 'city')).length;
 const log = (t) => { G.log.unshift(t); G.log = G.log.slice(0, 40); };
+// what just happened, for the animations (PC and phones play the ones they haven't shown yet)
+const fx = (e) => { if (!G.fx) { G.fx = []; G.fxn = 0; } G.fxn++; G.fx.push({ n: G.fxn, ...e }); if (G.fx.length > 30) G.fx.splice(0, G.fx.length - 30); };
 
 function settleOk(pi, v, setup) {
   const { V } = geo();
@@ -154,19 +156,19 @@ function longestOf(pi) {
 function checkLongest() {
   const L = G.players.map((_, i) => longestOf(i)), cur = G.longest;
   const max = Math.max(...L);
-  if (max < 5) { if (cur !== -1) log('Ingen har længere den længste vej.'); G.longest = -1; return; }
+  if (max < 5) { if (cur !== -1) { log('Ingen har længere den længste vej.'); fx({ k: 'badge', kind: 'road', from: cur, to: -1 }); } G.longest = -1; return; }
   if (cur !== -1 && L[cur] === max) return;
   const top = L.map((l, i) => (l === max ? i : -1)).filter((i) => i >= 0);
   const next = top.length === 1 ? top[0] : -1;
-  if (next !== cur) { G.longest = next; if (next >= 0) { log(`🛣️ ${G.players[next].name} har nu den længste vej (${max}).`); sfx('clue'); } }
+  if (next !== cur) { fx({ k: 'badge', kind: 'road', from: cur, to: next, len: max }); G.longest = next; if (next >= 0) { log(`🛣️ ${G.players[next].name} har nu den længste vej (${max}).`); sfx('clue'); } }
 }
 function checkArmy() {
   const p = P(), cur = G.army;
-  if (p.knights >= 3 && (cur === -1 || p.knights > G.players[cur].knights) && cur !== G.turn) { G.army = G.turn; log(`⚔️ ${p.name} har nu den største hær (${p.knights}).`); sfx('clue'); }
+  if (p.knights >= 3 && (cur === -1 || p.knights > G.players[cur].knights) && cur !== G.turn) { fx({ k: 'badge', kind: 'army', from: cur, to: G.turn, len: p.knights }); G.army = G.turn; log(`⚔️ ${p.name} har nu den største hær (${p.knights}).`); sfx('clue'); }
 }
 function checkWin() {
   if (G.winner >= 0) return true;
-  if (points(G.turn) >= goal()) { G.winner = G.turn; G.phase = 'over'; log(`🏆 ${P().name} vinder med ${points(G.turn)} point!`); sfx('solved'); return true; }
+  if (points(G.turn) >= goal()) { fx({ k: 'win', p: G.turn, pts: points(G.turn) }); G.winner = G.turn; G.phase = 'over'; log(`🏆 ${P().name} vinder med ${points(G.turn)} point!`); sfx('solved'); return true; }
   return false;
 }
 
@@ -179,21 +181,24 @@ function rollDice() {
     G.discard = G.players.map((p, i) => (sum(p.res) > 7 ? i : -1)).filter((i) => i >= 0);
     G.phase = G.discard.length ? 'discard' : 'robber';
     if (!G.discard.length) log('Røveren! Flyt den til et nyt felt.');
+    fx({ k: 'roll', p: G.turn, a, b, pay: [] });
     return;
   }
   ROLLED = Date.now();
-  const { V } = geo(), got = G.players.map(() => empty());
+  const { V } = geo(), got = G.players.map(() => empty()), payl = [];
   GAIN = got;
   G.board.hexes.forEach((h, hi) => {
     if (h.num !== n || hi === G.robber) return;
-    for (let v = 0; v < V.length; v++) if (V[v].hexes.includes(hi) && G.build[v]) got[G.build[v].p][h.res] += G.build[v].city ? 2 : 1;
+    for (let v = 0; v < V.length; v++) if (V[v].hexes.includes(hi) && G.build[v]) { got[G.build[v].p][h.res] += G.build[v].city ? 2 : 1; payl.push([hi, G.build[v].p, h.res, G.build[v].city ? 2 : 1]); }
   });
+  fx({ k: 'roll', p: G.turn, a, b, pay: payl });
   got.forEach((g, i) => { RES.forEach((r) => { G.players[i].res[r] += g[r]; }); if (sum(g)) log(`  ${G.players[i].name} får ${fmt(g)}.`); });
   G.phase = 'main';
 }
 const fmt = (h) => RES.filter((r) => h[r]).map((r) => `${h[r]} ${RI[r]}`).join(' ') || 'ingenting';
 
 function moveRobber(hi) {
+  fx({ k: 'robber', from: G.robber, to: hi });
   G.robber = hi; sfx('thunk');
   log(`🦹 Røveren flytter til ${RN[G.board.hexes[hi].res] || 'ørkenen'} (${G.board.hexes[hi].num || '–'}).`);
   const { V } = geo(), victims = new Set();
@@ -205,13 +210,13 @@ function moveRobber(hi) {
 }
 function steal(vi) {
   const v = G.players[vi], bag = RES.flatMap((r) => Array(v.res[r]).fill(r));
-  if (bag.length) { const r = bag[Math.floor(Math.random() * bag.length)]; v.res[r]--; P().res[r]++; log(`  ${P().name} tager et kort fra ${v.name}.`); }
+  if (bag.length) { const r = bag[Math.floor(Math.random() * bag.length)]; v.res[r]--; P().res[r]++; fx({ k: 'steal', t: G.turn, v: vi, r }); log(`  ${P().name} tager et kort fra ${v.name}.`); }
   G.phase = G.back || 'main'; G.back = null;
 }
 function endTurn() {
   const p = P(); p.dev.push(...p.fresh); p.fresh = []; p.played = false;
   G.turn = (G.turn + 1) % G.players.length; G.phase = 'roll'; G.dice = null; G.free = 0; G.offer = null;
-  log(`— ${P().name}s tur —`);
+  log(`— ${P().name}s tur —`); fx({ k: 'turn', p: G.turn });
 }
 
 // ---------- building ----------
@@ -220,32 +225,37 @@ function placeSettlement(v) {
   G.build[v] = { p: pi }; sfx('wood');
   if (!setup) pay(P(), COST.settle);
   log(`🏠 ${P().name} bygger en bosættelse.`);
+  let got = null;
   if (setup && G.setup >= G.players.length) { // the second settlement gives its resources at once
-    const got = empty();
+    got = empty();
     for (const hi of geo().V[v].hexes) { const r = G.board.hexes[hi].res; if (r !== 'de') got[r]++; }
     RES.forEach((r) => { P().res[r] += got[r]; });
     if (sum(got)) log(`  og får ${fmt(got)}.`);
   }
+  fx({ k: 'settle', p: pi, v, got: got && sum(got) ? true : false });
   if (setup) G.lastV = v;
   checkLongest(); checkWin();
 }
 function placeRoad(e) {
-  G.roads[e] = G.turn; sfx('wood');
+  G.roads[e] = G.turn; sfx('wood'); fx({ k: 'road', p: G.turn, e });
   if (G.free > 0) G.free--; else if (G.phase !== 'setup') pay(P(), COST.road);
   log(`🛤️ ${P().name} bygger en vej.`);
   checkLongest(); checkWin();
   if (G.phase === 'setup') {
     G.setup++; G.lastV = null;
     const order = setupOrder(G.players.length);
+    const was = G.turn;
     if (G.setup >= order.length) { G.turn = 0; G.phase = 'roll'; log(`— Spillet begynder. ${P().name}s tur —`); }
     else G.turn = order[G.setup];
+    if (G.turn !== was) fx({ k: 'turn', p: G.turn });
   }
 }
-function placeCity(v) { G.build[v].city = true; pay(P(), COST.city); sfx('wood'); log(`🏰 ${P().name} bygger en by.`); checkWin(); }
+function placeCity(v) { G.build[v].city = true; pay(P(), COST.city); sfx('wood'); log(`🏰 ${P().name} bygger en by.`); fx({ k: 'city', p: G.turn, v }); checkWin(); }
 function buyDev() {
   if (!G.deck.length) return;
   pay(P(), COST.dev); const c = G.deck.pop(); P().fresh.push(c); sfx('paper');
   log(`🃏 ${P().name} køber et udviklingskort.`);
+  fx({ k: 'buy', p: G.turn });
   checkWin();
 }
 
@@ -282,7 +292,7 @@ function aiTradeFor(cost) {
   const want = need[0];
   for (const r of RES) {
     const spare = p.res[r] - (cost[r] || 0), k = rate(G.turn, r);
-    if (r !== want && spare >= k) { p.res[r] -= k; p.res[want]++; log(`🏦 ${p.name} bytter ${k} ${RI[r]} til 1 ${RI[want]}.`); return true; }
+    if (r !== want && spare >= k) { p.res[r] -= k; p.res[want]++; fx({ k: 'bank', p: G.turn, give: r, n: k, get: want, port: k === 4 ? null : k === 2 ? r : '3' }); log(`🏦 ${p.name} bytter ${k} ${RI[r]} til 1 ${RI[want]}.`); return true; }
   }
   return false;
 }
@@ -329,8 +339,9 @@ function aiRobberHex(pi) {
   return best;
 }
 function aiDiscard(pi) {
-  const p = G.players[pi]; let n = Math.floor(sum(p.res) / 2);
-  while (n-- > 0) { const r = RES.reduce((a, b) => (p.res[b] > p.res[a] ? b : a)); p.res[r]--; }
+  const p = G.players[pi]; let n = Math.floor(sum(p.res) / 2); const out = empty();
+  while (n-- > 0) { const r = RES.reduce((a, b) => (p.res[b] > p.res[a] ? b : a)); p.res[r]--; out[r]++; }
+  fx({ k: 'discard', p: pi, out });
   log(`  ${p.name} smider halvdelen af sine kort.`);
 }
 function aiDiscardAll() {
@@ -342,6 +353,7 @@ function aiDiscardAll() {
 function playDev(c, opt = {}) {
   const p = P(); p.dev.splice(p.dev.indexOf(c), 1); p.played = true; sfx('paper');
   log(`🃏 ${p.name} spiller ${DEVN[c]}.`);
+  fx({ k: 'play', p: G.turn, c, a: opt.a, b: opt.b, r: opt.r, take: c === 'monopol' ? G.players.map((q, i) => (i === G.turn ? 0 : q.res[opt.r])) : null });
   if (c === 'ridder') { p.knights++; checkArmy(); checkWin(); G.back = G.phase; G.phase = 'robber'; }
   if (c === 'vej') { G.free = Math.min(2, LIMIT.road - count(G.turn, 'road')); G.phase = G.free ? 'free' : G.phase; }
   if (c === 'overflod') { p.res[opt.a]++; p.res[opt.b]++; log(`  og tager ${RI[opt.a]} ${RI[opt.b]} fra banken.`); }
@@ -390,7 +402,7 @@ function applyMove(seat, m) {
     case 'bank': {
       if (!main || !RES.includes(m.give) || !RES.includes(m.get) || m.give === m.get) return false;
       const k = rate(seat, m.give); if (p.res[m.give] < k) return false;
-      p.res[m.give] -= k; p.res[m.get]++; sfx('coin'); log(`🏦 ${p.name} bytter ${k} ${RI[m.give]} til 1 ${RI[m.get]}.`); return true;
+      p.res[m.give] -= k; p.res[m.get]++; sfx('coin'); fx({ k: 'bank', p: seat, give: m.give, n: k, get: m.get, port: k === 4 ? null : k === 2 ? m.give : '3' }); log(`🏦 ${p.name} bytter ${k} ${RI[m.give]} til 1 ${RI[m.get]}.`); return true;
     }
     case 'offer': {
       const all = m.to === -1; // -1 = ask everyone at once
@@ -406,7 +418,7 @@ function applyMove(seat, m) {
       }
       const q = G.players[m.to];
       if (q.ai) { // the computer answers at once
-        if (aiYes(q, give, want)) deal(seat, m.to, give, want); else { log(`🤖 ${q.name} siger nej tak til et byt.`); sfx('wrong'); }
+        if (aiYes(q, give, want)) deal(seat, m.to, give, want); else { log(`🤖 ${q.name} siger nej tak til et byt.`); sfx('wrong'); fx({ k: 'no', a: seat, b: m.to, give }); }
         return true;
       }
       G.offer = { from: seat, to: m.to, give, want }; log(`🤝 ${p.name} tilbyder ${q.name} et byt …`); return true;
@@ -422,7 +434,7 @@ function applyMove(seat, m) {
       if (!o || o.to !== seat) return false;
       G.offer = null;
       if (m.ok && has(G.players[o.from], o.give) && has(p, o.want)) deal(o.from, o.to, o.give, o.want);
-      else log(`${p.name} siger nej tak.`);
+      else { log(`${p.name} siger nej tak.`); fx({ k: 'no', a: o.from, b: seat, give: o.give }); }
       return true;
     }
     case 'pick': { // choose who to trade with, among those who said yes to an offer to everyone
@@ -434,7 +446,7 @@ function applyMove(seat, m) {
     case 'discard': {
       if (G.phase !== 'discard' || !G.discard.includes(seat) || !okHand(m.out)) return false;
       const out = cleanHand(m.out); if (sum(out) !== Math.floor(sum(p.res) / 2) || !has(p, out)) return false;
-      RES.forEach((r) => { p.res[r] -= out[r]; }); log(`  ${p.name} smider ${fmt(out)}.`);
+      RES.forEach((r) => { p.res[r] -= out[r]; }); log(`  ${p.name} smider ${fmt(out)}.`); fx({ k: 'discard', p: seat, out });
       G.discard = G.discard.filter((x) => x !== seat);
       if (!G.discard.length) { G.phase = 'robber'; log('Røveren! Flyt den til et nyt felt.'); }
       return true;
@@ -455,7 +467,7 @@ function closeIfAllNo() {
 function deal(a, b, give, want) {
   const p = G.players[a], q = G.players[b];
   RES.forEach((r) => { p.res[r] += want[r] - give[r]; q.res[r] += give[r] - want[r]; });
-  sfx('coin'); log(`🤝 ${p.name} giver ${fmt(give)} til ${q.name} for ${fmt(want)}.`);
+  sfx('coin'); log(`🤝 ${p.name} giver ${fmt(give)} til ${q.name} for ${fmt(want)}.`); fx({ k: 'trade', a, b, give, want });
 }
 
 // =================================================================================
@@ -473,14 +485,15 @@ function send(m, seat = meSeat()) {
   render();
 }
 
+let ASKNEW = false;
 export function openOeen() {
   return new Promise((resolve) => {
-    G = null; GEO = null; mode = null; PEND = null; PHONE = null;
+    G = null; GEO = null; mode = null; PEND = null; PHONE = null; ASKNEW = false; fxStop();
     const saved = state.flags.oeen;
     M = ui.modal('<div class="oe"></div>', 'oe-modal');
     const key = (e) => { if (e.target.tagName === 'INPUT') return; e.stopPropagation(); if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', key, true);
-    const close = () => { window.removeEventListener('keydown', key, true); if (G && G.phase !== 'over') saveGame(); clearTimeout(aiT); stopHost(); M.close(); M = null; resolve(true); };
+    const close = () => { fxStop(); window.removeEventListener('keydown', key, true); if (G && G.phase !== 'over') saveGame(); clearTimeout(aiT); stopHost(); M.close(); M = null; resolve(true); };
     M.closeGame = close;
     if (saved && saved.v === 1 && saved.phase !== 'over') { G = saved; GEO = null; if (G.players.some((p) => p.remote)) startHost(G.room); render(); }
     else startScreen();
@@ -637,6 +650,7 @@ function viewFor(seat) {
     p.dev = p.dev.map(() => 'x'); p.fresh = p.fresh.map(() => 'x');
   });
   g.deck = g.deck.map(() => 'x');
+  (g.fx || []).forEach((e) => { if (e.k === 'steal' && e.t !== seat && e.v !== seat) delete e.r; });
   delete g.room;
   return g;
 }
@@ -824,7 +838,7 @@ function geoHex(i) { const h = G.board.hexes[i]; return { cx: S * SQ3 * (h.q + h
 // ================= the table around the board =================
 const DIE = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const dieHtml = (n, red) => `<div class="oe-die${red ? ' red' : ''}">${[...Array(9).keys()].map((k) => `<i class="${DIE[n].includes(k) ? 'on' : ''}"></i>`).join('')}</div>`;
-const resCard = (r, n, big = false) => `<div class="oe-rc r-${r}${n ? '' : ' none'}${big ? ' big' : ''}" title="${RN[r]}"><span>${RI[r]}</span><em>${RN[r]}</em>${n != null ? `<b>${n}</b>` : ''}</div>`;
+const resCard = (r, n, big = false) => `<div data-fxr="${r}" class="oe-rc r-${r}${n ? '' : ' none'}${big ? ' big' : ''}" title="${RN[r]}"><span>${RI[r]}</span><em>${RN[r]}</em>${n != null ? `<b>${n}</b>` : ''}</div>`;
 const costRow = (label, icon, cost) => `<div class="oe-cr"><span>${icon} ${label}</span><span>${RES.flatMap((r) => Array(cost[r] || 0).fill(RI[r])).join('')}</span></div>`;
 const cardsOf = (q) => q.cards ?? sum(q.res);
 const online = (i) => { const q = G.players[i]; return !q.remote || PHONE || (HOST && q.cid && HOST.conns.has(q.cid)); };
@@ -834,14 +848,16 @@ function playerCard(q, i, pi, open) {
   return `<div class="oe-p${i === pi ? ' cur' : ''}${PHONE && i === PHONE.seat ? ' me' : ''}" style="--pc:${q.col}">
     <div class="oe-av">${q.who && face(q.who) ? `<img src="${face(q.who)}" alt="">` : (q.name[0]?.toUpperCase() || '?')}${q.ai ? '<i>🤖</i>' : q.remote ? `<i>${online(i) ? '📱' : '⚠️'}</i>` : ''}</div>
     <div class="oe-pn"><b>${q.name}</b>${i === G.longest ? '<span class="oe-badge">🛣️ Længste vej</span>' : ''}${i === G.army ? '<span class="oe-badge">⚔️ Største hær</span>' : ''}
-      <div class="oe-stats"><span title="Råvarekort">🂠 ${cardsOf(q)}</span><span title="Udviklingskort">🃏 ${q.dev.length + q.fresh.length}</span><span title="Riddere spillet">⚔️ ${q.knights}</span><span title="Længste vej">🛣️ ${longestOf(i)}</span>
+      <div class="oe-stats"><span title="Råvarekort">🂠 <em data-fxc="${i}">${cardsOf(q)}</em></span><span title="Udviklingskort">🃏 <em data-fxd="${i}">${q.dev.length + q.fresh.length}</em></span><span title="Riddere spillet">⚔️ ${q.knights}</span><span title="Længste vej">🛣️ ${longestOf(i)}</span>
       <span class="oe-left" title="Brikker tilbage">🏠${left.settle} 🏰${left.city} ▬${left.road}</span></div>
       ${gain && sum(gain) ? `<div class="oe-gain">+ ${fmt(gain)}</div>` : ''}</div>
-    <div class="oe-vpm"><b>${points(i, open)}</b><small>point</small></div></div>`;
+    <div class="oe-vpm"><b data-fxp="${i}">${points(i, open)}</b><small>point</small></div></div>`;
 }
 
 function render() {
   if (!M || !G) return;
+  if (FX.busy) return; // drawn when the animations are done
+  const todo = fxTodo(); if (todo) { playFx(todo); return; }
   const root = M.box.querySelector('.oe'), p = P(), pi = G.turn;
   const me = meSeat(), mine = me != null ? G.players[me] : null, myTurn = me === pi && !busy;
   const devs = mine ? [...new Set(mine.dev)].filter((d) => d !== 'point' && d !== 'x') : [];
@@ -905,7 +921,7 @@ function render() {
     root.innerHTML = `<div class="oe-game" style="--cur:${p.col}">
       <div class="oe-leftcol">${boardSvg()}${dice}${costs}</div>
       <div class="oe-right">
-        <div class="oe-head"><div class="oe-title">Øen<small>først til ${goal()} point</small></div><span>${G.players.some((q) => q.remote) ? '<button class="btn ghost small qr">📱 QR</button> ' : ''}<button class="btn ghost small rules">📜 Regler</button> <button class="btn ghost small quit">💾 Gem og luk</button></span></div>
+        <div class="oe-head"><div class="oe-title">Øen<small>først til ${goal()} point</small></div><span>${G.players.some((q) => q.remote) ? '<button class="btn ghost small qr">📱 QR</button> ' : ''}<button class="btn ghost small rules">📜 Regler</button> ${!PHONE && G.phase !== 'over' ? (ASKNEW ? '<span class="oe-asknew">Slet dette spil? <button class="btn small newyes">Ja, nyt spil</button> <button class="btn ghost small newno">Nej</button></span> ' : '<button class="btn ghost small newask">🔄 Nyt spil</button> ') : ''}<button class="btn ghost small quit">💾 Gem og luk</button></span></div>
         ${players}
         <div class="oe-prompt">${prompt}</div>
         ${offerBox}${takeover}${steals}${hand}
@@ -926,7 +942,11 @@ function wire(root) {
   on('.quit', () => M.closeGame());
   on('.rules', () => rules());
   on('.qr', () => qrWindow());
-  on('.new', () => { state.flags.oeen = null; save(); stopHost(); G = null; startScreen(); });
+  const fresh = () => { fxStop(); ASKNEW = false; clearTimeout(aiT); mode = null; PEND = null; state.flags.oeen = null; save(); stopHost(); G = null; GEO = null; startScreen(); };
+  on('.new', fresh);
+  on('.newyes', fresh);
+  on('.newask', () => { ASKNEW = true; render(); });
+  on('.newno', () => { ASKNEW = false; render(); });
   on('.roll', () => send({ k: 'roll' }));
   on('.end', () => { mode = null; send({ k: 'end' }); });
   on('.dev', () => send({ k: 'dev' }));
@@ -949,6 +969,360 @@ function wire(root) {
   root.querySelectorAll('[data-e]').forEach((el) => el.onclick = () => pick({ k: 'road', e: +el.dataset.e }));
   root.querySelectorAll('.oe-hex.pick').forEach((el) => el.onclick = () => pick({ k: 'robber', h: +el.dataset.h }));
 }
+
+
+// =================================================================================
+// ---------- animations (✏️ William picked them from the preview page, 20 Dec) ----------
+// The rules write what happened into G.fx. Before render() draws a new state, it plays the events this screen
+// hasn't shown yet on the board that is still showing (dice tumble, cards fly, houses drop …), then draws.
+// The computer waits for them, and clicks are blocked while they play. Phones play the same events.
+const FX = { seen: null, busy: false, gen: 0, layer: null };
+const REDUCED = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+function fxTodo() {
+  const list = G.fx || [], last = list.length ? list[list.length - 1].n : 0;
+  if (FX.seen == null || FX.seen > last || !M.box.querySelector('.oe-game .oe-board') || REDUCED()) { FX.seen = last; return null; }
+  const t = list.filter((e) => e.n > FX.seen); FX.seen = last;
+  return t.length && t.length <= 12 ? t : null; // a long pile (a phone that slept) is just drawn
+}
+function fxLayer() {
+  if (!FX.layer || !FX.layer.isConnected) { FX.layer = document.createElement('div'); FX.layer.id = 'oe-fx'; document.body.append(FX.layer); }
+  return FX.layer;
+}
+function fxStop() { FX.gen++; FX.busy = false; FX.seen = null; if (FX.layer) { FX.layer.remove(); FX.layer = null; } }
+async function playFx(list) {
+  FX.busy = true; const gen = FX.gen, L = fxLayer(); L.classList.add('block');
+  M.box.querySelectorAll('.oe-pv, .oe-pe, .oe-pend').forEach((x) => x.remove()); M.box.querySelectorAll('.oe-hex.pick').forEach((x) => x.classList.remove('pick'));
+  for (const e of list) {
+    if (gen !== FX.gen || !M || !G) break;
+    try { await (ANIM[e.k]?.(e)); } catch (err) { console.error('Øen fx', err); }
+  }
+  if (gen !== FX.gen) return;
+  L.classList.remove('block'); FX.busy = false;
+  if (M && G) render();
+}
+
+const D = (ms) => ms, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const qs = (s) => M.box.querySelector(s);
+const PH = () => !!PHONE, ME = () => (PHONE ? PHONE.seat : null);
+const nm = (i) => G.players[i]?.name || '';
+const col = (i) => G.players[i]?.col || '#ffd98a';
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+const SR = () => ({ width: innerWidth, height: innerHeight });
+function bp(x, y) { const m = qs('.oe-board').getScreenCTM(); return { x: m.a * x + m.e, y: m.d * y + m.f, k: m.a }; }
+const hexP = (i) => { const g = geoHex(i); return bp(g.cx, g.cy); };
+const center = () => bp(0, 0);
+const box = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, el }; };
+const others = (i) => { const o = G.players.map((_, k) => k).filter((k) => k !== ME()); return o.indexOf(i) - (o.length - 1) / 2; };
+// where a player "is": their row on the PC; on a phone her own hand (or one card in it), or off the top edge for the others
+function pp(i, r) {
+  if (PH()) {
+    if (i === ME()) { const el = qs(r ? `.oe-hand [data-fxr="${r}"]` : '.oe-hand'); return el ? box(el) : { x: SR().width / 2, y: SR().height - 80, el: null }; }
+    return { x: SR().width / 2 + others(i) * 70, y: -30, el: null, top: true };
+  }
+  const el = M.box.querySelectorAll('.oe-players > .oe-p')[i]; if (!el) return { ...center(), el: null };
+  const b = el.getBoundingClientRect();
+  return { x: b.left + 70, y: b.top + b.height / 2, el, vx: b.right - 30 };
+}
+function pv(i) {
+  if (PH()) { const el = i === ME() && qs('.oe-phead .oe-vpm'); return el ? box(el) : pp(i); }
+  const el = M.box.querySelectorAll('.oe-players > .oe-p')[i]?.querySelector('.oe-vpm'); return el ? box(el) : pp(i);
+}
+// the numbers on screen change along with the animation (G already holds the new state)
+const addNum = (el, n) => { if (!el) return; const v = Math.max(0, (parseInt(el.textContent, 10) || 0) + n); el.textContent = v; return v; };
+function chg(i, r, n) {
+  M.box.querySelectorAll(`[data-fxc="${i}"]`).forEach((el) => addNum(el, n));
+  if (PH() && i === ME()) { const el = qs(`.oe-hand [data-fxr="${r}"]`); if (el) { const v = addNum(el.querySelector('b'), n); el.classList.toggle('none', !v); } }
+}
+const chgDev = (i, n) => M.box.querySelectorAll(`[data-fxd="${i}"]`).forEach((el) => addNum(el, n));
+function chgPts(i, n) { M.box.querySelectorAll(`[data-fxp="${i}"]`).forEach((el) => addNum(el, n)); if (PH() && i === ME()) addNum(qs('.oe-phead .oe-vpm b'), n); }
+
+const T = (p, s = 1, r = 0) => `translate(${p.x}px,${p.y}px) translate(-50%,-50%) rotate(${r}deg) scale(${s})`;
+function mk(html, cls = '', p = null) { const d = document.createElement('div'); d.className = 'fx ' + cls; d.innerHTML = html; fxLayer().append(d); if (p) d.style.transform = T(p); return d; }
+function fly(d, a, b, o = {}) {
+  const { dur = 700, arc = -50, s0 = 1, s1 = 1, r = 0, delay = 0, ease = 'cubic-bezier(.45,0,.4,1)' } = o, m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + arc };
+  return d.animate([{ transform: T(a, s0, 0) }, { transform: T(m, Math.max(s0, s1) * 1.1, r / 2), offset: 0.5 }, { transform: T(b, s1, r) }], { duration: dur, delay, easing: ease, fill: 'both' }).finished;
+}
+const anim = (d, frames, dur, o = {}) => d.animate(frames, { duration: dur, fill: 'forwards', ...o }).finished;
+async function gone(d, dur = 250) { await anim(d, [{ opacity: 1 }, { opacity: 0 }], dur); d.remove(); }
+function floatTxt(txt, p, c = '#bff0a0') { const d = mk(`<span style="color:${c}">${txt}</span>`, 'ft'); anim(d, [{ transform: T(p, 0.6), opacity: 0 }, { transform: T({ x: p.x, y: p.y - 10 }, 1.1), opacity: 1, offset: 0.2 }, { transform: T({ x: p.x, y: p.y - 46 }), opacity: 0 }], 1600).then(() => d.remove()); }
+const bump = (el) => el?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)', filter: 'brightness(1.5)' }, { transform: 'scale(1)' }], { duration: 380 });
+const shake = (el, a = 6) => el?.animate([...[0, 1, 2, 3, 4, 5].map((k) => ({ transform: `translateX(${k % 2 ? a : -a}px)` })), { transform: 'none' }], { duration: 420 });
+function note(i, txt, good = true) {
+  const c = good ? '#bff0a0' : '#ff9a8a';
+  if (PH() && i !== ME()) {
+    const p = { x: SR().width / 2, y: 22 + (others(i) + 1.5) * 30 };
+    const d = mk(`<span class="chip" style="--pc:${col(i)}"><i>${nm(i)}</i> <span style="color:${c}">${txt}</span></span>`, '', p);
+    anim(d, [{ transform: T({ x: p.x, y: p.y - 30 }, 0.8), opacity: 0 }, { transform: T(p), opacity: 1, offset: 0.12 }, { transform: T(p), opacity: 1, offset: 0.85 }, { transform: T({ x: p.x, y: p.y - 10 }), opacity: 0 }], 1900).then(() => d.remove());
+    return;
+  }
+  const p = pp(i); floatTxt(txt, PH() ? { x: p.x, y: p.y - 50 } : { x: p.vx - 60, y: p.y - 4 }, c);
+}
+function burst(p, c = '#ffe9a8', n = 10, r = 36) {
+  for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, d = mk('', 'spark', p); d.style.background = d.style.color = c; anim(d, [{ transform: T(p) }, { transform: T({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }, 0.3), opacity: 0 }], 650, { easing: 'cubic-bezier(.2,.8,.4,1)' }).then(() => d.remove()); }
+}
+function implode(p, c = '#ffd98a', n = 12, r = 60) {
+  for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, d = mk('', 'spark', p); d.style.background = d.style.color = c; anim(d, [{ transform: T({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }, 0.4), opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: T(p, 1.2), opacity: 1 }], 500, { easing: 'ease-in' }).then(() => d.remove()); }
+}
+function ring(p, c, size = 3) { const d = mk('', 'ring', p); d.style.setProperty('--rc', c); anim(d, [{ transform: T(p, 0.3), opacity: 1 }, { transform: T(p, size), opacity: 0 }], 600, { easing: 'ease-out' }).then(() => d.remove()); }
+function glow(i, c = '#ffd84a', dur = 1900, dark = false) {
+  const p = hexP(i), d = mk('', 'glow' + (dark ? ' dark' : ''), p);
+  d.style.width = SQ3 * S * p.k + 'px'; d.style.height = 2 * S * p.k + 'px'; d.style.setProperty('--gc', c);
+  anim(d, [{ opacity: 0, transform: T(p, 0.8) }, { opacity: 1, transform: T(p, 1), offset: 0.2 }, { opacity: 1, transform: T(p, 1.03), offset: 0.75 }, { opacity: 0, transform: T(p, 1.06) }], dur).then(() => d.remove());
+}
+async function banner(html, c = '#ffd98a', hold = 900) {
+  const p = center(), d = mk(html, 'ban' + (PH() ? ' sm' : ''), p); d.style.setProperty('--bc', c);
+  await anim(d, [{ transform: T(p, 2.4), opacity: 0 }, { transform: T(p, 0.95), opacity: 1, offset: 0.22 }, { transform: T(p, 1), opacity: 1, offset: 0.85 }, { transform: T(p, 1.04), opacity: 0 }], hold + 500, { easing: 'ease-out' });
+  d.remove();
+}
+function veil(cls, peak, dur) { const d = document.createElement('div'); d.className = cls; fxLayer().append(d); return anim(d, [{ opacity: 0 }, { opacity: peak, offset: 0.25 }, { opacity: 0 }], dur).then(() => d.remove()); }
+const card = (r) => `<div class="fc r-${r}">${RI[r]}</div>`, back = '<div class="fc back">?</div>';
+async function turnOver(d, html, at = 350) { await wait(at); const c = d.firstElementChild; if (!c) return; await anim(c, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], 110); d.innerHTML = html; anim(d.firstElementChild, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 110); }
+const handList = (h, max = 5) => RES.flatMap((r) => Array(h?.[r] || 0).fill(r)).slice(0, max);
+
+// ----- the dice -----
+async function fxRoll(e) {
+  const who = pp(e.p), c = center(), sp = PH() ? 26 : 34, big = PH() ? 1.4 : 1.7, Lp = (i) => ({ x: c.x + (i ? sp : -sp), y: c.y });
+  const dice = [0, 1].map((i) => mk(dieHtml(1 + Math.floor(Math.random() * 6), i === 1), '', who));
+  const tick = setInterval(() => dice.forEach((d, i) => { d.innerHTML = dieHtml(1 + Math.floor(Math.random() * 6), i === 1); }), 70);
+  await Promise.all(dice.map((d, i) => fly(d, who, Lp(i), { dur: 900, arc: who.top ? 60 : -130, s0: 0.5, s1: big, r: i ? -720 : 720, delay: i * 60, ease: 'cubic-bezier(.2,.7,.3,1)' })));
+  clearInterval(tick); dice.forEach((d, i) => { d.innerHTML = dieHtml([e.a, e.b][i], i === 1); });
+  const n = e.a + e.b, tp = { x: c.x, y: c.y - 58 }, tot = mk(`${n}`, 'tot' + (n === 7 ? ' red' : ''), tp);
+  anim(tot, [{ transform: T(tp, 0) }, { transform: T(tp, 1.5), offset: 0.6 }, { transform: T(tp, 1) }], 380);
+  await wait(800);
+  const db = qs('.oe-dicebox'), s = PH() ? 0.8 : 1;
+  if (db) {
+    const b0 = db.getBoundingClientRect(), bx = { x: b0.left + 26 * s, y: b0.top + 24 * s };
+    await Promise.all([...dice.map((d, i) => fly(d, Lp(i), { x: bx.x + i * 42 * s, y: bx.y }, { dur: 450, arc: 0, s0: big, s1: s })), gone(tot, 300)]);
+    db.classList.remove('rolling'); db.innerHTML = dieHtml(e.a, false) + dieHtml(e.b, true) + `<b>${n}</b>`;
+  } else await gone(tot, 300);
+  dice.forEach((d) => d.remove());
+  if (n === 7) {
+    veil('vig', 1, 1300);
+    await banner(`<b>Røveren!</b><small>${nm(e.p)} flytter røveren</small>`, '#e0504a', 800);
+    return;
+  }
+  const hexes = [...new Set(e.pay.map((x) => x[0]))]; hexes.forEach((h) => glow(h));
+  await wait(450);
+  const fl = []; e.pay.forEach(([h, p, r, k]) => { for (let j = 0; j < k; j++) fl.push({ h, p, r }); });
+  await Promise.all(fl.slice(0, 16).map((f, k) => (async () => {
+    await wait(k * 140);
+    const from = hexP(f.h), to = pp(f.p, f.r), d = mk(card(f.r), '', from);
+    await anim(d, [{ transform: T(from, 0.2) }, { transform: T(from, 1.2) }], 180);
+    await fly(d, from, to, { dur: 800, arc: to.top ? -20 : -70, s0: 1.2, s1: PH() && !to.top ? 1.6 : 0.8, r: Math.random() * 40 - 20 });
+    d.remove(); chg(f.p, f.r, 1); bump(to.el);
+  })()));
+  const got = G.players.map(() => empty()); e.pay.forEach(([, p, r, k]) => { got[p][r] += k; });
+  got.forEach((g, i) => { if (sum(g)) note(i, `+ ${fmt(g)}`); });
+  if (!e.pay.length) floatTxt('Ingen får noget', center(), '#d8c8a8');
+  await wait(700);
+}
+// ----- the robber -----
+const ROB = '<svg viewBox="15 -10 18 27" width="W" height="H"><ellipse cx="24" cy="15" rx="8" ry="3" fill="#0006"/><path d="M17 15q1 -12 4 -15q-3 -2 -1 -6q3 -4 8 0q2 4 -1 6q3 3 4 15z" fill="#2a2d35" stroke="#7a808c" stroke-width=".6"/><circle cx="23" cy="-4" r="1.6" fill="#7a808c" opacity=".7"/></svg>';
+async function fxRobber(e) {
+  const g0 = geoHex(e.from), g1 = geoHex(e.to), a = bp(g0.cx + 24, g0.cy + 3.5), b = bp(g1.cx + 24, g1.cy + 3.5), k = a.k;
+  const old = qs('.oe-robber'); old?.setAttribute('opacity', '0');
+  const d = mk(ROB.replace('W', 18 * k).replace('H', 27 * k), 'rob', a);
+  await anim(d, [{ transform: T(a) }, { transform: T({ x: a.x, y: a.y - 34 }, 1.35) }], 260, { easing: 'ease-out' });
+  await fly(d, { x: a.x, y: a.y - 34 }, { x: b.x, y: b.y - 34 }, { dur: 650, arc: -60, s0: 1.35, s1: 1.35, r: 20 });
+  await anim(d, [{ transform: T({ x: b.x, y: b.y - 34 }, 1.35, 20) }, { transform: T(b, 1.1) }, { transform: T(b, 1) }], 200, { easing: 'ease-in' });
+  ring(bp(g1.cx + 24, g1.cy + 15), '#d8c8a8', 2.6); burst(bp(g1.cx + 24, g1.cy + 15), '#c9b58a', 8, 28);
+  shake(qs('.oe-leftcol'), 4); glow(e.to, '#000', 1100, true);
+  if (old) { old.setAttribute('transform', `translate(${g1.cx - g0.cx} ${g1.cy - g0.cy})`); old.style.transition = 'none'; }
+  await wait(380); old?.setAttribute('opacity', '1'); d.remove();
+}
+// ----- stealing: face down for everyone but the thief and the one robbed -----
+async function fxSteal(e) {
+  const r = e.r || 'tr', a = pp(e.v, r), b = pp(e.t, r), iSteal = PH() && ME() === e.t && e.r, iLose = PH() && ME() === e.v && e.r;
+  const up = a.top ? { x: a.x, y: 40 } : { x: a.x, y: a.y - 34 };
+  shake(a.el); const d = mk(iLose ? card(r) : back, '', a);
+  await anim(d, [{ transform: T(a, 0.5) }, { transform: T(up, 1.3) }], 320, { easing: 'ease-out' });
+  chg(e.v, r, -1); note(e.v, iLose ? `−1 ${RI[r]}` : '−1 🂠', false);
+  if (iSteal) turnOver(d, card(r), 300);
+  await fly(d, up, b, { dur: 800, arc: b.top ? -10 : -40, s0: 1.3, s1: iSteal ? 1.6 : 0.9, r: -15 });
+  d.remove(); chg(e.t, r, 1); bump(b.el); note(e.t, iSteal ? `+1 ${RI[r]}` : '+1 🂠');
+  await wait(400);
+}
+// ----- discarding on a 7 -----
+async function fxDiscard(e) {
+  const i = e.p, rs = handList(e.out, 12), n = sum(e.out);
+  if (PH() && i !== ME()) { RES.forEach((r) => chg(i, r, -(e.out[r] || 0))); note(i, `−${n}`, false); await wait(500); return; }
+  const fan = (k) => { const a = pp(i); const w = PH() ? 26 : 34; return { x: (PH() ? SR().width / 2 : a.x - 20) + (k - (rs.length - 1) / 2) * w, y: a.y - (PH() ? 110 : 46) }; };
+  const ds = rs.map((r) => mk(card(r), '', pp(i, r)));
+  await Promise.all(ds.map((d, k) => anim(d, [{ transform: T(pp(i, rs[k]), 0.6) }, { transform: T(fan(k), 1.15, (k - (rs.length - 1) / 2) * 10) }], 380, { delay: k * 60, easing: 'ease-out' })));
+  RES.forEach((r) => chg(i, r, -(e.out[r] || 0))); note(i, `−${n}`, false);
+  await wait(450);
+  const h = SR().height;
+  await Promise.all(ds.map((d, k) => { const s0 = fan(k); return anim(d, [{ transform: T(s0, 1.15, (k - (rs.length - 1) / 2) * 10), opacity: 1 }, { transform: T({ x: s0.x + (Math.random() * 80 - 40), y: h + 60 }, 0.9, 200 + Math.random() * 200), opacity: 0.2 }], 900, { delay: k * 70, easing: 'cubic-bezier(.5,0,.9,.6)' }); }));
+  ds.forEach((d) => d.remove());
+}
+// ----- building -----
+async function fxRoad(e) {
+  const { V, E } = geo(), ed = E[e.e], svg = qs('.oe-board'); if (!svg) return;
+  const mineAt = (v) => G.build[v]?.p === e.p || V[v].edges.some((x) => x !== e.e && G.roads[x] === e.p);
+  const [from, to] = mineAt(ed.a) ? [ed.a, ed.b] : [ed.b, ed.a];
+  svg.insertAdjacentHTML('beforeend', road(V[from], V[to], col(e.p)));
+  const g = svg.lastElementChild;
+  await Promise.all([...g.querySelectorAll('line')].map((l) => { l.setAttribute('pathLength', '1'); l.style.strokeDasharray = '1 1'; return anim(l, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 600, { easing: 'ease-out' }); }));
+  burst(bp(V[to].x * 0.82 + V[from].x * 0.18, V[to].y * 0.82 + V[from].y * 0.18), col(e.p), 8, 24);
+  await wait(350);
+}
+function addPoint(p, n = 1) {
+  const at = pv(p); chgPts(p, n); bump(at.el);
+  const txt = `${n > 0 ? '+' : ''}${n} point`;
+  if (PH() && p !== ME()) note(p, txt, n > 0); else floatTxt(txt, { x: at.x, y: at.y - (PH() ? -34 : 30) }, n > 0 ? '#ffe9a8' : '#ff9a8a');
+}
+async function fxSettle(e) {
+  const { V } = geo(), svg = qs('.oe-board'); if (!svg) return;
+  svg.insertAdjacentHTML('beforeend', house(V[e.v].x, V[e.v].y, col(e.p)));
+  const g = svg.lastElementChild; g.style.transformBox = 'fill-box'; g.style.transformOrigin = '50% 100%';
+  await anim(g, [{ transform: 'translateY(-80px) scale(1.6)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: 0.65 }, { transform: 'scale(1.25,.75)', offset: 0.8 }, { transform: 'none', opacity: 1 }], 600, { easing: 'ease-in' });
+  const at = bp(V[e.v].x, V[e.v].y + 5); ring(at, col(e.p), 2.4); burst(at, '#e8d49a', 9, 26);
+  addPoint(e.p);
+  if (e.got) { // the second settlement in the setup: one card from each hex around it
+    const hs = V[e.v].hexes.filter((h) => G.board.hexes[h].res !== 'de');
+    await Promise.all(hs.map(async (h, k) => { const r = G.board.hexes[h].res, from = hexP(h), to = pp(e.p, r), d = mk(card(r), '', from); await fly(d, from, to, { dur: 750, delay: 250 + k * 150, arc: to.top ? -20 : -60, s0: 1, s1: 0.8 }); d.remove(); chg(e.p, r, 1); bump(to.el); }));
+  }
+  await wait(500);
+}
+async function fxCity(e) {
+  const { V } = geo(), at = bp(V[e.v].x, V[e.v].y), svg = qs('.oe-board'); if (!svg) return;
+  implode(at); await wait(450);
+  svg.insertAdjacentHTML('beforeend', city(V[e.v].x, V[e.v].y, col(e.p)));
+  const g = svg.lastElementChild; g.style.transformBox = 'fill-box'; g.style.transformOrigin = '50% 100%';
+  burst(at, '#ffd98a', 14, 46);
+  await anim(g, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], 520, { easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  addPoint(e.p);
+  await wait(500);
+}
+// ----- development cards -----
+const deckP = () => { const R0 = S * 5.25; return bp(R0 * 0.82, -R0 * 0.9); };
+async function fxBuy(e) {
+  const dp = deckP(), st = mk('<div style="position:relative;width:36px;height:48px"><div class="fc dev" style="position:absolute;left:4px;top:4px">✦</div><div class="fc dev" style="position:absolute;left:2px;top:2px">✦</div><div class="fc dev" style="position:absolute">✦</div></div>', '', dp);
+  await anim(st, [{ opacity: 0, transform: T(dp, 0.7) }, { opacity: 1, transform: T(dp, 1.2) }], 250);
+  const d = mk('<div class="fc dev">✦</div>', '', dp), to = pp(e.p);
+  await anim(d, [{ transform: T(dp, 1.2) }, { transform: T({ x: dp.x - 10, y: dp.y - 26 }, 1.4, -8) }], 220);
+  await fly(d, { x: dp.x - 10, y: dp.y - 26 }, to, { dur: 750, arc: -40, s0: 1.4, s1: 0.8, r: -20 });
+  d.remove(); gone(st, 250);
+  chgDev(e.p, 1); bump(to.el); note(e.p, '+1 🃏');
+  await wait(400);
+}
+const DEVI = { ridder: '⚔️', vej: '🛤️', overflod: '🎁', monopol: '👑' };
+async function fxPlay(e) {
+  const t = e.p, a = pp(t), c = center();
+  const d = mk(`<div class="flip"><div class="bk">✦</div><div class="fr"><span>${DEVI[e.c]}</span><b>${DEVN[e.c]}</b><i>${DEVHOW[e.c]}</i></div></div>`, 'dv', a);
+  chgDev(t, -1);
+  const big = PH() ? 1.7 : 2.1;
+  await fly(d, a, c, { dur: 650, arc: a.top ? 40 : -30, s0: 0.4, s1: big });
+  await anim(d.firstChild, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(180deg)' }], 480, { easing: 'ease-in-out' });
+  burst(c, '#ffd98a', 16, PH() ? 80 : 110);
+  await wait(1300);
+  await Promise.all([fly(d, c, { x: c.x, y: c.y + 10 }, { dur: 300, arc: 0, s0: big, s1: 0.3 }), gone(d, 300)]);
+  if (e.c === 'ridder') note(t, '+1 ⚔️');
+  if (e.c === 'overflod' && e.a && e.b) {
+    const top = bp(0, -S * 5.6), rs = [e.a, e.b];
+    await Promise.all(rs.map(async (r, k) => { const x = mk(card(r), '', top), to = pp(t, r); await fly(x, top, to, { dur: 800, delay: k * 200, arc: -40, s0: 1.2, s1: 0.8 }); x.remove(); chg(t, r, 1); bump(to.el); }));
+    note(t, `+ ${RI[e.a]} ${RI[e.b]}`);
+  }
+  if (e.c === 'monopol' && e.r) {
+    const r = e.r, total = (e.take || []).reduce((x, y) => x + y, 0);
+    await banner(`<b>${RI[r]} ${RN[r]}</b><small>Alle giver ${nm(t)} deres ${RN[r].toLowerCase()}</small>`, '#e3bd45', 700);
+    const jobs = [];
+    (e.take || []).forEach((n, i) => {
+      if (i === t || !n) return; const from = pp(i, r); shake(from.el); note(i, `−${n} ${RI[r]}`, false);
+      for (let k = 0; k < Math.min(n, 5); k++) jobs.push((async () => { const x = mk(card(r), '', from), to = pp(t, r); await fly(x, from, to, { dur: 750, delay: k * 120 + i * 60, arc: -30 - k * 12, s0: 0.7, s1: 0.8 }); x.remove(); bump(to.el); })());
+      chg(i, r, -n); chg(t, r, n);
+    });
+    await Promise.all(jobs); note(t, total ? `+ ${total} ${RI[r]}` : 'Ingen havde nogen', !!total);
+  }
+  await wait(400);
+}
+// ----- trading with the bank or a harbour -----
+async function fxBank(e) {
+  const t = e.p, { V, E } = geo(); let tgt, el = null;
+  const pt = e.port && G.board.ports.find((x) => x.type === e.port && [E[x.edge].a, E[x.edge].b].some((v) => G.build[v]?.p === t));
+  if (pt) {
+    const ed = E[pt.edge], A = V[ed.a], B = V[ed.b], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, dd = Math.hypot(mx, my);
+    tgt = bp(mx + (mx / dd) * 24 - 7, my + (my / dd) * 24 - 5); ring(tgt, '#ffd98a', 2.2);
+  } else {
+    const R0 = S * 5.25; tgt = bp(-R0 * 0.82, R0 * 0.86);
+    el = mk('<div class="bank">🏦</div>', '', tgt); await anim(el, [{ transform: T(tgt, 0), opacity: 0 }, { transform: T(tgt, 1.1), opacity: 1 }], 260);
+  }
+  const a = pp(t, e.give);
+  await Promise.all(Array.from({ length: e.n }, (_, j) => (async () => { await wait(j * 110); const x = mk(card(e.give), '', a); chg(t, e.give, -1); await fly(x, a, tgt, { dur: 650, arc: -50, s0: 0.8, s1: 0.5, r: 30 }); x.remove(); })()));
+  if (el) bump(el); else ring(tgt, '#ffd98a', 2);
+  note(t, `−${e.n} ${RI[e.give]}`, false);
+  const to = pp(t, e.get), x = mk(card(e.get), '', tgt); await fly(x, tgt, to, { dur: 700, arc: -60, s0: 0.5, s1: 0.9, r: -20 }); x.remove();
+  chg(t, e.get, 1); bump(to.el); await wait(200); note(t, `+1 ${RI[e.get]}`);
+  if (el) await gone(el, 300);
+  await wait(400);
+}
+// ----- trading between players -----
+async function fxTrade(e, yes = true) {
+  const t = e.a, o = e.b, c = center(), Lp = { x: c.x - 40, y: c.y }, Rp = { x: c.x + 40, y: c.y };
+  const give = handList(e.give, 4), want = handList(e.want, 4);
+  const gs = give.map((r) => mk(card(r), '', pp(t, r)));
+  await Promise.all(gs.map((d, j) => fly(d, pp(t, give[j]), { x: Lp.x + j * 14, y: Lp.y + j * 4 }, { dur: 650, delay: j * 90, arc: -40, s0: 0.7, s1: 1.4, r: -6 + j * 10 })));
+  const gh = mk('<div class="fc ghost">?</div>', '', Rp); await anim(gh, [{ transform: T(Rp, 0), opacity: 0 }, { transform: T(Rp, 1.4), opacity: 1 }], 250);
+  const hp = { x: c.x, y: c.y - 60 }, hs = mk('<span class="hand">🤝</span>', '', hp); await anim(hs, [{ transform: T(hp, 0) }, { transform: T(hp, 1) }], 250, { easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  hs.animate([{ transform: T(hp, 1, -8) }, { transform: T(hp, 1, 8) }], { duration: 300, iterations: 3, direction: 'alternate' });
+  await wait(700);
+  if (yes) {
+    const ws = want.map((r) => mk(card(r), '', pp(o, r))); gone(gh, 150);
+    await Promise.all(ws.map((d, j) => fly(d, pp(o, want[j]), { x: Rp.x + j * 14, y: Rp.y + j * 4 }, { dur: 600, arc: -40, s0: 0.7, s1: 1.4 })));
+    await anim(hs, [{ transform: T(hp) }, { transform: T(hp, 1.6) }, { transform: T(hp) }], 300);
+    burst(hp, '#bff0a0', 12, 50);
+    await Promise.all([...gs.map((d, j) => fly(d, { x: Lp.x + j * 14, y: Lp.y + j * 4 }, pp(o, give[j]), { dur: 750, delay: j * 80, arc: 60, s0: 1.4, s1: 0.7 })), ...ws.map((d, j) => fly(d, { x: Rp.x + j * 14, y: Rp.y + j * 4 }, pp(t, want[j]), { dur: 750, arc: -60, s0: 1.4, s1: 0.7 }))]);
+    [...gs, ...ws].forEach((d) => d.remove());
+    RES.forEach((r) => { chg(t, r, (e.want[r] || 0) - (e.give[r] || 0)); chg(o, r, (e.give[r] || 0) - (e.want[r] || 0)); });
+    bump(pp(t).el); bump(pp(o).el); note(t, `+ ${fmt(e.want)}`); note(o, `+ ${fmt(e.give)}`);
+  } else {
+    const st = mk('<div class="stamp">Nej tak</div>', '', c);
+    await anim(st, [{ transform: T(c, 3, -12), opacity: 0 }, { transform: T(c, 1, -12), opacity: 1 }], 220, { easing: 'ease-in' });
+    shake(qs('.oe-leftcol'), 3); await wait(700);
+    gone(st, 300); gone(hs, 200); gone(gh, 200);
+    await Promise.all(gs.map((d, j) => fly(d, { x: Lp.x + j * 14, y: Lp.y + j * 4 }, pp(t, give[j]), { dur: 600, delay: j * 70, arc: -30, s0: 1.4, s1: 0.7 })));
+    gs.forEach((d) => d.remove());
+  }
+  hs.remove(); await wait(400);
+}
+// ----- longest road / largest army -----
+async function fxBadge(e) {
+  const road = e.kind === 'road', label = road ? '🛣️ Længste vej' : '⚔️ Største hær';
+  const spot = (i) => { const p = pv(i); return p.top ? p : { x: p.x - (PH() ? 70 : 120), y: p.y }; };
+  if (e.to < 0) { if (e.from >= 0) addPoint(e.from, -2); await wait(600); return; }
+  await banner(`<b>${label}</b><small>${nm(e.to)} · ${road ? `${e.len} veje i træk` : `${e.len} riddere`}</small>`, '#ffd98a', 700);
+  const fp = e.from >= 0 ? spot(e.from) : center();
+  if (e.from >= 0) { M.box.querySelectorAll('.oe-players > .oe-p')[e.from]?.querySelectorAll('.oe-badge').forEach((b) => { if (b.textContent.includes(label.slice(3))) b.remove(); }); addPoint(e.from, -2); }
+  const d = mk(`<span class="pill">${label}</span>`, '', fp), tp = spot(e.to);
+  await fly(d, fp, tp, { dur: 800, arc: -60, r: 360 });
+  d.remove(); burst(tp.top ? { x: tp.x, y: 10 } : tp, '#ffd98a', 12, 40); addPoint(e.to, 2);
+  await wait(600);
+}
+// ----- a new turn -----
+async function fxTurn(e) {
+  const c = center(), W = SR().width, mine = PH() && e.p === ME(), q = G.players[e.p]; if (!q) return;
+  const d = mk(`<div class="band" style="--pc:${q.col}"><i>${q.name[0] || '?'}</i><b>${mine ? 'Din tur!' : `${q.name}s tur`}</b></div>`, PH() ? 'sm' : '', { x: -W, y: c.y });
+  await anim(d, [{ transform: T({ x: -W / 2, y: c.y }) }, { transform: T(c) }], 380, { easing: 'cubic-bezier(.2,.8,.3,1)' });
+  M.box.querySelectorAll('.oe-players > .oe-p').forEach((el, i) => el.classList.toggle('cur', i === e.p));
+  if (mine) shake(M.box, 5);
+  await wait(G.phase === 'setup' ? 350 : 650);
+  await anim(d, [{ transform: T(c) }, { transform: T({ x: W * 1.5, y: c.y }) }], 380, { easing: 'cubic-bezier(.7,0,.8,.2)' });
+  d.remove();
+}
+// ----- winning -----
+async function fxWin(e) {
+  const c = center(), r = SR();
+  const dim = document.createElement('div'); dim.className = 'dim'; fxLayer().append(dim); anim(dim, [{ opacity: 0 }, { opacity: 1 }], 400);
+  const cols = [...G.players.map((x) => x.col), '#ffd98a', '#ffd98a'];
+  for (let k = 0; k < (PH() ? 70 : 110); k++) {
+    const x = Math.random() * r.width, d = mk('', 'conf', { x, y: -20 }); d.style.background = pickOne(cols);
+    anim(d, [{ transform: T({ x, y: -20 }, 1, 0) }, { transform: T({ x: x + Math.random() * 160 - 80, y: r.height + 30 }, 1, 360 + Math.random() * 720) }], 1800 + Math.random() * 1800, { delay: Math.random() * 900, easing: 'cubic-bezier(.3,.1,.7,1)' }).then(() => d.remove());
+  }
+  const w = mk(`<div class="win"><span>🏆</span><b>${PH() && e.p === ME() ? 'Du vinder!' : `${nm(e.p)} vinder!`}</b><small>med ${e.pts} point</small></div>`, PH() ? 'sm' : '', c);
+  await anim(w, [{ transform: T({ x: c.x, y: c.y - 200 }, 0.6), opacity: 0 }, { transform: T(c, 1.08), opacity: 1, offset: 0.7 }, { transform: T(c, 1), opacity: 1 }], 600, { easing: 'ease-out' });
+  await wait(3200); gone(w, 400); await anim(dim, [{ opacity: 1 }, { opacity: 0 }], 400); dim.remove();
+}
+const ANIM = { roll: fxRoll, robber: fxRobber, steal: fxSteal, discard: fxDiscard, road: fxRoad, settle: fxSettle, city: fxCity, buy: fxBuy, play: fxPlay, bank: fxBank, trade: (e) => fxTrade(e, true), no: (e) => fxTrade({ ...e, want: {} }, false), badge: fxBadge, turn: fxTurn, win: fxWin };
 
 // ---------- side windows inside the game ----------
 function sub(html) {
