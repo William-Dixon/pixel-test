@@ -155,7 +155,7 @@ function setup(area, scene) {
   }
   if (area === 'hus') zOnly(['gh_timer', 'gh_tv', 'gh_shelfl', 'gh_chair', 'gh_sofa', 'gh_desk', 'gh_books', 'gh_frame', 'gh_keys', 'gh_coats', 'gh_fridge', 'gh_kitchen', 'gh_win']);
   if (area === 'garage') {
-    zOnly(['gg_bench', 'gg_boxes', 'gg_spot', 'gg_port']);
+    zOnly(['gg_bench', 'gg_boxes', 'gg_spot', 'gg_port', 'gg_bin']); // gg_bin: Zille only, or it hides the dog's find on the same tile
     S.bones.push({ x: 10, y: 5, f: 'd21_kvit' });
     obj('d21_bin', 10, 5, 'Noget, der dufter', { who: 'dog', when: () => S.sniff && !sq('kvit') });
   }
