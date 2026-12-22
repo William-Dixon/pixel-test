@@ -24,8 +24,10 @@ export const state = load();
 
 // ✏️ chapters opened with a code (a call to Krogh): flags open_2, open_3, … – day 1 is always open.
 // Never rename these flags: her save depends on them.
-setOpenedDays(() => { let n = 1; while (n < 24 && state.flags[`open_${n + 1}`]) n++; return n; });
-export const openDay = (d) => { state.flags[`open_${d}`] = true; save(); };
+// Day 23's code was changed on 22 Dec after it had been guessed: day 23 uses a new flag (open_23b), so an old open_23 no longer counts.
+const openKey = (d) => (d === 23 ? 'open_23b' : `open_${d}`);
+setOpenedDays(() => { let n = 1; while (n < 24 && state.flags[openKey(n + 1)]) n++; return n; });
+export const openDay = (d) => { state.flags[openKey(d)] = true; save(); };
 
 // write this device's copy only (used after merging the cloud save)
 export function saveLocal() {
