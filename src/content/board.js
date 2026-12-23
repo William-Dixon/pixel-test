@@ -191,7 +191,7 @@ export const BOARD_PEOPLE = [
       { day: 22, when: (s) => f(s, 'd22_dna') || solved(s, 22), text: 'Det grå hår i folden på trusselsbrevet er hans (6 af 6 felter, hårbørsten fra Glostrup). Han siger, han aldrig har været i Majas lejlighed.' },
       { day: 22, when: (s) => solved(s, 22), text: '<b>Sigtet</b> for frihedsberøvelse af Maja Lund. Opholdssted: "ved fjorden".' },
       { day: 23, when: (s) => f(s, 'd23_kilder') || solved(s, 23), text: 'Hassan har aldrig talt med ham. Krogh fortalte ham ting 13.–16/12. Fra 17/12 læste han med i sagssystemet med sit gamle login HBA4471, som aldrig blev lukket. De første gange var han der selv.' },
-      { day: 23, when: (s) => f(s, 'd23_ting') || solved(s, 23), text: 'Birthe Holst ejer stadig matr. 14ø, Lyndby By: et sommerhus ved Roskilde Fjord, nord for Kirke Hyllinge. Rødt træhus, flagstang, bådebro – og et anneks.' },
+      { day: 23, when: (s) => f(s, 'd23_ting') || solved(s, 23), text: 'Birthe Holst ejer stadig matr. 14ø, Lyndby By: et sommerhus ved Isefjorden, for enden af Smedegårdsvej i Lyndby. Rødt træhus, flagstang, bådebro – og et anneks.' },
       { day: 23, when: (s) => f(s, 'd23_varme') || solved(s, 23), text: 'Varmekameraet, 23/12: brændeovnen er tændt, og en mand sidder ved vinduet ud mod isen. Han har "dækket op til to" juleaften.' },
     ],
     items: [FANTOM, SIM, KVIT, SOMMERHUS, POSER, JULEKORT, PCARD, DNAP, LOG, TING, VARME],

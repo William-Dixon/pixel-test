@@ -322,9 +322,9 @@ function loginModal() {
 const BIRTHES = [
   { b: '04.11.1962', p: 'Ejerlejlighed · Frederiks Allé 41, 8000 Aarhus C', y: '2004' },
   { b: '21.03.1951', p: 'Landbrug · Hjerk, 7860 Spøttrup', y: '1979' },
-  { b: '12.03.1951', p: 'Sommerhusgrund · matr. nr. 14ø, Lyndby By, Lyndby · 1.240 m² · ved Roskilde Fjord', y: '1987', note: 'Ejer død 03.04.2020 · dødsboet aldrig skiftet', right: true },
+  { b: '12.03.1951', p: 'Sommerhusgrund · matr. nr. 14ø, Lyndby By, Lyndby · 1.240 m² · ved Isefjorden', y: '1987', note: 'Ejer død 03.04.2020 · dødsboet aldrig skiftet', right: true },
   { b: '30.06.1949', p: 'Parcelhus · Rolighedsvej 12, 4700 Næstved', y: '1981' },
-  { b: '12.03.1971', p: 'Sommerhus · Skansehagevej 3, 4581 Rørvig (Isefjorden)', y: '2012' },
+  { b: '12.03.1971', p: 'Sommerhus · Strandstien 3, 4040 Jyllinge (Roskilde Fjord)', y: '2012' },
 ];
 function tingbog() {
   return new Promise((resolve) => {
@@ -339,12 +339,12 @@ function tingbog() {
       const x = BIRTHES[+b.dataset.i];
       if (!x.right) {
         tries++; sfx('wrong');
-        $('.d23-fb').innerHTML = x.b === '12.03.1971' ? '❌ Samme dag, forkert år. Og Rørvig ligger ved Isefjorden – masten var ved Roskilde Fjord.' : x.b === '21.03.1951' ? '❌ Tæt på – men dag og måned er byttet om.' : `❌ Forkert fødselsdato. ${tries >= 2 ? 'CPR-nummeret fra motorregistret: 120351-xxxx = 12. marts 1951.' : 'Hvad stod der i hendes CPR-nummer?'}`;
+        $('.d23-fb').innerHTML = x.b === '12.03.1971' ? '❌ Samme dag, forkert år. Og Jyllinge ligger ved Roskilde Fjord – masten var ved Isefjorden.' : x.b === '21.03.1951' ? '❌ Tæt på – men dag og måned er byttet om.' : `❌ Forkert fødselsdato. ${tries >= 2 ? 'CPR-nummeret fra motorregistret: 120351-xxxx = 12. marts 1951.' : 'Hvad stod der i hendes CPR-nummer?'}`;
         return;
       }
       sfx('solved');
       $('.d23-ting').outerHTML = `<div class="d22-card ok"><div class="d22-cardh">Tingbogen · matr. nr. 14ø, Lyndby By, Lyndby</div><p><span>Ejer:</span> Birthe Holst, f. 12.03.1951 (CPR 120351-xxxx)</p><p><span>Type:</span> Sommerhusgrund, 1.240 m², bebygget 1962 · anneks 1974</p><p><span>Købt:</span> 1987 · <span>Status:</span> ${x.note}</p><p><span>Ingen adresse i registret</span> – kun et matrikelnummer.</p></div>`;
-      $('.d23-fb').innerHTML = '<b>Fundet.</b> Et sommerhus ved Roskilde Fjord – nord for Kirke Hyllinge. Inden for mastens fire kilometer.';
+      $('.d23-fb').innerHTML = '<b>Fundet.</b> Et sommerhus ved Isefjorden, ved Lyndby. Inden for mastens fire kilometer.';
       const row = $('.row'); row.innerHTML = '<button class="btn">Videre</button>'; row.firstChild.onclick = () => end(true); row.firstChild.focus();
     });
     const key = (e) => { e.stopPropagation(); if (e.key === 'Escape') end(false); };
@@ -390,21 +390,26 @@ async function labPc() {
 }
 
 // ================= PUZZLE 4 · the cadastral map =================
-// plots: [label, x, y, w, h, kind] – 14ø is the one with a jetty, a flagpole and a red roof
+// plots: [label, x, y, w, h, kind] in the map's own units (1656 × 647). The map is traced from the real Smedegårdsvej in Lyndby
+// (roads, built-up area and every building), with Isefjorden to the west. 14ø is the corner plot at the very end of
+// Smedegårdsvej, where the road bends south, nearest the fjord.
 const PLOTS = [
-  ['14a', 40, 40, 70, 60], ['14ab', 115, 38, 72, 62], ['14æ', 192, 42, 66, 58], ['14o', 262, 40, 66, 60],
-  ['41ø', 40, 108, 70, 64], ['14ö', 115, 106, 72, 66], ['14ø', 192, 104, 66, 70, 'right'], ['14oe', 262, 108, 66, 62],
-  ['14øa', 40, 180, 70, 60], ['14b', 115, 178, 72, 62], ['14ae', 192, 182, 66, 58], ['4ø', 262, 178, 66, 64],
+  ['14ø', 236, 204, 60, 60, 'right'], ['14øa', 236, 268, 50, 72], ['41ø', 234, 344, 50, 124],
+  ['14ö', 310, 204, 160, 96], ['14b', 310, 304, 160, 96],
+  ['14æ', 498, 196, 172, 100], ['4ø', 498, 300, 172, 110],
+  ['14o', 704, 178, 176, 100], ['14oe', 704, 282, 176, 118],
+  ['14ab', 914, 162, 192, 100], ['14ae', 914, 266, 192, 104],
+  ['14a', 1140, 144, 188, 116], ['14c', 1398, 96, 174, 120], ['14d', 1412, 352, 130, 84],
 ];
+const MAP_BG = '<rect width="1656" height="647" fill="#e6eed8"/><path d="M79 0L0 0L0 279L12 219L41 145Z" fill="#9ec4dc" stroke="#6a9ab8" stroke-width="3"/><path d="M1655 80L1486 92L1477 117L1468 125L1459 125L1434 107L1402 0L1226 0L1245 70L1245 88L1237 104L1221 110L380 184L286 196L258 208L258 231L236 339L232 413L235 467L242 473L285 474L340 460L423 377L439 380L465 449L497 448L571 423L590 413L593 357L606 340L616 340L625 351L638 405L671 425L798 416L804 408L794 294L798 283L812 273L825 274L834 287L879 404L913 402L1005 375L1010 369L1021 323L1020 274L1025 262L1035 255L1059 256L1066 264L1075 308L1100 374L1133 373L1231 358L1237 351L1237 333L1215 240L1216 224L1223 209L1233 203L1263 201L1275 214L1284 356L1325 514L1325 536L1331 538L1345 594L1349 600L1408 598L1454 583L1472 583L1471 554L1488 448L1497 436L1520 436L1525 431L1525 364L1543 334L1551 333L1551 319L1544 318L1530 297L1530 267L1536 255L1546 248L1602 246L1602 238L1636 211L1655 211Z" fill="#f7f2e4" stroke="#cfc6ae" stroke-width="2"/><path d="M288 405L300 235Q306 200 338 195L1340 108 M478 194L490 378 M680 176L695 350 M890 158L906 325 M1115 139L1130 305 M1320 0L1340 100L1385 320L1420 440L1460 560Q1480 610 1545 647 M1392 340L1656 312 M1585 152L1600 318" stroke="#d6c8a4" stroke-width="13" fill="none" stroke-linejoin="round" stroke-linecap="round"/>';
+const MAP_TOP = '<g pointer-events="none"><path d="M1414 534L1407 535L1398 544L1393 544L1383 536L1379 536L1375 540L1366 537L1368 556L1360 559L1347 559L1350 591L1370 590L1368 559L1389 555L1397 557L1400 577L1399 586L1404 588L1416 587L1417 571L1415 568ZM1403 488L1399 484L1378 488L1373 487L1370 491L1371 502L1375 506L1403 502ZM271 446L268 462L282 464L282 447ZM237 428L238 462L258 462L257 430ZM1514 415L1511 418L1512 426L1520 426L1520 417ZM337 415L317 417L318 423L314 427L314 437L310 439L312 454L335 453L334 425L339 423ZM485 406L463 408L465 414L464 425L466 428L465 439L494 438L494 423L492 417L486 416ZM585 390L569 390L568 397L567 392L564 391L553 393L555 409L564 410L570 408L568 403L572 398L577 408L587 406ZM483 389L476 388L473 390L464 389L463 392L458 391L458 395L455 396L456 404L484 401ZM798 387L767 388L767 406L799 406L800 394ZM709 386L706 395L713 398L713 389ZM640 386L640 395L671 394L672 413L674 416L688 414L685 397L686 390L684 387L685 381ZM255 378L255 401L248 401L248 408L266 407L266 378ZM1485 365L1461 371L1458 370L1459 386L1488 382L1488 373ZM782 367L781 374L794 373L795 366L785 365ZM877 365L876 373L878 376L879 394L889 394L893 390L894 393L910 391L910 382L903 384L893 384L891 382L891 364L882 363ZM376 358L362 359L362 366L355 369L336 369L338 385L343 386L344 389L379 386ZM1449 356L1445 351L1436 352L1435 356L1433 353L1423 355L1422 362L1426 367L1435 366L1437 363L1438 365L1449 364ZM1004 350L982 351L981 363L983 367L1005 365ZM1100 350L1102 365L1135 362L1134 347L1126 347L1124 352L1122 348L1117 347L1101 348ZM305 342L306 357L320 357L320 342ZM886 331L868 332L868 339L874 341L886 340ZM1106 330L1099 331L1099 342L1107 341ZM564 330L564 352L583 352L584 331ZM474 327L464 329L465 336L470 337L470 339L459 339L455 341L456 345L453 352L444 352L446 376L479 373ZM955 326L957 335L962 333L968 334L968 325ZM1204 325L1204 348L1217 349L1223 347L1224 343L1225 347L1234 347L1233 339L1222 336L1223 328L1221 324L1213 326ZM255 321L255 348L273 349L273 321ZM242 322L243 335L251 335L252 322ZM1287 318L1286 328L1288 331L1287 342L1289 347L1307 347L1306 318ZM951 317L938 318L937 328L939 331L953 329ZM674 315L652 317L653 336L659 335L661 338L662 359L676 358L677 355ZM273 311L273 318L280 319L281 312ZM473 311L457 311L457 324L473 324L473 319L475 318ZM785 309L768 311L770 322L762 323L764 332L770 334L773 354L779 352L788 353L789 342ZM271 301L273 308L280 307L279 301ZM321 300L321 315L346 315L349 318L347 326L348 341L368 341L368 300ZM574 299L575 307L584 306L582 298ZM989 299L991 316L1008 314L1008 298L995 297ZM1357 337L1354 296L1328 299L1317 298L1312 300L1302 299L1301 310L1303 315L1316 316L1337 313L1339 317L1339 338ZM1450 294L1441 296L1441 306L1452 305ZM885 291L860 293L862 309L871 309L873 322L888 320ZM1504 286L1483 289L1483 303L1485 305L1494 305L1506 302ZM725 282L711 283L709 291L725 289ZM1449 279L1436 279L1433 287L1438 289L1450 287ZM1079 277L1078 294L1080 301L1095 301L1097 306L1101 306L1101 308L1097 309L1099 326L1106 326L1105 314L1106 308L1109 307L1108 299L1104 299L1104 276ZM441 273L442 292L463 290L462 272ZM1190 273L1192 291L1219 289L1219 275L1217 271ZM564 264L547 266L550 283L549 289L567 287ZM626 265L628 279L625 286L625 294L642 294L640 287L651 285L649 272L642 272L642 264L631 263ZM572 263L571 274L580 274L581 263ZM280 262L274 264L273 271L272 266L256 267L255 276L259 298L276 298L274 277L281 274L282 266ZM870 255L869 273L877 274L878 255ZM865 258L860 255L834 257L834 272L851 278L858 278L864 271ZM1073 258L1096 257L1097 251L1073 252ZM651 251L651 263L659 262L658 252ZM663 247L662 252L669 255L670 247ZM774 243L762 244L760 248L756 249L752 248L752 264L755 265L757 263L760 266L759 272L762 275L774 274L778 271ZM1467 238L1469 248L1481 245L1479 237ZM864 227L865 242L883 239L880 226ZM969 226L962 225L943 228L944 248L957 247L959 239L969 238ZM1243 224L1242 234L1251 233L1250 224ZM661 225L662 238L679 238L678 225ZM371 224L354 227L359 256L374 253L375 246ZM776 222L776 230L783 228L781 222ZM1392 218L1385 217L1381 219L1382 232L1392 229ZM1085 219L1086 241L1105 240L1102 217L1089 217ZM419 219L421 235L433 233L436 235L436 251L451 250L449 218ZM267 217L264 222L263 234L276 235L275 244L277 245L285 244L292 246L295 219L284 229L279 229ZM853 217L854 223L873 222L872 216L869 215ZM1461 215L1453 214L1450 216L1437 216L1435 218L1430 217L1431 238L1462 235ZM1297 212L1283 214L1285 240L1298 238L1299 223ZM1345 209L1343 212L1345 229L1348 233L1352 233L1354 229L1351 216L1352 211ZM1506 200L1490 203L1494 232L1510 230ZM580 201L566 202L568 220L582 217ZM459 200L440 202L440 214L456 215L461 213ZM561 199L533 201L533 219L539 219L541 225L558 224L557 215L562 215ZM1019 196L1013 198L1013 205L1019 204ZM644 197L609 198L610 217L643 216L645 213ZM1456 189L1451 189L1449 191L1443 190L1433 195L1427 194L1427 199L1431 202L1442 201L1443 199L1457 199ZM749 189L750 210L768 210L767 189ZM871 184L858 187L859 208L873 208ZM1248 182L1233 183L1233 193L1247 192ZM1422 173L1408 173L1407 184L1401 186L1392 185L1392 198L1398 199L1401 197L1408 198L1424 195ZM993 168L968 170L969 183L994 182L995 174ZM1105 167L1082 168L1085 192L1107 189ZM1619 162L1617 170L1612 171L1612 181L1620 183L1623 186L1622 189L1634 188L1633 163L1629 161ZM1506 160L1504 158L1496 158L1484 161L1487 173L1486 178L1507 174ZM1283 145L1287 172L1296 173L1302 171L1299 153L1300 144L1289 143ZM1631 140L1631 156L1640 156L1640 140ZM1440 125L1440 136L1448 136L1448 126ZM1410 117L1405 132L1425 137L1430 122ZM1654 101L1647 102L1647 114L1655 112ZM1503 98L1493 99L1488 103L1490 119L1492 121L1491 125L1495 130L1511 128L1508 101Z" fill="#d9cfb6" stroke="#8a7a5a" stroke-width="2"/><text x="1160" y="112" font-size="24" fill="#5a4a2a" text-anchor="middle" transform="rotate(-4.9 1160 112)" paint-order="stroke" stroke="#f7f2e4" stroke-width="5">Smedegårdsvej</text><text x="420" y="170" font-size="24" fill="#5a4a2a" text-anchor="middle" transform="rotate(-4.9 420 170)" paint-order="stroke" stroke="#f7f2e4" stroke-width="5">Smedegårdsvej</text><text x="698" y="262" font-size="20" fill="#5a4a2a" text-anchor="middle" transform="rotate(86 698 262)" paint-order="stroke" stroke="#f7f2e4" stroke-width="5">Smedegårdsvej</text><text x="1140" y="222" font-size="20" fill="#5a4a2a" text-anchor="middle" transform="rotate(86 1140 222)" paint-order="stroke" stroke="#f7f2e4" stroke-width="5">Smedegårdsvej</text><text x="1395" y="232" font-size="24" fill="#5a4a2a" text-anchor="middle" transform="rotate(78 1395 232)" paint-order="stroke" stroke="#f7f2e4" stroke-width="5">Nordmarksvej</text><text x="1470" y="500" font-size="24" fill="#5a4a2a" text-anchor="middle" transform="rotate(70 1470 500)" paint-order="stroke" stroke="#f7f2e4" stroke-width="5">Nordmarksvej</text><text x="1500" y="322" font-size="24" fill="#5a4a2a" text-anchor="middle" transform="rotate(-6 1500 322)" paint-order="stroke" stroke="#f7f2e4" stroke-width="5">Odinsvej</text><text x="1622" y="236" font-size="24" fill="#5a4a2a" text-anchor="middle" transform="rotate(86 1622 236)" paint-order="stroke" stroke="#f7f2e4" stroke-width="5">Thorsvej</text><text x="34" y="95" font-size="22" fill="#2f5f7d" text-anchor="middle" letter-spacing="2" transform="rotate(-74 34 95)">ISEFJORD</text></g>';
 function matrMap() {
   return new Promise((resolve) => {
     const m = ui.modal(`<h2>Matrikelkortet · Lyndby By</h2>
-      <div class="sub">Grusveje uden navne, huse uden numre. Find matrikel <b>14ø</b> – og pas på bogstaverne.</div>
-      <div class="d23-matr"><svg viewBox="0 0 400 260" class="d23-map"><rect width="400" height="260" fill="#efe9d8"/>
-        <path d="M340 0C360 60 330 120 352 170S338 240 360 260H400V0Z" fill="#9ec4dc"/><path d="M340 0C360 60 330 120 352 170S338 240 360 260" stroke="#6a9ab8" stroke-width="2" fill="none"/>
-        <text x="372" y="130" font-size="11" fill="#3a6a88" transform="rotate(90 372 130)">ROSKILDE FJORD</text>
-        <path d="M30 103H336M30 175H336M188 30V250" stroke="#d6c8a4" stroke-width="5"/>
-        ${PLOTS.map(([l, x, y, w, h], i) => `<g class="d23-plot" data-p="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f7f2e4" stroke="#8a7a5a" stroke-width="1.2"/><rect x="${x + w / 2 - 9}" y="${y + h / 2 - 8}" width="18" height="12" fill="#d9cfb6"/><text x="${x + w / 2}" y="${y + 14}" font-size="12" text-anchor="middle" fill="#3a3020">${l}</text></g>`).join('')}
+      <div class="sub">Smedegårdsvej og sidevejene hedder alle det samme, og husene har ingen numre. Find matrikel <b>14ø</b> – og pas på bogstaverne.</div>
+      <div class="d23-matr" style="grid-template-columns:1fr"><svg viewBox="0 40 1656 580" class="d23-map">${MAP_BG}
+        ${PLOTS.map(([l, x, y, w, h], i) => `<g class="d23-plot" data-p="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" stroke="#8a7a5a" stroke-width="2.5" stroke-dasharray="9 6"/></g>`).join('')}
+        ${MAP_TOP}<g pointer-events="none">${PLOTS.map(([l, x, y, w]) => `<text x="${x + w / 2}" y="${y + 30}" font-size="26" font-weight="bold" text-anchor="middle" fill="#3a3020" paint-order="stroke" stroke="#f7f2e4" stroke-width="6">${l}</text>`).join('')}</g>
       </svg><div class="d23-side"><p class="d22-hint">Klik på grunden.</p></div></div>
       <div class="cf-feedback d23-fb"></div>
       <div class="row"><button class="btn ghost close">Luk</button></div>`, 'd22-modal d22-wide');
@@ -419,7 +424,7 @@ function matrMap() {
         return;
       }
       found = true; sfx('tick'); g.classList.add('ok');
-      $('.d23-side').innerHTML = `<div class="d23-pics"><div class="d23-aerial"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#e9eef0"/><path d="M118 0C130 40 112 80 126 120H160V0Z" fill="#9ec4dc"/><rect x="40" y="44" width="34" height="22" fill="#a8382c"/><rect x="40" y="44" width="34" height="4" fill="#7a261e"/><rect x="20" y="78" width="16" height="12" fill="#8a8f99"/><path d="M84 40V24" stroke="#5a5a5a" stroke-width="1.5"/><path d="M74 58H124" stroke="#7a5a3a" stroke-width="4"/><rect x="40" y="90" width="22" height="12" fill="#cfd8e0"/><text x="51" y="99" font-size="7" text-anchor="middle" fill="#5a6a7a">bil?</text></svg><div class="d22-small">Luftfoto · vinter 2025</div></div>
+      $('.d23-side').innerHTML = `<div class="d23-pics" style="max-width:560px"><div class="d23-aerial"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#e9eef0"/><path d="M42 0C30 40 48 80 34 120H0V0Z" fill="#9ec4dc"/><path d="M60 14H160M60 14V120" stroke="#d6c8a4" stroke-width="5" fill="none"/><rect x="76" y="44" width="34" height="22" fill="#a8382c"/><rect x="76" y="44" width="34" height="4" fill="#7a261e"/><rect x="124" y="78" width="16" height="12" fill="#8a8f99"/><path d="M118 40V24" stroke="#5a5a5a" stroke-width="1.5"/><path d="M76 58H20" stroke="#7a5a3a" stroke-width="4"/><rect x="78" y="90" width="22" height="12" fill="#cfd8e0"/><text x="89" y="99" font-size="7" text-anchor="middle" fill="#5a6a7a">bil?</text></svg><div class="d22-small">Luftfoto · vinter 2025</div></div>
         ${SUMMERHOUSE}</div>
         <p>Hvad har luftfotoet og fotoet fra 1989 tilfælles? Vælg <b>tre</b>.</p>
         <div class="d23-feat">${[['roof', 'Rødt hus'], ['pool', 'Swimmingpool'], ['flag', 'Flagstang'], ['mill', 'Vindmølle'], ['jetty', 'Bådebro ud i fjorden'], ['garage', 'Dobbeltgarage']].map(([k, t]) => `<button class="btn small ghost ft" data-k="${k}">${t}</button>`).join('')}</div>`;
@@ -430,7 +435,7 @@ function matrMap() {
         if (sel.size === 3) {
           if (right.every((r) => sel.has(r))) {
             sfx('solved');
-            $('.d23-fb').innerHTML = '<b>Det er huset.</b> Et rødt træhus med flagstang og bådebro – det samme som i 1989. Annekset bagved er nyt siden fotoet.';
+            $('.d23-fb').innerHTML = '<b>Det er huset.</b> Helt for enden af Smedegårdsvej, der hvor grusvejen drejer ned mod fjorden. Et rødt træhus med flagstang og bådebro – det samme som i 1989. Annekset bagved er nyt siden fotoet.';
             const row = $('.row'); row.innerHTML = '<button class="btn">Videre</button>'; row.firstChild.onclick = () => end(true); row.firstChild.focus();
           } else { sfx('wrong'); $('.d23-fb').innerHTML = '❌ Ikke helt. Kig på begge billeder igen: hvad står der i både 1989 og 2025?'; }
         }
@@ -472,7 +477,7 @@ function thermal() {
     const m = ui.modal(`<h2>Drone · varmekamera · 120 m</h2>
       <div class="sub">Direkte fra Lyndby. Hvidt og gult er varmt, blåt er koldt. Klik på hver plet, og sig, hvad det er.</div>
       <div class="d23-therm"><svg viewBox="0 0 400 240" class="d23-thsvg"><defs><radialGradient id="hg"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd23a"/><stop offset=".7" stop-color="#e8402a"/><stop offset="1" stop-color="#6a1a6a" stop-opacity="0"/></radialGradient><radialGradient id="wg"><stop offset="0" stop-color="#ff9a3a"/><stop offset=".6" stop-color="#9a2a6a"/><stop offset="1" stop-color="#2a1a5a" stop-opacity="0"/></radialGradient></defs>
-        <rect width="400" height="240" fill="#0a0f3a"/><path d="M300 0C320 70 290 150 312 240H400V0Z" fill="#06092a"/>
+        <rect width="400" height="240" fill="#0a0f3a"/><path d="M0 0H52C40 70 64 150 46 240H0Z" fill="#06092a"/>
         <rect x="90" y="80" width="90" height="60" fill="#2a1f6a" stroke="#4a3a9a"/><rect x="230" y="135" width="44" height="32" fill="#1f1a5a" stroke="#3a3a8a"/><rect x="66" y="176" width="54" height="30" fill="#12164a" stroke="#2a2a6a"/>
         <rect x="310" y="40" width="50" height="40" fill="#10154a" stroke="#22286a"/><path d="M180 112H300" stroke="#141a4a" stroke-width="5"/>
         <circle cx="150" cy="70" r="20" fill="url(#hg)"/><circle cx="120" cy="112" r="14" fill="url(#hg)" opacity=".9"/><ellipse cx="252" cy="151" rx="14" ry="7" fill="url(#wg)"/><rect x="236" y="150" width="4" height="5" fill="#3a5aff"/>
@@ -711,7 +716,7 @@ export async function level() { return true; }
 export const CLUE = {
   day: 23,
   title: 'Sommerhuset',
-  text: 'Hassan har aldrig talt med Henrik. Krogh fortalte ham ting 13.–16/12; da hun stoppede, loggede han ind i sagssystemet med sit gamle login HBA4471, som aldrig blev lukket. Og de første gange var han der selv: i Majas lejlighed (kattekalenderen – "hjemme hos hende? Aldrig"), i den grå bil på gaden, ved kælderen og ved stranden. Tingbogen: Birthe Holst (f. 12/3-1951) ejer matr. 14ø, Lyndby By – et rødt sommerhus med flagstang og bådebro ved Roskilde Fjord, nord for Kirke Hyllinge. Dronens varmekamera: brændeovnen er tændt, en mand sidder ved vinduet – og et menneske ligger stille i annekset bag en hængelås. Maja lever. I morgen kl. 06:45.',
+  text: 'Hassan har aldrig talt med Henrik. Krogh fortalte ham ting 13.–16/12; da hun stoppede, loggede han ind i sagssystemet med sit gamle login HBA4471, som aldrig blev lukket. Og de første gange var han der selv: i Majas lejlighed (kattekalenderen – "hjemme hos hende? Aldrig"), i den grå bil på gaden, ved kælderen og ved stranden. Tingbogen: Birthe Holst (f. 12/3-1951) ejer matr. 14ø, Lyndby By – et rødt sommerhus med flagstang og bådebro ved Isefjorden, for enden af Smedegårdsvej i Lyndby. Dronens varmekamera: brændeovnen er tændt, en mand sidder ved vinduet – og et menneske ligger stille i annekset bag en hængelås. Maja lever. I morgen kl. 06:45.',
 };
 
 export async function afterSolve() {
@@ -728,7 +733,7 @@ export async function afterBag() {
   ]);
 }
 export function recapHtml() {
-  return '<p>🔑 Hassan talte aldrig med ham · Krogh fortalte ham ting 13.–16/12 · derefter læste han med i sagssystemet (login HBA4471) · de første gange var han der selv · 🏠 matr. 14ø, Lyndby By – Birthe Holsts sommerhus ved Roskilde Fjord · varmekameraet: hun lever.</p>';
+  return '<p>🔑 Hassan talte aldrig med ham · Krogh fortalte ham ting 13.–16/12 · derefter læste han med i sagssystemet (login HBA4471) · de første gange var han der selv · 🏠 matr. 14ø, Lyndby By – Birthe Holsts sommerhus ved Isefjorden, for enden af Smedegårdsvej · varmekameraet: hun lever.</p>';
 }
 
 // ================= side missions =================
