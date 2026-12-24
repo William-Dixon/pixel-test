@@ -25,7 +25,7 @@ export const DAYS = {
   21: { loc: 'glostrup', act: 4, title: 'Alibiet brister', sub: 'Glostrup' },
   22: { loc: 'rigspolitiet', act: 4, title: 'Beviserne', sub: 'Rigspolitiet' },
   23: { loc: 'rigspolitiet', act: 4, title: 'Sommerhuset', sub: 'Rigspolitiet' },
-  24: { loc: 'kirkehyllinge', act: 4, title: 'Juleaften', sub: 'Kirkehyllinge' },
+  24: { loc: 'kirkehyllinge', act: 4, title: 'Juleaften', sub: 'Lyndby ved Isefjorden' },
 };
 
 // Places outside the city are reached by train from København H (see content/transit.js).
@@ -35,8 +35,8 @@ export const LOC_NAMES = {
   rigspolitiet: 'Rigspolitiet', maagevej: 'Mågevej', laerkevej: 'Lærkevej', taget: 'H.C. Andersens Boulevard',
   norrebro: 'Nørrebro St.', riget: 'Rigshospitalet', arena: 'Royal Arena', frb: 'Frederiksberg Centret',
   campus: 'Søndre Campus', station: 'Hovedbanegården',
-  naestved: 'Næstved', sandby: 'Sandby', snejbjerg: 'Snejbjerg', glostrup: 'Glostrup', kirkehyllinge: 'Kirkehyllinge',
+  naestved: 'Næstved', sandby: 'Sandby', snejbjerg: 'Snejbjerg', glostrup: 'Glostrup', kirkehyllinge: 'Lyndby',
 };
 
 // Days that have content built so far.
-export const BUILT = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);
+export const BUILT = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]);

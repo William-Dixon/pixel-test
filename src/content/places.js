@@ -13,6 +13,7 @@ import { flag } from '../state.js';
 import { SANDBY } from './sandby.js';
 import { SNEJBJERG } from './snejbjerg.js';
 import { GLOSTRUP } from './glostrup.js';
+import { KIRKEHYLLINGE } from './lyndby.js';
 import { STATION_PLACES } from './stations.js';
 import { campusDecor } from './campusart.js';
 import { pgDecor } from './pgart.js';
@@ -1579,7 +1580,7 @@ export const PLACES = {
   },
 };
 
-Object.assign(PLACES, STATION_PLACES, { sandby: SANDBY, snejbjerg: SNEJBJERG, glostrup: GLOSTRUP });
+Object.assign(PLACES, STATION_PLACES, { sandby: SANDBY, snejbjerg: SNEJBJERG, glostrup: GLOSTRUP, kirkehyllinge: KIRKEHYLLINGE });
 
 export function tileFor(legend, ch, x, y) {
   const t = legend[ch];

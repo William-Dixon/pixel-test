@@ -25,5 +25,5 @@ export const PRESENTS = {
   21: { title: 'Gave #21 · Alibiet brister', text: 'Henriks alibi var et tænd/sluk-ur. Din gave behøver intet alibi: Den har ventet tålmodigt på dig derhjemme hele dagen. Spørg din partner. 💝' }, // ✏️ William: neutral for now
   22: { title: 'Gave #22 · Beviserne', text: 'I aften skulle alt kunne bevises. Din gave behøver ingen beviser – den venter bare på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
   23: { title: 'Gave #23 · Sommerhuset', text: 'I aften fandt du et lille rødt hus ved en fjord. Din gave ligger tættere på end Lyndby – den venter på dig derhjemme. Spørg din partner. 💝' }, // ✏️ William: neutral for now
-  24: { title: 'Den sidste gave', text: 'Skriv hint til den sidste gave her.' },
+  24: { title: 'Den sidste gave', text: 'Tyve år. Fireogtyve dage. Én hund. Sagen er lukket, kriminalassistent. Den sidste gave ligger ikke i en bevispose: Den ligger under juletræet. 🎄💝' },
 };

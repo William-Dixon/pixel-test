@@ -140,8 +140,15 @@ async function eveScene(scene) {
   sfx('heart');
   await new Promise((r) => scene.time.delayedCall(1400, r));
   await ui.talk([
+    [null, 'William rækker over og skruer op for radioen. En kort stilhed. Så en stemme, du ville kende hvor som helst.'],
+    ['📻 Radioen', '"Hej. Det er Maja. Det her er Kolde Spor, afsnit 48. Undskyld ventetiden."'],
+    ['📻 Radioen', `"Det er til Lotte. Og det er til en kriminalassistent og en hund, der hedder ${D()}, som blev ved med at stille ét spørgsmål mere."`],
+    [ME, 'Det er jer, hun taler om. … Hele landet sidder og hører om jer lige nu.', 'william_home'],
+    [null, `${D()} hører sit navn og løfter ét øre.`],
+    ['📻 Radioen', '"Jeg hedder Lotte. Jeg lever. Og jeg skal holde jul med min mor."'],
     [ME, 'Tak, fordi du spillede med. Hver aften. Også de aftener, hvor du var træt.', 'william_home'],
     [ME, 'Glædelig jul, skat. Jeg elsker dig.', 'william_home'],
+    [ME, 'Og så er der én gave tilbage. Den under træet.', 'william_home'],
     [null, `${D()} hopper op i sofaen og lægger sig hen over jer begge to. Ingen af jer flytter jer resten af aftenen.`],
   ]);
   await credits();

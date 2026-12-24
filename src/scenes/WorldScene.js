@@ -48,7 +48,7 @@ export class WorldScene extends Phaser.Scene {
   addDog() {
     this.dog = null; this.dogActive = false; this.hat = null; this.scarf = null;
     // the scene object is reused for every place: forget any basket/route/trick from the last place
-    this.dogRoute = null; this.dogParked = false; this.dogArrive = null; this.dogBusy = false;
+    this.dogRoute = null; this.dogParked = false; this.dogArrive = null; this.dogBusy = false; this.dogShy = false;
     if (!state.dog || !this.textures.exists('dog')) return;
     const p = this.player;
     // start just behind the player (or beside her, if there's a wall behind)
@@ -124,7 +124,7 @@ export class WorldScene extends Phaser.Scene {
   updateHat(d) {
     const w = dogWear(state.flags, state.dog);
     const texOf = (k) => {
-      const key = k === 'straw' ? 'strawhat' : k === 'stud' ? 'studhue' : k === 'roset' ? 'rosethat' : k === 'k9' ? 'k9hat' : 'scarf';
+      const key = k === 'medal' ? 'dogmedal' : k === 'straw' ? 'strawhat' : k === 'stud' ? 'studhue' : k === 'roset' ? 'rosethat' : k === 'k9' ? 'k9hat' : 'scarf';
       if (!this.textures.exists(key)) {
         const it = WEAR[k], t = this.textures.createCanvas(key, it.w, it.h), g = t.getContext();
         for (const [x, y, ww, h, c] of it.px) { g.fillStyle = c; g.fillRect(x, y, ww, h); }
@@ -133,8 +133,9 @@ export class WorldScene extends Phaser.Scene {
       return key;
     };
     if (w.scarf) {
-      const key = texOf('scarf');
+      const key = texOf(w.medal ? 'medal' : 'scarf');
       if (!this.scarf?.scene) this.scarf = this.add.image(0, 0, key);
+      if (this.scarf.texture.key !== key) this.scarf.setTexture(key);
       const [sx, sy] = SCARF_OFF[d.dir] || SCARF_OFF.down;
       this.scarf.setPosition(Math.round(d.x + sx), Math.round(d.y + sy)).setDepth(d.depth + 0.00004).setVisible(d.visible).setFlipX(d.dir === 'left');
     } else if (this.scarf?.scene) this.scarf.setVisible(false);
@@ -343,6 +344,7 @@ export class WorldScene extends Phaser.Scene {
       if (it.off) continue;
       let dd = Math.hypot(it.x - fx, it.y - fy);
       if (it.dog && ui.held) { if (dd >= 13) continue; dd = 12.9; } // holding a find: the dog mustn't get in the way
+      if (it.dog && this.dogShy) { if (dd >= 13) continue; dd = 12.95; } // day 24: anything else she faces comes first
       if (dd < bd) { bd = dd; best = it; }
     }
     this.focus = best;

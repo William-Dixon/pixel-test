@@ -36,6 +36,7 @@ import * as day20 from '../content/day20.js';
 import * as day21 from '../content/day21.js';
 import * as day22 from '../content/day22.js';
 import * as day23 from '../content/day23.js';
+import * as day24 from '../content/day24.js';
 import * as intro from '../content/intro.js';
 import { addWeather, addLights, snowing, addSnowCover } from '../weather.js';
 import * as extras from '../content/homeextras.js';
@@ -46,7 +47,7 @@ import * as concert from '../concert.js';
 const SCRIPTS = { hjem: intro };
 
 // Script per day: { NPCS: { outside: [], inside: [] }, interact, level, CLUE, afterSolve, afterBag }
-export const CONTENT = { 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10, 11: day11, 12: day12, 13: day13, 14: day14, 15: day15, 16: day16, 17: day17, 18: day18, 19: day19, 20: day20, 21: day21, 22: day22, 23: day23 };
+export const CONTENT = { 1: day1, 2: day2, 3: day3, 4: day4, 5: day5, 6: day6, 7: day7, 8: day8, 9: day9, 10: day10, 11: day11, 12: day12, 13: day13, 14: day14, 15: day15, 16: day16, 17: day17, 18: day18, 19: day19, 20: day20, 21: day21, 22: day22, 23: day23, 24: day24 };
 
 // Today's chapter if it happens here, otherwise the latest solved chapter here (for revisits)
 export function dayAt(place) {
@@ -93,10 +94,10 @@ export class Place extends WorldScene {
     for (const s of area.signs || []) this.add.image(s.x * TS, s.y * TS, signTexture(this, s.text, s.kind)).setDepth(2);
 
     if (area.outdoor) {
-      this.addNightOverlay(0.42);
+      this.addNightOverlay(area.night ?? 0.42, area.nightColor); // (day 24: darker before dawn, lighter after)
       for (const ch of area.glows || []) for (const [x, y] of tilesOf(area, { char: ch })) this.addGlow(x * TS + 8, y * TS + 2, 1.1, 0.55);
       for (const d of area.doors) if (d.to) this.addGlow((d.x + d.w / 2) * TS, d.y * TS + 10, 0.6, 0.4);
-      addWeather(this, area.weather); // rain → sleet → snow as December goes on (weather.js)
+      if (area.weather !== 'none') addWeather(this, area.weather); // rain → sleet → snow as December goes on (weather.js)
       if (!area.noSnowCover) addSnowCover(this); // snow lying on the ground
       if (this.placeId === 'laerkevej') addLights(this, 1); // Christmas lights on her street, more every evening
     } else if (area.underground) {
@@ -341,7 +342,7 @@ export class Place extends WorldScene {
     sfx('clue');
     await ui.message('Nyt spor', `Et nyt spor er hængt op på efterforskningstavlen:<br><br><b>${c.CLUE.title}</b><br>${c.CLUE.text}<br><br><span style="color:var(--muted)">Tryk T for at se tavlen.</span>`);
     await ui.evidenceBag(this.day, PRESENTS[this.day]);
-    await c.afterBag?.();
+    if (await c.afterBag?.(this) === 'home') return; // day 24: straight home to the Christmas tree
     const nx = nextUnlock();
     await ui.message(`Dag ${this.day} er løst`, nx
       ? `Næste kapitel åbner <b>${new Date(nx.at).toLocaleString('da-DK', { timeZone: 'Europe/Copenhagen', weekday: 'long', day: 'numeric', month: 'long' })} kl. 19:00</b>.<br><br>Om ${formatCountdown(nx.at - Date.now())}.`

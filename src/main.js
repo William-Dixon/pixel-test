@@ -201,6 +201,8 @@ async function enterEvening(testDay, dest = null) {
   else if (!testDay && d === 14 && !state.solved[14] && state.flags.d14_oven) startAt({ place: 'taget', area: 'sofie', at: 'kitchen' });
   // day 21: inside Henrik's house but the receipt not found yet → a reload puts her straight in the garage
   else if (!testDay && d === 21 && !state.solved[21] && state.flags.d21_inde && !state.flags.d21_kvit) startAt({ place: 'glostrup', area: 'garage', at: 'hus' });
+  // day 24: carry on where she left off (chapters 1–7)
+  else if (!testDay && d === 24 && !state.solved[24] && CONTENT[24].resume()) startAt(CONTENT[24].resume());
   else if (testDay && PLACES[DAYS[testDay].loc]) startAt({ place: DAYS[testDay].loc, area: 'outside', at: 'start' });
   else if (!state.solved[1]) startAt({ place: 'rigspolitiet', area: 'outside', at: 'start' });
   else startAt({ place: 'rigspolitiet', area: 'inside', at: 'hq' });

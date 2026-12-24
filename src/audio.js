@@ -239,6 +239,39 @@ const TRACKS = {
     pad: 0.8, bass: 'r...r...', arp: '0.0.1.0.', arpInst: 'pluck', arpVel: 0.3, rim: '....x...', sparkle: 0.06,
     melInst: 'bell', melVel: 0.3, melody: [[[0, 76, 6]], [[0, 77, 4], [4, 76, 4]], [[0, 74, 6]], [[0, 71, 3], [4, 68, 4]]],
   },
+  // ✏️ day 24: Lyndby before dawn · creeping past his torch · Henrik on the stairs · "Glade jul" (public domain, 1818) on the cassette
+  // · the sunrise · the wedding in June
+  lyndby: {
+    bpm: 58, chords: [C(38, [57, 62, 65, 69]), C(34, [58, 62, 65, 70]), C(36, [55, 60, 64, 67]), C(33, [57, 61, 64, 69])],
+    pad: 1, bass: 'r.......', arp: '0...2...', arpInst: 'keys', arpVel: 0.3, sparkle: 0.2,
+    melInst: 'bell', melVel: 0.3, melody: [[[0, 81, 6]], [[2, 77, 5]], [[0, 79, 3], [4, 76, 4]], [[0, 73, 7]]],
+  },
+  snigen: {
+    bpm: 54, chords: [C(38, [50, 53, 57]), C(38, [50, 53, 56]), C(37, [49, 53, 56]), C(36, [48, 51, 54])],
+    pad: 0.7, bass: 'r.......', kick: 'x.x.....', arp: '....1...', arpInst: 'pluck', arpVel: 0.22,
+  },
+  anklage: {
+    bpm: 84, chords: [C(38, [57, 62, 65, 69]), C(38, [56, 62, 65, 68]), C(34, [58, 62, 65, 70]), C(33, [57, 61, 64, 67])],
+    pad: 0.8, bass: 'r.r.r.f.', arp: '0.1.2.1.', arpInst: 'pluck', arpVel: 0.4, kick: 'x...x...', rim: '......x.',
+  },
+  gladejul: {
+    bpm: 92, chords: [C(48, [60, 64, 67]), C(48, [60, 64, 67]), C(43, [59, 62, 67]), C(48, [60, 64, 67]), C(41, [60, 65, 69]), C(48, [60, 64, 67]), C(41, [60, 65, 69]), C(48, [60, 64, 67]), C(43, [59, 62, 65]), C(45, [60, 64, 69]), C(43, [59, 62, 67]), C(48, [60, 64, 67])],
+    pad: 0.15, bass: 'r.......', melInst: 'bell', melVel: 0.75, melody: [
+      [[0, 79, 3], [3, 81, 1], [4, 79, 2], [6, 76, 2]], [[0, 79, 3], [3, 81, 1], [4, 79, 2], [6, 76, 2]], [[0, 86, 4], [4, 86, 2], [6, 83, 2]], [[0, 84, 4], [4, 84, 2], [6, 79, 2]],
+      [[0, 81, 4], [4, 81, 1], [5, 84, 1], [6, 83, 1], [7, 81, 1]], [[0, 79, 3], [3, 81, 1], [4, 79, 2], [6, 76, 2]], [[0, 81, 4], [4, 81, 1], [5, 84, 1], [6, 83, 1], [7, 81, 1]], [[0, 79, 3], [3, 81, 1], [4, 79, 2], [6, 76, 2]],
+      [[0, 86, 4], [4, 86, 1], [5, 89, 1], [6, 86, 1], [7, 83, 1]], [[0, 84, 4], [4, 88, 4]], [[0, 84, 2], [2, 79, 1], [3, 76, 1], [4, 79, 2], [6, 77, 1], [7, 74, 1]], [[0, 72, 8]],
+    ],
+  },
+  solopgang: {
+    bpm: 66, chords: [C(41, [57, 60, 65, 69]), C(43, [59, 62, 67, 71]), C(40, [59, 64, 67, 71]), C(45, [57, 60, 64, 69]), C(38, [57, 62, 65, 69]), C(43, [59, 62, 65, 71]), C(48, [60, 64, 67, 72]), C(48, [60, 64, 67, 71])],
+    pad: 1, bass: 'r...f...', arp: '0.1.2.3.', arpInst: 'keys', arpVel: 0.5, sparkle: 0.35,
+    melInst: 'lead', melVel: 0.55, melody: [[[0, 84, 4], [4, 81, 4]], [[0, 83, 6]], [[0, 79, 4], [4, 83, 4]], [[0, 84, 8]], [[0, 86, 4], [4, 84, 4]], [[0, 83, 4], [4, 86, 4]], [[0, 88, 8]], []],
+  },
+  bryllup: {
+    bpm: 104, chords: [C(48, [60, 64, 67, 72]), C(45, [60, 64, 69, 72]), C(41, [60, 65, 69, 72]), C(43, [59, 62, 67, 71])],
+    pad: 0.5, bass: 'r.f.r.f.', arp: '0121.121', arpInst: 'pluck', arpVel: 0.45, hat: '..x...x.', rim: '....x...', sparkle: 0.4,
+    melInst: 'keys', melVel: 0.8, melody: [[[0, 79, 2], [2, 84, 2], [4, 83, 1], [5, 84, 3]], [[0, 88, 3], [3, 86, 1], [4, 84, 4]], [[0, 81, 2], [2, 84, 2], [4, 86, 2], [6, 84, 2]], [[0, 83, 6]]],
+  },
   metro: {
     bpm: 66, chords: [C(45, [57, 64, 69]), C(45, [57, 64, 72]), C(43, [55, 62, 67]), C(41, [57, 60, 65])],
     pad: 1.2, bass: 'r...r...', arp: '0.1.2.1.', arpInst: 'pluck', arpVel: 0.4, kick: 'x.......',
@@ -323,6 +356,14 @@ export function ambience(name, fade = 1.2) {
 
 // ================= effects =================
 const SFX = {
+  breath(t) { [[0, 0.7, 900], [1.1, 0.9, 600]].forEach(([d, l, f]) => { const g = gainTo(sfxBus); g.gain.setValueAtTime(0.0001, t + d); g.gain.linearRampToValueAtTime(0.16, t + d + l * 0.45); g.gain.linearRampToValueAtTime(0.0001, t + d + l); noise(t + d, l, lp(f, g)); }); },
+  // day 24: little bells on a wire · ice cracking · ice creaking · a knock on an iron door · a radio opens · church bells
+  bells(t) { [0, 0.07, 0.13, 0.22, 0.3, 0.41].forEach((d, i) => INST.bell(96 + (i * 5) % 9, t + d, 0.2, sfxBus, 1.3)); },
+  crack(t) { const g = gainTo(sfxBus); env(g, t, 0.5, 0.002, 0.16); noise(t, 0.2, lp(3800, g)); const g2 = gainTo(sfxBus); env(g2, t, 0.35, 0.003, 0.9); const o = osc('sawtooth', 900, t, t + 1, lp(1600, g2, 6)); o.frequency.exponentialRampToValueAtTime(90, t + 0.7); },
+  creak(t) { const g = gainTo(lp(900, sfxBus, 8)); env(g, t, 0.12, 0.05, 0.6); const o = osc('sawtooth', 210, t, t + 0.75, g); o.frequency.linearRampToValueAtTime(120, t + 0.3); o.frequency.linearRampToValueAtTime(170, t + 0.65); },
+  knock(t) { const g = gainTo(lp(620, sfxBus, 3)); env(g, t, 0.6, 0.002, 0.14); noise(t, 0.16, g); const g2 = gainTo(sfxBus); env(g2, t, 0.3, 0.002, 0.35); osc('triangle', 98, t, t + 0.4, g2); },
+  static(t) { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2100; f.Q.value = 0.8; f.connect(sfxBus); const g = gainTo(f); env(g, t, 0.16, 0.01, 0.45); noise(t, 0.5, g); },
+  church(t) { [0, 1.1, 2.2].forEach((d, i) => { INST.bell(60, t + d, 1, sfxBus, 2.4); INST.bell(67, t + d + 0.55, 1, sfxBus, 1.8); }); },
   // day 7: a heavy lock springs open · the power comes on · a red string is pulled tight
   unlock(t) { const g = gainTo(sfxBus); env(g, t, 0.2, 0.002, 0.12); noise(t, 0.14, lp(900, g)); const g2 = gainTo(sfxBus); env(g2, t + 0.07, 0.16, 0.002, 0.2); osc('triangle', 150, t + 0.07, t + 0.35, g2); },
   power(t) { const g = gainTo(lp(700, sfxBus)); env(g, t, 0.12, 0.08, 0.9); const o = osc('sawtooth', 50, t, t + 1.1, g); o.frequency.linearRampToValueAtTime(100, t + 0.4); },

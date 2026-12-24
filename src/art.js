@@ -913,6 +913,9 @@ function drawPerson(c, ox, dir, step, p) {
   else if (dir === 'left') { P(7, 9, 2, 3, p.topDark || shade); P(7, 12, 2, 1, p.skin); }
   else { P(7, 9, 2, 3, p.topDark || shade); P(7, 12, 2, 1, p.skin); }
   if (p.accent) P(dir === 'up' ? 4 : 6, 8, dir === 'up' ? 8 : 4, 1, p.accent);
+  if (p.blanket) { // day 24: a wool blanket round the shoulders, open at the front
+    const b = p.blanket, d = p.blanketDark; if (dir === 'up') { P(3, 8, 10, 5, b); P(3, 10, 10, 1, d); P(3, 12, 10, 1, d); } else if (dir === 'down') { P(3, 8, 3, 5, b); P(10, 8, 3, 5, b); P(3, 10, 3, 1, d); P(10, 10, 3, 1, d); P(3, 12, 3, 1, d); P(10, 12, 3, 1, d); } else { const x = dir === 'left' ? 7 : 3; P(x, 8, 6, 5, b); P(x, 10, 6, 1, d); P(x, 12, 6, 1, d); }
+  }
   // head
   P(5, 2, 6, 6, p.skin);
   P(4, 1, 8, 3, p.hair); P(5, 0, 6, 1, p.hair);
@@ -937,7 +940,7 @@ function drawPerson(c, ox, dir, step, p) {
     if (p.specs) { P(11, 5, 1, 1, p.specs.mid); P(9, 5, 1, 1, p.specs.side); P(10, 4, 1, 1, p.specs.top); }
   }
   if (p.nisse) drawNisse(P, dir);
-  else if (p.hue) drawHue(P, dir);
+  else if (p.hue) drawHue(P, dir, p.hue);
   else if (p.gevir) drawGevir(P, dir);
 }
 // ✏️ day 22: Dorte's rensdyrgevir from the julefrokost (a brown headband with two felt antlers and a little bell)
@@ -959,8 +962,8 @@ function drawNisse(P, dir) {
 }
 
 // ✏️ day 20: Lotte's knitted hat (strikhue) – dark green, a ribbed edge, a little white horse in front and a pompom
-function drawHue(P, dir) {
-  const g = '#3f6b45', dark = '#2f5236', wool = '#e9e3d0';
+function drawHue(P, dir, col) {
+  const own = typeof col === 'string', g = own ? col : '#3f6b45', dark = own ? darken(col) : '#2f5236', wool = '#e9e3d0';
   P(5, 0, 6, 1, g); P(4, 1, 8, 1, g); P(4, 2, 8, 1, dark); P(7, 0, 2, 1, wool);
   if (dir === 'down') P(7, 1, 2, 1, wool);
   else if (dir === 'left') P(5, 1, 1, 1, wool);
@@ -977,6 +980,8 @@ export const WEAR = {
   k9: { w: 10, h: 5, px: [[2, 0, 6, 3, '#1f2f4f'], [2, 1, 6, 1, '#d8f032'], [3, 0, 4, 1, '#2b3d5c'], [0, 3, 8, 1, '#16233b'], [1, 4, 6, 1, '#0f1a2e']] },
   // ✏️ day 23: Ole's little nissehue for the dog (red, white trim, a pompom flopping to the side)
   nisse: { w: 10, h: 6, px: [[3, 0, 3, 1, '#c4232b'], [2, 1, 5, 2, '#c4232b'], [3, 1, 2, 1, '#8e1a22'], [1, 3, 8, 2, '#f4f1ea'], [6, 0, 2, 1, '#c4232b'], [8, 0, 2, 2, '#f4f1ea']] },
+  // ✏️ day 24: the medal from Krogh, on a red and white ribbon round the neck (worn instead of the scarf)
+  medal: { w: 10, h: 7, px: [[1, 0, 8, 1, '#c4232b'], [2, 1, 6, 1, '#f4f1ea'], [4, 2, 2, 1, '#c4232b'], [3, 3, 4, 3, '#f2c94e'], [4, 4, 2, 1, '#fff3b0'], [4, 6, 2, 1, '#b8892e']] },
   roset: { w: 10, h: 7, px: [[3, 0, 4, 1, '#2f5fc0'], [2, 1, 6, 3, '#2f5fc0'], [3, 1, 4, 1, '#5a8ae0'], [4, 2, 2, 1, '#f2c76b'], [3, 4, 1, 3, '#2f5fc0'], [6, 4, 1, 3, '#2f5fc0'], [4, 4, 1, 2, '#c4232b'], [5, 4, 1, 2, '#f4f1ea']] },
 };
 export const HAT_OFF = { down: [0, -6], up: [0, -6], left: [-4, -6], right: [4, -6] };
@@ -986,7 +991,7 @@ export function dogWear(flags, dog) {
   const has = { straw: !!flags.d9_hat, stud: !!flags.d17_hue, roset: !!flags.d19_roset, k9: !!flags.d21_kasket, nisse: !!flags.d23_dognisse };
   const want = dog?.hat;
   const hat = want === 'none' ? null : want && has[want] ? want : has.nisse ? 'nisse' : has.k9 ? 'k9' : has.roset ? 'roset' : has.stud ? 'stud' : has.straw ? 'straw' : null;
-  return { hat, scarf: !!flags.d10_scarf && dog?.scarf !== false, has: { ...has, scarf: !!flags.d10_scarf } };
+  return { hat, scarf: !!(flags.d10_scarf || flags.d24_medalje) && dog?.scarf !== false, medal: !!flags.d24_medalje, has: { ...has, scarf: !!(flags.d10_scarf || flags.d24_medalje) } };
 }
 
 export const PEOPLE = {
@@ -1001,6 +1006,11 @@ export const PEOPLE = {
   betjent: { skin: '#d9a888', hair: '#3a2a1e', top: '#1f2f4f', topDark: '#17233b', bottom: '#1b1d24', accent: '#d8f032' },
   nabo: { skin: '#f0d0b4', hair: '#e8e8ec', top: '#7a5a8a', bottom: '#3a3a48', long: true },
   // people on the investigation board
+  // ✏️ day 24: Maja and Emil at their wedding
+  maja_brud: { skin: '#efc4a0', hair: '#2a1a14', top: '#fbf9f4', topDark: '#e4e0d6', bottom: '#fbf9f4', long: true, accent: '#e78ab0' },
+  emil_gom: { skin: '#e3b48f', hair: '#5a3a22', top: '#22304a', topDark: '#1a2438', bottom: '#22304a', accent: '#f4f1ea' },
+  birgitte_ude: { skin: '#e8bf9c', hair: '#c4c4cc', top: '#2b3d5c', bottom: '#1e1f26', glasses: true, hue: '#b8323a' }, // day 24: Krogh in a red knitted hat, so she doesn't vanish in the snow
+  maja_graa: { skin: '#eec6a8', hair: '#2a1a14', top: '#9298a2', topDark: '#747a85', bottom: '#2a2a35', long: true, blanket: '#8a3340', blanketDark: '#c9a878' }, // day 24: Emil's grey sweater, far too big, and a blanket
   maja: { skin: '#efc4a0', hair: '#2a1a14', top: '#4f7a4a', topDark: '#3d6239', bottom: '#2a2a35', long: true, accent: '#d9d4c4' },
   emil: { skin: '#e3b48f', hair: '#5a3a22', top: '#e9ecef', topDark: '#c9cdd3', bottom: '#2c3e5c', accent: '#5fa3c9' },
   sofie: { skin: '#f2cfae', hair: '#e8c070', top: '#1b1d24', topDark: '#111216', bottom: '#2a2a35', long: true, accent: '#c0453f' },
@@ -1351,7 +1361,7 @@ export function dogDataURL(dog, dir = 'right', scale = 8, wear = null) {
   if (wear) { // the creator's preview: the scarf and the hat on top (same offsets as WorldScene.updateHat)
     const g = c.getContext('2d');
     const put = (w, [ox, oy], flip) => { for (const [x, y, ww, h, col] of w.px) { g.fillStyle = col; g.fillRect(flip ? 8 + ox + Math.ceil(w.w / 2) - x - ww : 8 + ox - Math.ceil(w.w / 2) + x, 8 + oy - Math.ceil(w.h / 2) + y, ww, h); } };
-    if (wear.scarf) put(WEAR.scarf, SCARF_OFF[dir], dir === 'left');
+    if (wear.scarf) put(wear.medal ? WEAR.medal : WEAR.scarf, SCARF_OFF[dir], dir === 'left');
     if (wear.hat) put(WEAR[wear.hat], HAT_OFF[dir], false);
   }
   const big = document.createElement('canvas'); big.width = TS * scale; big.height = TS * scale;

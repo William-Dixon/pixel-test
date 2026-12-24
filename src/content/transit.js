@@ -78,7 +78,8 @@ export const STOPS = {
   },
   t_kirkehyllinge: {
     name: 'Kirke Hyllinge', sign: 'KIRKE HYLLINGE', kind: 'train', net: 'rail', lines: ['Regionaltog'], ll: [11.93, 55.72],
-    exit: { place: 'kirkehyllinge', area: 'outside', at: 'start' },
+    exit: { place: 'kirkehyllinge', area: 'outside', at: 'start' }, day: 24,
+    locked: '<b>Kirke Hyllinge</b><br><br>Marker, en hvid kirke og en vej, der forsvinder ned mod fjorden. Der er ikke noget for dig her endnu.',
     look: { wall: 'brick', variant: 1 },
     about: 'Kirke Hyllinge. En lille station med ét spor, marker og en enkelt lygtepæl.',
   },

@@ -97,8 +97,13 @@ ART.fantom = () => `<div class="d20-reveal">${face({ hairCol: '#a8885a', eyeCol:
 ART.sim = () => `<div class="d21-sim big"><div class="d21-simcard"><b>LEBARA</b><span>Taletidskort</span><i>+45 26 81 39 47</i><em class="hole"></em></div></div>`;
 ART.kvit = () => RECEIPT_HTML;
 ART.sommerhus = () => SUMMERHOUSE;
+// day 24
+ART.julebaand = () => '<svg viewBox="0 0 300 190" width="420"><rect width="300" height="190" rx="10" fill="#22252b"/><rect x="20" y="16" width="260" height="92" fill="#efe6cc"/><path d="M20 40h260" stroke="#c4232b" stroke-width="4"/><g font-family="Patrick Hand, cursive" fill="#2a3a6a"><text x="32" y="34" font-size="18">Side B</text><text x="32" y="70" font-size="25">Julesange 1989</text><text x="32" y="96" font-size="19">– Birthes. Må IKKE slettes!</text></g><rect x="80" y="118" width="140" height="44" rx="20" fill="#3a3d45"/><circle cx="106" cy="140" r="15" fill="#efe6cc"/><circle cx="194" cy="140" r="15" fill="#efe6cc"/></svg>';
+ART.brev24 = () => '<div class="d24-letter"><p>Den ene tallerken er til dig.</p><p>Birgitte Krogh har ikke givet nogen juleferie siden 1994, og dengang var det, fordi stationen brændte.</p><p class="sig">– H.</p></div>';
 
 const TEXT = {
+  julebaand: () => 'Gemt i batterirummet i Birthes transistorradio. Mellem "Glade jul" og "Et barn er født" ligger fem klip, som Maja optog, mens Henrik drak te med hende: <b>pengene, laden, truslen mod Lotte og ordren.</b> Med hans egen stemme.',
+  brev24: () => 'Lå på den ene af de to tallerkener. Sort fyldepen, dobbeltstreger. Han havde regnet det ud.',
   poser: () => 'Hassan tog dem med fra Fasanvænget 9 natten til 22/12: Henriks sorte fyldepen fra skrivebordsskuffen, hans grå strikkede uldhandsker fra knagen i gangen og en hårbørste fra badeværelset.',
   julekort: (s) => (s.flags.d22_skrift || s.solved[22] ? 'Henriks julekort til afdelingen, december 2025, fra opslagstavlen ved kaffeautomaten. <b>Samme hånd som trusselsbrevet</b> – S-løkken, det lukkede k, hældningen og den skrå prik over i.' : 'Hang på opslagstavlen ved kaffeautomaten. Skrevet med fyldepen, i pæn, gammeldags skråskrift. Underskrevet: Henrik.'),
   kort4471: () => 'Fra personalearkivet under Rundgården. Nummer 4471 har tilhørt tre mennesker – i 2006 var det Henrik Bachs. Poul Rask havde 2207.',

@@ -85,6 +85,12 @@ const TING = { day: 23, key: 'tingbog', title: 'Tingbogen: matr. 14ø, Lyndby By
 const VARME = { day: 23, key: 'varme', title: 'Varmebilledet fra dronen', when: (s) => f(s, 'd23_varme') || solved(s, 23),
   pic: D8('<rect x="6" y="6" width="68" height="38" fill="#0a0f3a"/><rect x="18" y="16" width="22" height="14" fill="#2a1f6a"/><circle cx="32" cy="14" r="5" fill="#ffd23a"/><circle cx="24" cy="24" r="4" fill="#e8402a"/><rect x="48" y="28" width="12" height="8" fill="#1f1a5a"/><ellipse cx="54" cy="32" rx="4" ry="2" fill="#ff9a3a"/>') };
 
+// day 24: Maja's own evidence, recorded over Birthe's Christmas carols
+const JULEBAAND = { day: 24, key: 'julebaand', title: 'Birthes julebånd, side B', when: (s) => f(s, 'd24_baand') || solved(s, 24),
+  pic: D8('<rect x="14" y="10" width="52" height="32" rx="2" fill="#22252b"/><rect x="18" y="14" width="44" height="14" fill="#e9e3d0"/><path d="M21 18h38M21 22h26" stroke="#c4232b" stroke-width="2"/><circle cx="30" cy="34" r="4" fill="#e9e3d0"/><circle cx="50" cy="34" r="4" fill="#e9e3d0"/>') };
+const BREVET24 = { day: 24, key: 'brev24', title: 'Brevet på tallerkenen', when: (s) => f(s, 'd24_brev') || solved(s, 24),
+  pic: D8('<circle cx="40" cy="25" r="20" fill="#d8dee8"/><circle cx="40" cy="25" r="15" fill="#fff"/><rect x="28" y="15" width="24" height="20" fill="#efe6cc"/><path d="M31 20h18M31 24h15M31 28h17" stroke="#22252b"/>') };
+
 export const BOARD_PEOPLE = [
   {
     id: 'maja', name: 'Maja Lund', role: 'Savnet · vært på "Kolde Spor"', portrait: 'maja', pos: [50, 40],
@@ -119,8 +125,11 @@ export const BOARD_PEOPLE = [
       { day: 20, when: (s) => f(s, 'd20_sms') || solved(s, 20), text: 'Hendes sidste sms til Lotte, man 30/11 kl. 23:51: "Min kilde fra politiet henter mig nu. Han har billedet med. Snart er det slut, L."' },
       { day: 21, when: (s) => f(s, 'd21_master') || solved(s, 21), text: 'Hendes telefon fulgte Henriks: Nørrebro St. kl. 23:54 – og blev slukket på Motorring 3 ved Rødovre kl. 00:09.' },
       { day: 23, when: (s) => f(s, 'd23_varme') || solved(s, 23), text: '<b>Hun lever.</b> Dronens varmekamera over matr. 14ø ved Lyndby, 23/12 kl. 21:47: et menneske ligger stille i annekset bag en hængelås – og bevæger sig.' },
+      { day: 24, when: (s) => f(s, 'd24_baand') || solved(s, 24), text: 'I 24 dage optog hun ham i smug på Birthes gamle båndoptager. Hendes ridser i annekset: RADIOEN.' },
+      { day: 24, when: (s) => f(s, 'd24_hvem') || solved(s, 24), text: '<b>Fundet i live, 24/12.</b> Hun havde selv spærret sig inde bag jerndøren under huset, så han ikke kunne nå hende.' },
+      { day: 24, when: (s) => f(s, 'd24_afsnit') || solved(s, 24), text: 'Afsnit 48, "Sandheden om Sandby", udkom kl. 08:31.' },
     ],
-    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats', 'Nøgle mærket "K"'), find(2, 'night'), find(2, 'sofa'), TAPE, EPISODES, HERNING, KUCARD, VANTE, USB],
+    items: [find(2, 'calendar'), find(2, 'desk'), find(2, 'coats', 'Nøgle mærket "K"'), find(2, 'night'), find(2, 'sofa'), JULEBAAND, TAPE, EPISODES, HERNING, KUCARD, VANTE, USB],
   },
   {
     id: 'emil', name: 'Emil Holt', role: 'Kæreste · læge på Rigshospitalet', portrait: 'emil', pos: [16, 20],
@@ -193,8 +202,11 @@ export const BOARD_PEOPLE = [
       { day: 23, when: (s) => f(s, 'd23_kilder') || solved(s, 23), text: 'Hassan har aldrig talt med ham. Krogh fortalte ham ting 13.–16/12. Fra 17/12 læste han med i sagssystemet med sit gamle login HBA4471, som aldrig blev lukket. De første gange var han der selv.' },
       { day: 23, when: (s) => f(s, 'd23_ting') || solved(s, 23), text: 'Birthe Holst ejer stadig matr. 14ø, Lyndby By: et sommerhus ved Isefjorden, for enden af Smedegårdsvej i Lyndby. Rødt træhus, flagstang, bådebro – og et anneks.' },
       { day: 23, when: (s) => f(s, 'd23_varme') || solved(s, 23), text: 'Varmekameraet, 23/12: brændeovnen er tændt, og en mand sidder ved vinduet ud mod isen. Han har "dækket op til to" juleaften.' },
+      { day: 24, when: (s) => f(s, 'd24_baand') || solved(s, 24), text: 'Han vidste, at I kom: "Krogh har sendt os alle på juleferie." Hun har aldrig givet nogen juleferie.' },
+      { day: 24, when: (s) => f(s, 'd24_spor') || solved(s, 24), text: 'Fodsporene mod isen var falske. Han gik baglæns. Han har selv skrevet politiskolens lærebog om det.' },
+      { day: 24, when: (s) => f(s, 'd24_anholdt') || solved(s, 24), text: '<b>Anholdt 24/12 kl. 07:58</b> efter at være trukket op af Isefjorden. "Nu vil jeg gerne have lov at sige det hele."' },
     ],
-    items: [FANTOM, SIM, KVIT, SOMMERHUS, POSER, JULEKORT, PCARD, DNAP, LOG, TING, VARME],
+    items: [FANTOM, SIM, KVIT, SOMMERHUS, POSER, JULEKORT, PCARD, DNAP, LOG, TING, VARME, BREVET24],
   },
   {
     id: 'lotte', name: 'Lotte Kjær', role: 'Forsvandt i Sandby, 2006', portrait: 'lotte', pos: [84, 68],
@@ -221,6 +233,7 @@ export const BOARD_PEOPLE = [
       { day: 19, when: (s) => f(s, 'd19_door') || solved(s, 19), text: '<b>Fundet.</b> Hun hedder Lene Hestbech og bor på Engvej 3 i Snejbjerg. I aften lukkede hun døren op.' },
       { day: 20, when: (s) => f(s, 'd20_baand') || solved(s, 20), text: 'Natten til 16/7-2006 så hun manden tælle pengebundter med politiets blå-stribede papirbånd i lyset fra bilen. Hun tog toget fra Næstved kl. 05:12.' },
       { day: 20, when: (s) => f(s, 'd20_rask') || solved(s, 20), text: 'Hun har aldrig set Poul Rask.' },
+      { day: 24, when: (s) => f(s, 'd24_anklag') || solved(s, 24), text: 'Svarede ham selv over radioen: "Jeg hedder Lotte. Jeg lever." Med sin mor ved siden af sig.' },
     ],
     items: [find(2, 'shelf'), CARBON, LEDGER, BAND, HELMET, WOOL, DIARY, OPTAG],
   },
