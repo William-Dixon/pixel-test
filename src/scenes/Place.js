@@ -187,7 +187,7 @@ export class Place extends WorldScene {
   }
 
   hudText() {
-    const own = this.content?.hudText?.(); // a day script can show its own line (day 4: the next step)
+    const own = extras.hudText(this) || this.content?.hudText?.(); // a day script can show its own line (day 4: the next step)
     if (own) return own;
     const d = tonight();
     if (d && !state.solved[d]) {
@@ -227,7 +227,7 @@ export class Place extends WorldScene {
     const active = (d) => (d.beforeProlog ? !state.flags.prolog : d.afterProlog ? !!state.flags.prolog : true);
     const door = this.area.doors.find((d) => active(d) && tx >= d.x && tx < d.x + d.w && ty >= d.y && ty < d.y + d.h);
     if (!door) { this.lastSafe = { x: p.x, y: p.y }; return; }
-    if (this.dogActive) { p.body.reset(this.lastSafe.x, this.lastSafe.y); ui.toast(`${state.dog.name} går ikke uden dig. Skift med Q.`); return; } // day 9
+    if (this.dogActive) { p.body.reset(this.lastSafe.x, this.lastSafe.y); ui.toast(this.gaveHunt ? `${state.dog.name} går ikke ud uden dig. Det, I leder efter, er herinde.` : `${state.dog.name} går ikke uden dig. Skift med Q.`); return; } // day 9 (and the bonus case at home)
     if (door.block) return this.blocked(door.block); // a shut door: just a message
     let target = door.to ? { place: this.placeId, area: door.to, at: door.at } : door.place ? { place: door.place, area: door.area, at: door.at } : null;
     if (door.exitOf) {

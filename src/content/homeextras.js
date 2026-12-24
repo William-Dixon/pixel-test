@@ -8,6 +8,7 @@ import { state, save } from '../state.js';
 import { sfx } from '../audio.js';
 import { TS } from '../art.js';
 import { openOeen } from './oeen.js';
+import * as gaven from './gaven.js'; // the bonus case after Christmas Eve: "Den sidste gave"
 
 const N = () => state.name || 'Zille';
 const D = () => state.dog?.name || 'Hunden';
@@ -16,11 +17,15 @@ const home = () => !!state.flags.prolog;
 const px = (t) => t * TS + 8;
 
 export function setup(scene) {
-  if (scene.placeId === 'hjem' && home()) setupHome(scene);
+  scene.gaveHunt = null;
+  if (scene.placeId === 'hjem' && home()) { setupHome(scene); gaven.setup(scene); }
   if (scene.placeId === 'laerkevej' && scene.areaId === 'outside') setupStreet(scene);
 }
 
+export const hudText = (scene) => gaven.hudText(scene);
+
 export async function interact(id, scene) {
+  if (scene.placeId === 'hjem' && home() && await gaven.interact(id, scene)) return true;
   if (scene.placeId === 'hjem' && home()) {
     if (id === 'coffeetable') { await openOeen(); return true; }
     if (id === 'toybox') { await toyBox(scene); return true; }
@@ -155,6 +160,7 @@ async function eveScene(scene) {
   p.body.enable = true; p.body.reset(14 * TS + 8, 5 * TS + 8); p.dir = 'down';
   scene.cameras.main.startFollow(p, true, 0.15, 0.15);
   ui.toast('Juleaften. Sæt dig i sofaen igen for at se rulleteksterne igen.', 5000);
+  gaven.setup(scene); // … and a little later William has one more thing to say
 }
 // ✏️ the credits: change anything you like
 const CREDITS = [

@@ -203,6 +203,8 @@ async function enterEvening(testDay, dest = null) {
   else if (!testDay && d === 21 && !state.solved[21] && state.flags.d21_inde && !state.flags.d21_kvit) startAt({ place: 'glostrup', area: 'garage', at: 'hus' });
   // day 24: carry on where she left off (chapters 1–7)
   else if (!testDay && d === 24 && !state.solved[24] && CONTENT[24].resume()) startAt(CONTENT[24].resume());
+  // the case is closed: she starts at home, where Christmas Eve and the bonus case are waiting (content/gaven.js)
+  else if (!testDay && state.solved[24] && !state.flags.gave_done) startAt({ place: 'hjem', area: 'inside', at: 'door' });
   else if (testDay && PLACES[DAYS[testDay].loc]) startAt({ place: DAYS[testDay].loc, area: 'outside', at: 'start' });
   else if (!state.solved[1]) startAt({ place: 'rigspolitiet', area: 'outside', at: 'start' });
   else startAt({ place: 'rigspolitiet', area: 'inside', at: 'hq' });
