@@ -173,6 +173,7 @@ const CREDITS = [
   ['Vennerne fra taget og familien', () => 'som sig selv'],
   ['', null],
   ['Skrevet, tegnet og kodet af', () => 'William'],
+  ['Særlig tak til', () => 'Claude'],
   ['Til', () => N()],
   ['', null],
   ['Glædelig jul ♥', null],

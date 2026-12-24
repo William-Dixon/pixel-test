@@ -1069,6 +1069,14 @@ async function photo() {
   ui.toast('Når du vil hjem: Tal med Krogh.', 6000); return true;
 }
 async function wrap() {
+  if (!B.dom) { // what happened to Henrik
+    B.dom = true;
+    await ui.talk([
+      [BOSS, 'Var det ham, der skrev? … Otte år. Han tilstod det hele på én formiddag. Han bad ikke dommeren om at gøre det kortere.', 'birgitte'],
+      [N(), 'Er det nok?'],
+      [BOSS, 'Det ved jeg ikke. Men Lotte sad på første række, og hun gik derfra med rank ryg. Det er det tætteste, vi kommer.', 'birgitte'],
+    ]);
+  }
   const c = await ui.choose(BOSS, 'Nå. Du har vel et sted, du skal være?', ['Ja. Jeg skal hjem.', 'Ikke endnu. Musikken er god.'], 'birgitte');
   if (c !== 0) return true;
   await ui.talk([
